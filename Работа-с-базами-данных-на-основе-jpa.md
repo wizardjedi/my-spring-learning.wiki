@@ -346,7 +346,7 @@ protected DateTime deleteDate;
 
 В составе множества сущностей есть поля, которые мигрируют от сущности к сущносте. Например, поля, которые отвечают за активность, удалённость элемента или дату удаления.
 
-Для создания таких сущностей можно использовать аннотации `@Embeddable` и `@Emnedded`.
+Для создания таких сущностей можно использовать аннотации `@Embeddable` и `@Embedded`.
 
 Создадим примесь для полей активности, удалённости и даты удаления.
 
@@ -423,3 +423,68 @@ public void setDeleted(boolean deleted) {
 	properties.setDeleted(deleted);
 }
 ```
+
+### использование сервисов
+
+Наряду с объектами доступа к данным (DAO) в приложении так же принято выделять слой сервисов, который осуществляет реализацию всей бизнес логики и использует в своей работе вызовы методов из DAO.
+
+Сервисы в spring аннотириуются с помощью аннотации `@Service`.
+
+Создадим просто сервис работы с пользователями и внедрим `UserDAO` с использованием аннотации `@Autowired`.
+
+UserService.java
+```java
+package a1s.learn.service;
+
+import a1s.learn.dao.UserDAO;
+import a1s.learn.domain.User;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserService {
+	@Autowired
+	protected UserDAO dao;
+
+	public void setDao(UserDAO dao) {
+		this.dao = dao;
+	}
+		
+	public List<User> findAll()
+	{
+		return this.dao.findAll();
+	}
+}
+```
+
+Теперь изменим получение сервиса в `App.java` и `app-context.xml`.
+
+app-context.xml
+```xml
+<bean id="userService" class="a1s.learn.service.UserService" />
+```
+
+App.java
+```java
+UserService userService=(UserService)ctx.getBean("userService");
+				
+List<User> users = userService.findAll();
+		
+for(User u:users) {
+	System.out.println(u.toString());
+}
+```
+
+Для работы аннотации `@Autowired` необходимо включить просмотр и обработку аннотаций типа `@Autowired`. Для этого добавим соответствующую настройку в `app-context.xml` для просмотра классов из пакета `a1s.learn`.
+
+app-context.xml
+```xml
+<context:component-scan base-package="a1s.learn"/>
+```
+
+### Использование менеджера транзакций для работы с данными
+
+В коде, написанном раннее есть один недостаток - невозможно создание объектов и изменение оных.
+
+
