@@ -1,1 +1,425 @@
-...
+### Использование Spring для работы с базой данных через JPA
+
+Первоначально создадим пустой проект Maven и добавим зависимости от Spring 3.1.3.
+
+Добавим в свойства версию Spring.
+
+pom.xml
+```xml
+<properties>
+    <spring.framework.version>3.1.3.RELEASE</spring.framework.version>
+</properties>
+```
+
+Добавим зависимости от соответствующей версии Spring.
+
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-core</artifactId>
+	<version>${spring.framework.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-beans</artifactId>
+	<version>${spring.framework.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-context</artifactId>
+	<version>${spring.framework.version}</version>
+</dependency>
+```
+
+Создадим пустой файл конфигурации приложения `src/main/resources/app-context.xml`
+
+app-context.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:p="http://www.springframework.org/schema/p"
+	   xmlns:c="http://www.springframework.org/schema/c"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xmlns:util="http://www.springframework.org/schema/util"
+	   xsi:schemaLocation="http://www.springframework.org/schema/beans
+			http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://www.springframework.org/schema/context
+			http://www.springframework.org/schema/context/spring-context.xsd
+			http://www.springframework.org/schema/util 
+			http://www.springframework.org/schema/util/spring-util.xsd
+">
+
+</beans>
+```
+
+Так как будет рассмотрена работа с базой данных, то необходимо добавить зависимости для Spring-JDBC и Spring-ORM в проект
+
+pom.xml
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-jdbc</artifactId>
+	<version>${spring.framework.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-orm</artifactId>
+	<version>${spring.framework.version}</version>
+</dependency>
+```
+
+### Описание подключения к базе данных
+
+В качестве поставщика подключения к базе данных выбран jdbc.
+Соответственно, создадим бин поставщика данных, который будет отвечать за подключение.
+ 
+app-context.xml
+```xml
+<bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource" />
+```
+
+В качестве базы данных используется MYSQL. Добавим конектор к mysql.
+
+pom.xml
+```xml
+<properties>
+    <mysql.connector.version>5.1.21</mysql.connector.version>
+</properties>
+```
+
+Добавим в зависимости библиотеку коннектора к mysql.
+pom.xml
+```xml
+<dependency>
+	<groupId>mysql</groupId>
+	<artifactId>mysql-connector-java</artifactId>
+	<version>${mysql.connector.version}</version>
+</dependency>
+```
+
+Пропишем параметры подключения к БД и используемый драйвер.
+
+app-context.xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:c="http://www.springframework.org/schema/c"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xsi:schemaLocation="http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc-3.1.xsd
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd		
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+	
+	<bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+		<property name="driverClassName" value="com.mysql.jdbc.Driver" />
+		<property name="url" value="jdbc:mysql://localhost/test" />
+		<property name="username" value="root" />
+		<property name="password" value="123654789" />
+	</bean>
+
+</beans>
+```
+
+### Создание менеджера сущностей для JPA
+
+В качестве менеджера сущностей создадим бин `emf` типа `org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean`.
+И укажем бин `dataSource` в качестве поставщика данных. 
+
+app-context.xml
+```xml
+<bean id="emf" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+	<property name="dataSource" ref="dataSource" />
+</bean>
+```
+
+### Настройка параметров менеджера сущностей
+
+Для полноценной работы менеджера сущностей необходимо указать:
+* `dataSource` - источник данных
+* `packagesToScan` - пакеты, в которых будет осуществлён поиск классов с описанием сущностей
+* `jpaVendorAdapter` - адаптер поставщика
+
+Кроме того, необходимо указать, что в качестве постащика будет использован адаптер к Hibernate, и настроить параметры Hibernate(отображение SQL в логах, использование Mysql и диалекта MySQL для запросов).
+
+app-context.xml
+```xml
+<bean id="emf" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+	<property name="dataSource" ref="dataSource" />
+	<property name="packagesToScan" value="a1s.learn" />
+	<property name="jpaVendorAdapter">
+		<bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
+			<property name="showSql" value="true" />
+			<property name="database" value="MYSQL" />
+			<property name="databasePlatform" value="org.hibernate.dialect.MySQL5Dialect" />
+		</bean>
+	</property>
+</bean>
+```
+
+Так как в качестве поставщика постоянства используется Hibernate необходимо добавить Hibernate к зависимостям проекта.
+
+Объявим свойство с версией hibernate.
+
+pom.xml
+```xml
+<properties>
+    <hiberate.version>4.1.7.Final</hiberate.version>
+    <hibernate.annotation.version>3.5.6-Final</hibernate.annotation.version>
+</properties>
+
+А теперь собственно зависимости.
+
+pom.xml
+```xml
+<dependency>
+	<groupId>org.hibernate</groupId>
+	<artifactId>hibernate-core</artifactId>
+	<version>${hiberate.version}</version>
+</dependency>
+            
+<dependency>
+	<groupId>org.hibernate</groupId>
+	<artifactId>hibernate-annotations</artifactId>
+	<version>${hibernate.annotation.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.hibernate</groupId>
+	<artifactId>hibernate-entitymanager</artifactId>
+	<version>${hiberate.version}</version>
+</dependency>
+```
+
+### Создание интерфейса для DAO
+
+Создадим в a1.learn.dao и интерфейс к DAO.
+
+BaseDAO.java
+```java
+package a1s.learn.dao;
+
+import java.util.List;
+
+public interface BaseDAO<T> {
+	public List<T> findAll();
+}
+```
+
+Создадим класс DAO для получения списка пользователей.
+
+UserDAO.java
+```java
+package a1s.learn.dao;
+
+import a1s.learn.domain.User;
+import java.util.List;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class UserDAO implements BaseDAO<User> {
+	@PersistenceContext
+	protected EntityManager emf;
+	
+	public List<User> findAll(){
+		return emf.createQuery("from Users u").getResultList();
+	}
+}
+```
+
+Аннотация `@Repository` - указывает на то, что класс является репозиторием доступа к данным.
+Аннотация `@PersistenceContext` - указывает на необходимость внедрения persistence контекста(entity manager).
+
+Теперь опишем сущность пользователя.
+
+```java
+package a1s.learn.domain;
+
+import java.io.Serializable;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity(name="Users")
+@Table(name="users")
+public class User implements Serializable {
+	@Id
+	@Column(name="id")
+	protected long id;
+
+	@Override
+	public String toString() {
+		return "User{" + "id=" + id + ", name=" + name + '}';
+	}
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+	
+	@Column(name="name")
+	protected String name;
+}
+```
+
+Рассмотрим используемые аннотации:
+* `@Entity(name="Users")` - указывает на создание сущности `Users`
+* `@Table(name="users")` - указывает, что используется таблица с именем `users`
+* `@Id` - указывает, что поле является идентификатором
+* `@Column(name="id")` - указывает, что поле моделируется колонкой `id` в базе данных 
+
+Добавляем процессор для инъекции emf в `app-context.xml`
+
+app-context.xml
+```xml
+<bean class="org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor" />
+```
+
+Создаздим объект дао через контекст
+
+app-context.xml
+```xml
+<bean id="userDao" class="a1s.learn.dao.UserDAO" />
+```
+
+App.java
+```
+package a1s.learn;
+
+import a1s.learn.dao.UserDAO;
+import a1s.learn.domain.User;
+import java.util.List;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class App 
+{
+    public static void main( String[] args )
+    {
+        ApplicationContext ctx = (ApplicationContext)new ClassPathXmlApplicationContext("app-context.xml");
+	
+		UserDAO dao=(UserDAO)ctx.getBean("userDao");
+		List<User> users = dao.findAll();
+		
+		for(User u:users) {
+			System.out.println(u.toString());
+		}
+	}
+}
+```
+
+Вывод на консоль:
+```
+INFO: Pre-instantiating singletons in org.springframework.beans.factory.support.DefaultListableBeanFactory@10b2fd9: defining beans [dataSource,emf,userDao,org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor#0]; root of factory hierarchy
+Hibernate: select user0_.id as id0_, user0_.name as name0_ from users user0_
+User{id=1, name=Pushkin}
+User{id=2, name=Tolstoy}
+```
+
+### Задание типа при генерации полей для таблицы
+
+В составе аннотации @Column есть свойство для задания свойств при генерации колонок таблицы.
+
+Добавим к проекту библиотеку joda-time и объявим одно из полей как DateTime из пакета joda-time. Если не применить никаких преобразований, то при генерации будет создано поле типа tinyint, но не желаемый datetime.
+
+Перепишем аннотацию для генерации верных типов у таблиц:
+```java
+@Column(name="delete_date",columnDefinition="datetime NULL")	
+protected DateTime deleteDate;
+```
+
+### Создание "примесей" для сущностей
+
+В составе множества сущностей есть поля, которые мигрируют от сущности к сущносте. Например, поля, которые отвечают за активность, удалённость элемента или дату удаления.
+
+Для создания таких сущностей можно использовать аннотации `@Embeddable` и `@Emnedded`.
+
+Создадим примесь для полей активности, удалённости и даты удаления.
+
+Для этого объявим класс `EmbeddableCommonProperties` с необходимыми полями и необходимыми методами.
+
+```java
+package a1s.learn.domain;
+
+import javax.persistence.Column;
+import javax.persistence.Embeddable;
+import org.joda.time.DateTime;
+
+@Embeddable
+public class EmbeddableCommonProperties {
+	@Column(name="active")
+	protected boolean active;
+	
+	@Column(name="deleted")
+	protected boolean deleted;
+	
+	@Column(name="delete_date",columnDefinition="datetime NULL")	
+	protected DateTime deleteDate; 
+
+	public boolean isActive() {
+		return active;
+	}
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public DateTime getDeleteDate() {
+		return deleteDate;
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	public void setDeleteDate(DateTime deleteDate) {
+		this.deleteDate = deleteDate;
+	}
+	
+}
+```
+
+Теперь в классе, в который будут добавляться свойства, пропишем использование этого класса (в класс `User`).
+
+```java
+@Embedded
+protected EmbeddableCommonProperties properties;
+``` 
+
+Дополнительно пропишем делегирующие методы для установки соответствующих свойств.
+
+```java
+public boolean isActive() {
+	return properties.isActive();
+}
+
+public boolean isDeleted() {
+	return properties.isDeleted();
+}
+
+public void setActive(boolean active) {
+	properties.setActive(active);
+}
+
+public void setDeleted(boolean deleted) {
+	properties.setDeleted(deleted);
+}
+```
