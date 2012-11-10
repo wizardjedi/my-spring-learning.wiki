@@ -402,7 +402,7 @@ public class EmbeddableCommonProperties {
 ```java
 @Embedded
 protected EmbeddableCommonProperties properties;
-``` 
+```
 
 Дополнительно пропишем делегирующие методы для установки соответствующих свойств.
 
