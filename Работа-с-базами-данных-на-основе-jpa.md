@@ -297,7 +297,7 @@ app-context.xml
 ```
 
 App.java
-```
+```java
 package a1s.learn;
 
 import a1s.learn.dao.UserDAO;
