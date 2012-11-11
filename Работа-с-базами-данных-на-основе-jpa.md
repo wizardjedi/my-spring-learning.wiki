@@ -424,11 +424,106 @@ public void setDeleted(boolean deleted) {
 }
 ```
 
+Кроме написания делегирующих методов необходимо написать код инициализации "примеси".
+
+В нашем случае будем считать, что по умолчанию наш объект активен(`active=true`) и не удалён(`delete=false` и `delete_date=null`);
+
+Пропишем соответствующие изменения в код класса `EmbeddableCommonProperties`.
+
+EmbeddableCommonProperties.java
+```java
+@Embeddable
+public class EmbeddableCommonProperties {
+	@Column(name="active")
+	protected boolean active=true;
+	
+	@Column(name="deleted")
+	protected boolean deleted=false;
+	
+	@Column(name="delete_date",columnDefinition="datetime NULL")	
+	protected DateTime deleteDate=null; 
+	...
+}
+```
+
+и пропишем инициализацию в класс `User`.
+
+User.java
+```java
+public class User implements Serializable {
+	public User() {
+		properties = new EmbeddableCommonProperties();
+	}
+	...
+}
+```
+
+Теперь делегирующие методы не будут вызывать исключение `NullPointerException`.
+
+### Состояния объектов и жизненный цикл сущностей
+
+Объекты сущностей могут быть в нескольких состояниях, которые влияют на поведение JPA при работе.
+
+Cостояния сущности:
+* `new` - новый объект, у которого ещё нет Primary Key
+* `attached` - объект, под управлением `EntityManager` 
+* `dettached` - объект представляет собой DTO и не находится под управлением `EntityManager`
+* `removed` - объект удалён
+* `persistent` - объект сохранён в базе данных
+
+Диаграмма переходов между состояниями представлена на рисунке:
+
+![States of entity beans](http://docs.oracle.com/html/E24396_01/img/ejb3-state-transitions.png)
+
+Источник: [Entity Lifecycle Management](http://docs.oracle.com/html/E24396_01/ejb3_overview_em_lifecycle.html)
+
+Рассмотрим состояния подробнее:
+**Состояние NEW**
+После создания объекта сущности, например, с помощью оператора `new`, объект находится в состоянии `NEW`. Для сохранения объекта в БД необхдимо перевести объект в состояние `managed` или `persistent` для этого необходимо выполнить метод `EntityManager::persist()`. После выполнения данной операции объект сохраняется в БД.
+
+У объектов в данном состоянии ещё не проставлен primary key.
+
+**Состояние MANAGED или ATTACHED**
+В данном состоянии находятся объекты, которые получены из БД, например, с помощью метода `EntityManaged:find()`,а также detached-объекты над которыми выполнен метод `EntityManager::merge()`
+
+При фиксации транзакции изменения сделанные в этих объектах будут перенесены в БД и объект перейдёт в состояние `persistent`.
+
+**Состояние DETTACHED**
+В данном состоянии находятся объекты, которые вышли за пределы транзакции.
+
+**Состояние REMOVED**
+В данном состоянии находятся объекты, над которыми была выполнена операция `EntityManager::remove()`, но данные объекты ещё есть в БД.
+
+Удаление происходит при фиксации транзакции.
+
+**Состояние PERSISTENT**
+Объект сохранён в БД и изменений в объект не вносилось.
+
+### Методы, используемые для CRUD над сущностями
+
+* `EntityManager::find`
+* `EntityManager::merge`
+* `EntityManager::persist`
+* `EntityManager::remove`
+* `EntityManager::createQuery`
+
+Рассмотрим основные методы с базовыми наборами аргументов (подробнее можно прочитать в документации к [javax.persistence.EntityManager](http://docs.oracle.com/javaee/6/api/javax/persistence/EntityManager.html)).
+
+**`EntityManager::find(Class<T> entityClass, Object primaryKey);`** - получение объекта класса `T` из БД по первичному ключу.
+
+**`EntityManager::merge(T entity);`** - ввод сущности класса `T` в контекст постоянства.
+
+**`EntityManager::persist(Object entity);`** - сохранение сущности в БД (make entity managed and persistent).
+
+**`EntityManager::remove(Object entity);`** - удаление сущности.
+
+**`EntityManager::createQuery(String qlString);`** - создание объекта запроса из текста запроса на языке JPQL (Java Persistence Query Language).
+
 ### Использование сервисов
 
 Наряду с объектами доступа к данным (DAO) в приложении так же принято выделять слой сервисов, который осуществляет реализацию всей бизнес логики и использует в своей работе вызовы методов из DAO.
 
-Сервисы в spring аннотириуются с помощью аннотации `@Service`.
+Сервисы в spring аннотириуются с помощью аннотации `@Service`. В качестве параметра в аннотацию возможно передать имя сервиса, чтобы иметь возможность внедрять эти зависимости по имени через `@Resource`.
 
 Создадим просто сервис работы с пользователями и внедрим `UserDAO` с использованием аннотации `@Autowired`.
 
@@ -442,7 +537,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-@Service
+@Service("UserService")
 public class UserService {
 	@Autowired
 	protected UserDAO dao;
@@ -488,6 +583,189 @@ app-context.xml
 В коде, написанном ранее есть один недостаток - невозможность создание объектов и изменение оных.
 Для внесения изменений в БД необходимо использование транзакций.
 
+Spring позволяет использовать несколько подходов к работе с транзакциями:
+* программно
+* декларативно через аннотации
+* декларативно через XML
+
+Остановимся на использовании аннотаций для управления транзакциями.
+
+Для начала необходимо объявить бин менеджера транзакций и настроить использование аннотаций.
+
+app-context.xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:c="http://www.springframework.org/schema/c"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xsi:schemaLocation="http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc-3.1.xsd
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd
+		http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd		
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.1.xsd">
+	
+	<tx:annotation-driven transaction-manager="transactionManager"  />
+
+	<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager" />
+</beans>
+```
+
+Добавили пространство имён `tx`.
+
+app-context.xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	...
+	xsi:schemaLocation="
+	...
+	http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	...
+	">
+...
+</beans>
+```
+
+Аннотация `@Transactional` применяется к методам класса или классу в целом. Фактически будет создаваться proxy, который и будет выполняться операции `beginTrasaction()` и `commit()` или `rollback()`.
+
+Для создания прокси необходимо  добавить в зависимости библиотеку cglib.
+
+pom.xml
+```xml
+<properties>
+	<cglib.version>2.2.2</cglib.version>
+</properties>
+```
+
+pom.xml
+```xml
+<dependency>
+	<groupId>cglib</groupId>
+	<artifactId>cglib</artifactId>
+	<version>${cglib.version}</version>
+</dependency>
+```
+
+Теперь возможно использовать аннотацию `@Transactional` для аннотирования методов или классов.
+
+Добавим аннотацию к классу `@UserService` для методов `UserService::persist()` и `UserService::findAll()`(в случае с `UserService::find()` добавим настройку только для чтения `readOnly=true` эта аннотация позволит менеджеру транзакций оптимизировать использование транзакций).
+
+UserService.java
+```java
+package a1s.learn.service;
+
+import a1s.learn.dao.UserDAO;
+import a1s.learn.domain.User;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("userService")
+@Transactional
+public class UserService {
+	@Autowired
+	protected UserDAO dao;
+
+	public void setDao(UserDAO dao) {
+		this.dao = dao;
+	}
+	
+	public void persist(User u)
+	{
+		this.dao.persist(u);
+	}
+	
+	
+	@Transactional(readOnly=true)
+	public List<User> findAll()
+	{
+		return this.dao.findAll();
+	}
+
+	public User findById(long i) {
+		User u = dao.findById(i);
+		System.out.println(u.toString());
+		
+		return u;
+	}
+}
+```
+
+Теперь в `UserDAO` необходимо добавить метод `UserDAO::persist()`, который будет выполнять сохранение(вставку) в БД.
+
+UserDAO.java
+```java
+@Repository("userDao")
+public class UserDAO implements BaseDAO<User> {
+	...
+	public void persist(User u)
+	{
+		User us2 = emf.merge(u);
+		
+		emf.persist(us2);
+	}
+}
+```
+
+Если объект выходит за пределы транзакции, то объект сущности переходит в состояние `detached`.
+Соответственно, для того, чтобы вернуть объект в контекст транзакции необходимы выполнить метод `EntityManager::merge()`, после этого можно выполнять метод `EntityManager::persist()` для сохранения(вставки) объекта в БД.
+
+В случае, если объект находится в состоянии `attached`, то по завершении транзакции данный объект будет сохранён в БД автоматически.
+
+Добавим в сервис метод `UserService::change()`, который будет изменять признак удалённости объекта у пользователя с идентификатором 1.
+
+UserService.java
+```java
+@Transactional
+public void change(){
+	User u = dao.findById(1);
+	
+	u.setDeleted(!u.isDeleted());
+}
+```
+
+Добавим вызов данного метода в `App.java`.
+
+App.java
+```java
+UserService userService=(UserService)ctx.getBean("userService");
+		
+userService.change();
+```
+
+Данные в БД до запуска приложения.
+
+```
+mysql> select is_deleted from users where id=1;
++------------+
+| is_deleted |
++------------+
+|          1 |
++------------+
+1 row in set (0.00 sec)
+```
+
+Данные в БД после выполнения приложения.
+
+```
+mysql> select is_deleted from users where id=1;
++------------+
+| is_deleted |
++------------+
+|          0 |
++------------+
+1 row in set (0.00 sec)
+```
+
+Таким образом, сохранение объекта в БД осуществляется автоматически, если на момент фиксации транзакции объект находится в состоянии `attached` и были внесены изменения в него.
 
 ### Использование JDBC подключения
 
@@ -497,18 +775,18 @@ app-context.xml
 
 ```java
 public class UserDAO {
-    @Autowired
+	@Autowired
 	protected DataSource dataSource;
 
-    public void batchOp() throws SQLException{
+	public void batchOp() throws SQLException{
 		Statement stmt = dataSource.getConnection().createStatement();
 		boolean execute = stmt.execute("SELECT VERSION();");
 		ResultSet resultSet = stmt.getResultSet();
-		
+
 		resultSet.first();
-		
+
 		String data = resultSet.getString(1);
-		
+
 		System.out.println(data);
 	}
 }
@@ -561,4 +839,31 @@ protected long version;
 
 Важно помнить, что при сохранении значения полей сравниваются со старыми значениями и необходимо непосредственное изменение на другое значение, чтобы происходило выполнение запроса `UPDATE`.
 
+### Краткое описание JPQL
 
+**Получение всех объектов**
+```
+from Users u
+```
+
+**Получение объектов по PK**
+```
+FROM User u WHERE u.id=:id
+```
+
+**Получение объектов по свойству объекта**
+```
+FROM User u WHERE u.property=:val1 and u.property2=:val2
+```
+
+### Использование пула соединений с БД
+
+TODO!
+
+### Кэширование объектов
+
+TODO!
+
+### Кэширование запросов
+
+TODO!
