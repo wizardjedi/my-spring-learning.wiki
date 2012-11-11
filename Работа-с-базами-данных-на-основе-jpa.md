@@ -464,7 +464,7 @@ public class User implements Serializable {
 
 Наряду с объектами доступа к данным (DAO) в приложении так же принято выделять слой сервисов, который осуществляет реализацию всей бизнес логики и использует в своей работе вызовы методов из DAO.
 
-Сервисы в spring аннотириуются с помощью аннотации `@Service`.
+Сервисы в spring аннотириуются с помощью аннотации `@Service`. В качестве параметра в аннотацию возможно передать имя сервиса, чтобы иметь возможность внедрять эти зависимости по имени через `@Resource`.
 
 Создадим просто сервис работы с пользователями и внедрим `UserDAO` с использованием аннотации `@Autowired`.
 
@@ -478,7 +478,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-@Service
+@Service("UserService")
 public class UserService {
 	@Autowired
 	protected UserDAO dao;
