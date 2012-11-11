@@ -853,3 +853,15 @@ FROM User u WHERE u.id=:id
 ```
 FROM User u WHERE u.property=:val1 and u.property2=:val2
 ```
+
+### Использование пула соединений с БД
+
+TODO!
+
+### Кэширование объектов
+
+TODO!
+
+### Кэширование запросов
+
+TODO!
