@@ -424,6 +424,42 @@ public void setDeleted(boolean deleted) {
 }
 ```
 
+Кроме написания делегирующих методов необходимо написать код инициализации "примеси".
+
+В нашем случае будем считать, что по умолчанию наш объект активен(`active=true`) и не удалён(`delete=false` и `delete_date=null`);
+
+Пропишем соответствующие изменения в код класса `EmbeddableCommonProperties`.
+
+EmbeddableCommonProperties.java
+```java
+@Embeddable
+public class EmbeddableCommonProperties {
+	@Column(name="active")
+	protected boolean active=true;
+	
+	@Column(name="deleted")
+	protected boolean deleted=false;
+	
+	@Column(name="delete_date",columnDefinition="datetime NULL")	
+	protected DateTime deleteDate=null; 
+	...
+}
+```
+
+и пропишем инициализацию в класс `User`.
+
+User.java
+```java
+public class User implements Serializable {
+	public User() {
+		properties = new EmbeddableCommonProperties();
+	}
+	...
+}
+```
+
+Теперь делегирующие методы не будут вызывать исключение `NullPointerException`.
+
 ### Использование сервисов
 
 Наряду с объектами доступа к данным (DAO) в приложении так же принято выделять слой сервисов, который осуществляет реализацию всей бизнес логики и использует в своей работе вызовы методов из DAO.
