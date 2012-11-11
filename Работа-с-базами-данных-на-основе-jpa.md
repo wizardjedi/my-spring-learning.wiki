@@ -524,6 +524,120 @@ app-context.xml
 В коде, написанном ранее есть один недостаток - невозможность создание объектов и изменение оных.
 Для внесения изменений в БД необходимо использование транзакций.
 
+Spring позволяет использовать несколько подходов к работе с транзакциями:
+* программно
+* декларативно через аннотации
+* декларативно через XML
+
+Остановимся на использовании аннотаций для управления транзакциями.
+
+Для начала необходимо объявить бин менеджера транзакций и настроить использование аннотаций.
+
+app-context.xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:c="http://www.springframework.org/schema/c"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+	xsi:schemaLocation="http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc-3.1.xsd
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd
+		http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+		http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd		
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.1.xsd">
+	
+	<tx:annotation-driven transaction-manager="transactionManager"  />
+
+	<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager" />
+</beans>
+```
+
+Добавили пространство имён `tx`.
+
+app-context.xml
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	...
+	xsi:schemaLocation="
+	...
+	http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	...
+	">
+...
+</beans>
+```
+
+Теперь возможно использовать аннотацию `@Transactional` для аннотирования методов или классов.
+
+Добавим аннотацию к классу `@UserService` для методов `UserService::persist()` и `UserService::findAll()`(в случае с `UserService::find()` добавим настройку только для чтения `readOnly=true` эта аннотация позволит менеджеру транзакций оптимизировать использование транзакций).
+
+UserService.java
+```java
+package a1s.learn.service;
+
+import a1s.learn.dao.UserDAO;
+import a1s.learn.domain.User;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("userService")
+@Transactional
+public class UserService {
+	@Autowired
+	protected UserDAO dao;
+
+	public void setDao(UserDAO dao) {
+		this.dao = dao;
+	}
+	
+	public void persist(User u)
+	{
+		this.dao.persist(u);
+	}
+	
+	
+	@Transactional(readOnly=true)
+	public List<User> findAll()
+	{
+		return this.dao.findAll();
+	}
+
+	public User findById(long i) {
+		User u = dao.findById(i);
+		System.out.println(u.toString());
+		
+		return u;
+	}
+}
+```
+
+Теперь в `UserDAO` необходимо добавить метод `UserDAO::persist()`, который будет выполнять сохранение в БД.
+
+UserDAO.java
+```java
+@Repository("userDao")
+public class UserDAO implements BaseDAO<User> {
+	...
+	public void persist(User u)
+	{
+		User us2 = emf.merge(u);
+		
+		emf.persist(us2);
+	}
+}
+```
+
+Если объект выходит за пределы транзации, то объект сущности переходит в состояние `detached`.
+Соответственно, для того, чтобы вернуть объект в контекст транзакции необходимы выполнить метод `EntityManager::merge()`, после этого можно выполнять метод `EntityManager::persist()` для сохранения объекта в БД.
 
 ### Использование JDBC подключения
 
