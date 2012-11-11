@@ -629,7 +629,9 @@ app-context.xml
 
 pom.xml
 ```xml
-<cglib.version>2.2.2</cglib.version>
+<properties>
+	<cglib.version>2.2.2</cglib.version>
+</properties>
 ```
 
 pom.xml
