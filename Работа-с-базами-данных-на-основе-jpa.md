@@ -509,6 +509,16 @@ Cостояния сущности:
 
 Рассмотрим основные методы с базовыми наборами аргументов (подробнее можно прочитать в документации к [javax.persistence.EntityManager](http://docs.oracle.com/javaee/6/api/javax/persistence/EntityManager.html)).
 
+**`EntityManager::find(Class<T> entityClass, Object primaryKey);`** - получение объекта класса `T` из БД по первичному ключу.
+
+**`EntityManager::merge(T entity);`** - ввод сущности класса `T` в контекст постоянства.
+
+**`EntityManager::persist(Object entity);`** - сохранение сущности в БД (make entity managed and persistent).
+
+**`EntityManager::remove(Object entity);`** - удаление сущности.
+
+**`EntityManager::createQuery(String qlString);`** - создание объекта запроса из текста запроса на языке JPQL (Java Persistence Query Language).
+
 ### Использование сервисов
 
 Наряду с объектами доступа к данным (DAO) в приложении так же принято выделять слой сервисов, который осуществляет реализацию всей бизнес логики и использует в своей работе вызовы методов из DAO.
@@ -826,3 +836,20 @@ protected long version;
 ```
 
 Важно помнить, что при сохранении значения полей сравниваются со старыми значениями и необходимо непосредственное изменение на другое значение, чтобы происходило выполнение запроса `UPDATE`.
+
+### Краткое описание JPQL
+
+**Получение всех объектов**
+```
+from Users u
+```
+
+**Получение объектов по PK**
+```
+FROM User u WHERE u.id=:id
+```
+
+**Получение объектов по свойству объекта**
+```
+FROM User u WHERE u.property=:val1 and u.property2=:val2
+```
