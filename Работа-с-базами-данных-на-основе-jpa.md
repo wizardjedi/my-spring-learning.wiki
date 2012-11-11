@@ -507,7 +507,7 @@ Cостояния сущности:
 * `EntityManager::remove`
 * `EntityManager::createQuery`
 
-TODO!
+Рассмотрим основные методы с базовыми наборами аргументов (подробнее можно прочитать в документации к [javax.persistence.EntityManager](http://docs.oracle.com/javaee/6/api/javax/persistence/EntityManager.html)).
 
 ### Использование сервисов
 
