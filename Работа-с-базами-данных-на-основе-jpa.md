@@ -765,18 +765,18 @@ mysql> select is_deleted from users where id=1;
 
 ```java
 public class UserDAO {
-    @Autowired
+	@Autowired
 	protected DataSource dataSource;
 
-    public void batchOp() throws SQLException{
+	public void batchOp() throws SQLException{
 		Statement stmt = dataSource.getConnection().createStatement();
 		boolean execute = stmt.execute("SELECT VERSION();");
 		ResultSet resultSet = stmt.getResultSet();
-		
+
 		resultSet.first();
-		
+
 		String data = resultSet.getString(1);
-		
+
 		System.out.println(data);
 	}
 }
