@@ -623,6 +623,24 @@ app-context.xml
 </beans>
 ```
 
+Аннотация `@Transactional` применяется к методам класса или классу в целом. Фактически будет создаваться proxy, который и будет выполняться операции `beginTrasaction()` и `commit()` или `rollback()`.
+
+Для создания прокси необходимо  добавить в зависимости библиотеку cglib.
+
+pom.xml
+```xml
+<cglib.version>2.2.2</cglib.version>
+```
+
+pom.xml
+```xml
+<dependency>
+	<groupId>cglib</groupId>
+	<artifactId>cglib</artifactId>
+	<version>${cglib.version}</version>
+</dependency>
+```
+
 Теперь возможно использовать аннотацию `@Transactional` для аннотирования методов или классов.
 
 Добавим аннотацию к классу `@UserService` для методов `UserService::persist()` и `UserService::findAll()`(в случае с `UserService::find()` добавим настройку только для чтения `readOnly=true` эта аннотация позволит менеджеру транзакций оптимизировать использование транзакций).
