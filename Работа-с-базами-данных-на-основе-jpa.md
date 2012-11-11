@@ -471,8 +471,13 @@ Cостояния сущности:
 * `persistent` - объект сохранён в базе данных
 
 Диаграмма переходов между состояниями представлена на рисунке:
+
 ![States of entity beans](http://docs.oracle.com/html/E24396_01/img/ejb3-state-transitions.png)
+
 Источник: [Entity Lifecycle Management](http://docs.oracle.com/html/E24396_01/ejb3_overview_em_lifecycle.html)
+
+Рассмотрим состояния подробнее:
+TODO!
 
 ### Методы, используемые для CRUD над сущностями
 
