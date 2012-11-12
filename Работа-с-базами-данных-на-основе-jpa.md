@@ -1037,7 +1037,70 @@ TODO пример выборки и сохранения!
 
 ### Ассоциация Many-to-Many
 
-TODO!
+Ассоциация Many-to-Many - наиболее общая из всех ассоциаций. В нашем случае примером такой ассоциации будут служить отношение студентов `Student` и институтов `University` (в одном институте может быть много студентов, студент может относиться к нескольким институтам).
+
+Ассоциация many-to-many описывается с использованием аннотации `@ManyToMany` и указания таблицы для связи.
+
+Рассмотрим описание класса студента.
+Student.java
+```java
+@Entity
+public class Student {
+	@Id
+	@GeneratedValue(strategy= GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@ManyToOne
+	protected Teacher teacher;
+
+	@ManyToMany
+	@JoinTable(
+			name="student_university",
+			joinColumns=@JoinColumn(name="student_id"), 
+			inverseJoinColumns=@JoinColumn(name="university_id")
+	)
+	protected List<University> universities;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Список институтов аннотирован с помощью `@ManyToMany`, что свидетельствует о типе связи many-to-many.
+Далее следует аннотация (`@JoinTable`), которая настраивает таблицу и поля для связи.
+
+Параметр `name` в `@JoinTable` указывает название таблицы для связи (в нашем случае `student_university`).
+Параметр `joinColumns` указывает на поля, которые используются для прямой связи (являются идентификаторами текущей сущности, т.е. студента `student_id`).
+Параметр `inverseJoinColumns` указывает на поля, которые используются для обратной связи (идентификатор университета `university_id`).
+Для указания столбцов связи из таблицы используется аннотация `@JoinColumn`.
+
+Сущность университета будет описана "зеркально".
+University.java
+```java
+@Entity
+public class University {
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@ManyToMany
+	@JoinTable(
+			name="student_university",
+			joinColumns=@JoinColumn(name="university_id"), 
+			inverseJoinColumns=@JoinColumn(name="student_id")
+	)
+	protected List<Student> students;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Рассмотрим сгенерированные таблицы и их описание.
 
 ```
 mysql> show create table Student\G
