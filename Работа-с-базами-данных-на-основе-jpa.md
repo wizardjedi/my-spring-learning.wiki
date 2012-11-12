@@ -1039,6 +1039,44 @@ TODO пример выборки и сохранения!
 
 TODO!
 
+```
+mysql> show create table Student\G
+*************************** 1. row ***************************
+       Table: Student
+Create Table: CREATE TABLE `Student` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  `teacher_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKF3371A1B662D2AA5` (`teacher_id`),
+  CONSTRAINT `FKF3371A1B662D2AA5` FOREIGN KEY (`teacher_id`) REFERENCES `Teacher` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table University\G
+*************************** 1. row ***************************
+       Table: University
+Create Table: CREATE TABLE `University` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table student_university\G
+*************************** 1. row ***************************
+       Table: student_university
+Create Table: CREATE TABLE `student_university` (
+  `student_id` bigint(20) NOT NULL,
+  `university_id` bigint(20) NOT NULL,
+  KEY `FK6D549B125591E005` (`student_id`),
+  KEY `FK6D549B12811AEEEF` (`university_id`),
+  CONSTRAINT `FK6D549B12811AEEEF` FOREIGN KEY (`university_id`) REFERENCES `University` (`id`),
+  CONSTRAINT `FK6D549B125591E005` FOREIGN KEY (`student_id`) REFERENCES `Student` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+```
+
 TODO пример выборки и сохранения!
 
 ### Использование пула соединений с БД
