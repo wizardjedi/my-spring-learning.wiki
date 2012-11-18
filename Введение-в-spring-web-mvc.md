@@ -545,6 +545,87 @@ list.jspx
 </div>
 ```
 
+### Работа с ресурсами
+
+appServlet-servlet.xml
+```xml
+<mvc:resources mapping="/resources/**" location="/web-resources/" />
+```
+
+Создаём папку src/main/webapp/web-resources/.
+
+Скачиваем Twitter Bootsrap http://twitter.github.com/bootstrap/getting-started.html#download-bootstrap
+
+и распаковываем в /src/main/webapp/web-resources/bootstrap
+
+list.jspx
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+
+<html
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+>
+	<head>
+		<link rel="stylesheet" href="/resources/main.css" />
+		<link href="/resources/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+		<script src="http://code.jquery.com/jquery-latest.js"><!-- --></script>
+		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
+	</head>
+	
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	<body>
+	${user}
+    
+	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
+		<form:errors path="*" cssClass="alert alert-error" />
+		
+		<table>
+			<tr>
+				<td>
+					<form:label path="id">
+						Идентификатор
+					</form:label>
+				</td>
+				<td>
+					<form:input path="id" />
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<form:errors path="id" cssClass="alert alert-error" />
+				</td>
+			</tr>
+		
+			<tr>
+				<td></td>
+				<td><form:input path="group.name" /></td>
+			</tr>
+			
+			<tr>
+				<td></td>
+				<td><form:input path="name" /></td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<input type="submit" class="btn btn-success" value="Send" />
+				</td>
+			</tr>
+		</table>
+	</form:form>
+	
+	</body>
+</html>
+```
+
+todo!
+
+### Добавление валидации
+
 pom.xml
 ```xml
 <!-- hibernate validation -->
@@ -683,85 +764,6 @@ public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult 
 ```
 
 TODO!
-
-### Работа с ресурсами
-
-appServlet-servlet.xml
-```xml
-<mvc:resources mapping="/resources/**" location="/web-resources/" />
-```
-
-Создаём папку src/main/webapp/web-resources/.
-
-Скачиваем Twitter Bootsrap http://twitter.github.com/bootstrap/getting-started.html#download-bootstrap
-
-и распаковываем в /src/main/webapp/web-resources/bootstrap
-
-list.jspx
-```jsp
-<?xml version="1.0" encoding="UTF-8"?>
-
-<html
-	xmlns:jsp="http://java.sun.com/JSP/Page" 
-	xmlns:spring="http://www.springframework.org/tags"
-	xmlns:c="http://java.sun.com/jsp/jstl/core"
-	xmlns:form="http://www.springframework.org/tags/form"
->
-	<head>
-		<link rel="stylesheet" href="/resources/main.css" />
-		<link href="/resources/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
-		<script src="http://code.jquery.com/jquery-latest.js"><!-- --></script>
-		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
-	</head>
-	
-    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
-	<jsp:output omit-xml-declaration="yes" />
-    
-	<body>
-	${user}
-    
-	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
-		<form:errors path="*" cssClass="alert alert-error" />
-		
-		<table>
-			<tr>
-				<td>
-					<form:label path="id">
-						Идентификатор
-					</form:label>
-				</td>
-				<td>
-					<form:input path="id" />
-				</td>
-			</tr>
-			<tr>
-				<td colspan="2">
-					<form:errors path="id" cssClass="alert alert-error" />
-				</td>
-			</tr>
-		
-			<tr>
-				<td></td>
-				<td><form:input path="group.name" /></td>
-			</tr>
-			
-			<tr>
-				<td></td>
-				<td><form:input path="name" /></td>
-			</tr>
-			<tr>
-				<td colspan="2">
-					<input type="submit" class="btn btn-success" value="Send" />
-				</td>
-			</tr>
-		</table>
-	</form:form>
-	
-	</body>
-</html>
-```
-
-todo!
 
 ### Использование apache tiles
 
