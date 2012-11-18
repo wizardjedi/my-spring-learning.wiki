@@ -1,1 +1,436 @@
-### Создание Maven проекта для web-приложения
+Добавляем зависимости
+
+pom.xml
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-core</artifactId>
+	<version>3.1.3.RELEASE</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-beans</artifactId>
+	<version>3.1.3.RELEASE</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-context</artifactId>
+	<version>3.1.3.RELEASE</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-webmvc</artifactId>
+	<version>3.1.3.RELEASE</version>
+</dependency>
+```
+
+pom.xml
+```xml
+<build>
+	<plugins>
+		<plugin>
+			<groupId>org.mortbay.jetty</groupId>
+			<artifactId>jetty-maven-plugin</artifactId>
+			<version>8.1.8.v20121106</version>
+			<configuration>
+				<scanIntervalSeconds>10</scanIntervalSeconds>
+				<stopKey>foo</stopKey>
+				<stopPort>9999</stopPort>
+				<connectors>
+					<connector implementation="org.eclipse.jetty.server.nio.SelectChannelConnector">
+						<port>9090</port>
+						<maxIdleTime>60000</maxIdleTime>
+					</connector>
+				</connectors>
+			</configuration>
+		</plugin>
+	</plugins>
+</build>
+```
+
+```
+$ mvn jetty:run
+[INFO] Scanning for projects...
+[INFO]                                                                         
+[INFO] ------------------------------------------------------------------------
+[INFO] Building pres_0_3 1.0-SNAPSHOT
+[INFO] ------------------------------------------------------------------------
+[INFO] 
+[INFO] >>> jetty-maven-plugin:8.1.8.v20121106:run (default-cli) @ pres_0_3 >>>
+[INFO] 
+[INFO] --- maven-resources-plugin:2.5:resources (default-resources) @ pres_0_3 ---
+[debug] execute contextualize
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/wiz/TRASH/myspringlearning/pres_0_3/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:2.3.2:compile (default-compile) @ pres_0_3 ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:2.5:testResources (default-testResources) @ pres_0_3 ---
+[debug] execute contextualize
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/wiz/TRASH/myspringlearning/pres_0_3/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:2.3.2:testCompile (default-testCompile) @ pres_0_3 ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] <<< jetty-maven-plugin:8.1.8.v20121106:run (default-cli) @ pres_0_3 <<<
+[INFO] 
+[INFO] --- jetty-maven-plugin:8.1.8.v20121106:run (default-cli) @ pres_0_3 ---
+[INFO] Configuring Jetty for project: pres_0_3
+[INFO] webAppSourceDirectory not set. Defaulting to /home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+[INFO] Reload Mechanic: automatic
+[INFO] Classes = /home/wiz/TRASH/myspringlearning/pres_0_3/target/classes
+[INFO] Context path = /
+[INFO] Tmp directory = /home/wiz/TRASH/myspringlearning/pres_0_3/target/tmp
+[INFO] Web defaults = org/eclipse/jetty/webapp/webdefault.xml
+[INFO] Web overrides =  none
+[INFO] web.xml file = null
+[INFO] Webapp directory = /home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+2012-11-17 20:33:08.842:INFO:oejs.Server:jetty-8.1.8.v20121106
+2012-11-17 20:33:09.901:INFO:oejpw.PlusConfiguration:No Transaction manager found - if your webapp requires one, please configure one.
+Null identity service, trying login service: null
+Finding identity service: null
+2012-11-17 20:33:12.678:INFO:/:No Spring WebApplicationInitializer types detected on classpath
+2012-11-17 20:33:13.749:INFO:oejsh.ContextHandler:started o.m.j.p.JettyWebAppContext{/,file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp},file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+2012-11-17 20:33:13.749:INFO:oejsh.ContextHandler:started o.m.j.p.JettyWebAppContext{/,file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp},file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+2012-11-17 20:33:13.750:INFO:oejsh.ContextHandler:started o.m.j.p.JettyWebAppContext{/,file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp},file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+2012-11-17 20:33:14.063:INFO:oejs.AbstractConnector:Started SelectChannelConnector@0.0.0.0:9090
+[INFO] Started Jetty Server
+[INFO] Starting scanner at interval of 10 seconds.
+^C2012-11-17 20:33:18.002:INFO:oejsl.ELContextCleaner:javax.el.BeanELResolver purged
+2012-11-17 20:33:18.002:INFO:oejsh.ContextHandler:stopped o.m.j.p.JettyWebAppContext{/,file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp},file:/home/wiz/TRASH/myspringlearning/pres_0_3/src/main/webapp
+2012-11-17 20:33:18.058:INFO:oejut.ShutdownThread:shutdown already commenced
+[INFO] Jetty server exiting.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+```
+
+Создаём директорию src/main/webapp
+
+Создаём src/main/webapp/WEB-INF
+
+Создаём src/main/webapp/WEB-INF/web.xml
+
+web.xml
+```xml
+<?xml version="1.0" ?>
+
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+		 version="3.0"> 
+	  
+	<servlet>
+		<servlet-name>appServlet</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>appServlet</servlet-name>
+		<url-pattern>/</url-pattern>
+	</servlet-mapping>
+
+</web-app>
+```
+
+Создаём WEB-INF/appServlet-servlet.xml
+
+appServlet-servlet.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:p="http://www.springframework.org/schema/p"
+	   xmlns:c="http://www.springframework.org/schema/c"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xmlns:task="http://www.springframework.org/schema/task"
+	   xmlns:tx="http://www.springframework.org/schema/tx"
+	   xmlns:util="http://www.springframework.org/schema/util"
+	   xmlns:mvc="http://www.springframework.org/schema/mvc"
+	   xsi:schemaLocation="http://www.springframework.org/schema/beans
+			http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://www.springframework.org/schema/task
+			http://www.springframework.org/schema/task/spring-task.xsd
+			http://www.springframework.org/schema/tx
+			http://www.springframework.org/schema/tx/spring-tx.xsd
+			http://www.springframework.org/schema/context
+			http://www.springframework.org/schema/context/spring-context.xsd
+			http://www.springframework.org/schema/util 
+			http://www.springframework.org/schema/util/spring-util.xsd
+			http://www.springframework.org/schema/mvc
+			http://www.springframework.org/schema/mvc/spring-mvc.xsd
+">
+	<mvc:annotation-driven  />
+	<context:component-scan base-package="a1s.learn.controller" />
+</beans>
+```
+
+Создаём MainController.java
+
+MainController.java
+```java
+package a1s.learn.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+@Controller
+@RequestMapping("/")
+public class MainController {
+	
+	@RequestMapping(method= RequestMethod.GET)
+	public String main(Model ui)
+	{
+		return "user/list";
+	}
+}
+```
+
+Создаём src/main/webapp/WEB-INF/views
+
+Создаём src/main/webapp/WEB-INF/views/user
+
+Создаём src/main/webapp/WEB-INF/views/user/list.jspx
+
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	version="2.0"
+>
+
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8"/>
+	<jsp:output omit-xml-declaration="yes" />
+    
+	${contacts}
+    
+</div>
+```
+
+MainController.java
+```java
+package a1s.learn.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@Controller
+@RequestMapping("/")
+public class MainController {
+	
+	
+	@RequestMapping(value="user/list/id/{id}", method= RequestMethod.GET)
+	@ResponseStatus(HttpStatus.OK)
+	public String userList(Model ui, @PathVariable("id") Long id)
+	{
+		ui.addAttribute("contacts", "Ce contacts"+id.toString());
+		
+		return "user/list";
+	}
+	
+	@RequestMapping(value="user/list/id/{id}", method= RequestMethod.GET,produces="text/json")
+	@ResponseStatus(HttpStatus.OK)
+	@ResponseBody
+	public String userListJson(Model ui, @PathVariable("id") Long id)
+	{
+		return "{id:"+id.toString()+"}";
+	}
+	
+	@RequestMapping("/")
+	public String main(Model ui)
+	{
+		return "redirect:user/list";
+	}
+}
+```
+
+```
+$ curl -H 'Accept: text/html' -v http://127.0.0.1:9090/user/list/id/123
+* About to connect() to 127.0.0.1 port 9090 (#0)
+*   Trying 127.0.0.1...
+* connected
+* Connected to 127.0.0.1 (127.0.0.1) port 9090 (#0)
+> GET /user/list/id/123 HTTP/1.1
+> User-Agent: curl/7.27.0
+> Host: 127.0.0.1:9090
+> Accept: text/html
+> 
+* additional stuff not fine transfer.c:1037: 0 0
+* HTTP 1.1 or later with persistent connection, pipelining supported
+< HTTP/1.1 200 OK
+< Content-Language: ru-RU
+< Content-Type: text/html;charset=UTF-8
+< Set-Cookie: JSESSIONID=110ioyauffrfjf7v3bir67y77;Path=/
+< Expires: Thu, 01 Jan 1970 00:00:00 GMT
+< Content-Length: 52
+< Server: Jetty(8.1.8.v20121106)
+< 
+<div version="2.0">
+    
+	Ce contacts123
+    
+* Connection #0 to host 127.0.0.1 left intact
+</div>* Closing connection #0
+$ curl -H 'Accept: text/json' -v http://127.0.0.1:9090/user/list/id/123
+* About to connect() to 127.0.0.1 port 9090 (#0)
+*   Trying 127.0.0.1...
+* connected
+* Connected to 127.0.0.1 (127.0.0.1) port 9090 (#0)
+> GET /user/list/id/123 HTTP/1.1
+> User-Agent: curl/7.27.0
+> Host: 127.0.0.1:9090
+> Accept: text/json
+> 
+* HTTP 1.1 or later with persistent connection, pipelining supported
+< HTTP/1.1 200 OK
+< Content-Length: 8
+< Content-Type: text/json
+< Server: Jetty(8.1.8.v20121106)
+< 
+* Connection #0 to host 127.0.0.1 left intact
+{id:123}* Closing connection #0
+```
+
+### Обработка форм
+
+Создадим классы для пользователя и группы
+
+User.java
+```java
+package a1s.learn;
+
+public class User {
+	protected Long id;
+
+	protected Group group;
+
+	public Group getGroup() {
+		return group;
+	}
+
+	public void setGroup(Group group) {
+		this.group = group;
+	}
+	
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	@Override
+	public String toString() {
+		return "User{" + "id=" + id + ", group=" + group + ", name=" + name + '}';
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+	
+	protected String name;
+}
+```
+
+Group.java
+```java
+package a1s.learn;
+
+public class Group {
+	protected String name;
+
+	@Override
+	public String toString() {
+		return "Group{" + "name=" + name + '}';
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+}
+```
+
+Нарисуем форму в jspx
+
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	version="2.0"
+>
+	
+	
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	${user}
+    
+	<form action="/user/list/form" method="POST">
+		<table>
+			<tr><td>ID</td><td><input name="id" type="text" /></td></tr>
+			<tr><td>NAME</td><td><input name="name" type="text" /></td></tr>
+			<tr><td>GROUP</td><td><input name="group.name" type="text" /></td></tr>
+			<tr><td></td><td><input type="submit" /></td></tr>
+		</table>
+		
+	</form>
+</div>
+```
+
+```java
+@RequestMapping(value="user/list", method= RequestMethod.GET)
+	public String userListGet(Model ui)
+	{
+		ui.addAttribute("user", new User());
+		
+		return "user/list";
+	}
+	
+	@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+	public String userListPost(User u, BindingResult br,  Model ui)
+	{
+		System.out.println(br.toString());
+		System.out.println(u.toString());
+		
+		ui.addAttribute("user", u);
+		
+		return "user/list";
+	}
+```
+
+```xml
+<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+```
+
+```html
+<div version="2.0">User{id=1, group=Group{name=asdsda}, name=adasd}<form method="POST" action="/user/list/form"><table><tr><td>ID</td><td><input type="text" name="id" /></td></tr><tr><td>NAME</td><td><input type="text" name="name" /></td></tr><tr><td>GROUP</td><td><input type="text" name="group.name" /></td></tr><tr><td /><td><input type="submit" /></td></tr></table></form></div>
+```
