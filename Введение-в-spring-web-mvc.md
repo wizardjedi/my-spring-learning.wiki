@@ -636,6 +636,15 @@ pom.xml
 </dependency>
 ```
 
+Заменим `<mvc:annotation-driven />` на создание валидатора и использование валидатора в MVC.
+
+appServlet-servlet.xml
+```xml
+<bean class="org.springframework.validation.beanvalidation.LocalValidatorFactoryBean" id="validator" />
+
+<mvc:annotation-driven validator="validator" />
+```
+
 Добавим аннотации в User
 
 User.java
