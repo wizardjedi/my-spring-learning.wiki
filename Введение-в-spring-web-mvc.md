@@ -437,9 +437,79 @@ public class Group {
 
 ### Создание полноценной формы с валидацией
 
+MainController.java
+```java
+@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+public String userListPost(@ModelAttribute("user") User u, BindingResult br,  Model ui)
+{
+	System.out.println(br.toString());
+	System.out.println(u.toString());
+	
+	return "user/list";
+}
+```
+
+list.jspx
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+>
+	
+	
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+		
+	${user}
+    
+	<form:form modelAttribute="user" id="userForm" method="post">
+		<div>
+			<form:errors path="*" cssClass="error" />
+		</div>
+		
+		<table>
+			<tr>
+				<td>
+					<form:label path="id">
+						Идентификатор
+					</form:label>
+				</td>
+				<td>
+					<form:input path="id" />
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<form:errors path="id" cssClass="error" />
+				</td>
+			</tr>
+		
+			<tr>
+				<td></td>
+				<td><form:input path="group.name" /></td>
+			</tr>
+			
+			<tr>
+				<td></td>
+				<td><form:input path="name" /></td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<input type="submit" value="Send" />
+				</td>
+			</tr>
+		</table>
+	</form:form>
+</div>
+```
+
 TODO!
 
 ### Создание динамических форм
 
 TODO!
-
