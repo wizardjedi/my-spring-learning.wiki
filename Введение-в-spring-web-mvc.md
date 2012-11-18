@@ -624,6 +624,51 @@ list.jspx
 </html>
 ```
 
+todo!
+
+### Использование apache tiles
+
+pom.xml
+```xml
+<!-- Apache tiles -->
+<dependency>
+	<groupId>org.apache.tiles</groupId>
+	<artifactId>tiles-core</artifactId>
+	<version>2.2.2</version>
+</dependency>
+
+<dependency>
+	<groupId>org.apache.tiles</groupId>
+	<artifactId>tiles-jsp</artifactId>
+	<version>2.2.2</version>
+</dependency>
+```
+
+создаём WEB-INF/layouts.xml
+
+layouts.xml
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 2.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_2_0.dtd">
+<tiles-definitions>
+	<!-- Default Main Template -->
+	<definition name="default" template="/WEB-INF/layouts/default.jspx">
+		<put-attribute name="header" value="/WEB-INF/layouts/header.jspx" />
+		<put-attribute name="footer" value="/WEB-INF/layouts/footer.jspx" />
+	</definition>
+</tiles-definitions>
+```
+
+header.jspx
+
+foter.jspx
+
+
+
+TODO!
 ### Создание динамических форм
 
 TODO!
+
