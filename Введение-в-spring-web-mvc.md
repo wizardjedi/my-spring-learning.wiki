@@ -547,9 +547,7 @@ list.jspx
 	${user}
     
 	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
-		<div>
-			<form:errors path="*" cssClass="alert alert-error" />
-		</div>
+		<form:errors path="*" cssClass="alert alert-error" />
 		
 		<table>
 			<tr>
@@ -579,7 +577,7 @@ list.jspx
 			</tr>
 			<tr>
 				<td colspan="2">
-					<input type="submit" value="Send" />
+					<input type="submit" class="btn btn-success" value="Send" />
 				</td>
 			</tr>
 		</table>
