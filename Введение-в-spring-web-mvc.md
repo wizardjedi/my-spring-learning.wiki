@@ -510,6 +510,19 @@ list.jspx
 
 TODO!
 
+### Работа с ресурсами
+
+appServlet-servlet.xml
+```xml
+<mvc:resources mapping="/resources/**" location="/,classpath:/WEB-INF/web-resources/" />
+
+<mvc:default-servlet-handler />
+```
+
+Создаём папку src/main/webapp/WEB-INF/web-resources/.
+
+
+
 ### Создание динамических форм
 
 TODO!
