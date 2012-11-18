@@ -772,6 +772,8 @@ public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult 
 </html>
 ```
 
+![Validation](images/webmvc/validation.png)
+
 TODO!
 
 ### Использование apache tiles
