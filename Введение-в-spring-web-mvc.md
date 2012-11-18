@@ -545,6 +545,143 @@ list.jspx
 </div>
 ```
 
+pom.xml
+```xml
+<!-- hibernate validation -->
+<dependency>
+	<groupId>org.hibernate</groupId>
+	<artifactId>hibernate-validator</artifactId>
+	<version>4.3.0.Final</version>
+</dependency>
+```
+
+Добавим аннотации в User
+
+User.java
+```java
+package a1s.learn;
+
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
+import org.hibernate.validator.constraints.NotEmpty;
+
+public class User {
+	@Min(100)
+	@Max(200)
+	protected Long id;
+
+	protected Group group;
+
+	public Group getGroup() {
+		return group;
+	}
+
+	public void setGroup(Group group) {
+		this.group = group;
+	}
+	
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	@Override
+	public String toString() {
+		return "User{" + "id=" + id + ", group=" + group + ", name=" + name + '}';
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+	
+	@Size(min=4,max=6)
+	@NotEmpty
+	protected String name;
+}
+```
+
+Необходимо добавить аннотацию `@Valid` в `MainController`
+
+MainController.java
+```java
+@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult br,  Model ui)
+{
+	System.out.println(br.toString());
+	System.out.println(u.toString());
+	
+	return "user/list";
+}
+```
+
+Добавим в файл формы вывод ошибок.
+
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+<html
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+>
+	<head>
+		<link rel="stylesheet" href="/resources/main.css" />
+		<link href="/resources/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+		<script src="http://code.jquery.com/jquery-latest.js"><!-- --></script>
+		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
+	</head>
+	
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	<body>
+	${user}
+    
+	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
+		<form:errors path="*" cssClass="alert alert-error" />
+		
+		<table>
+			<tr>
+				<td>
+					<form:label path="id">
+						Идентификатор
+					</form:label>
+				</td>
+				<td>
+					<form:input path="id" /><form:errors path="id" cssClass="alert alert-error" />
+				</td>
+			</tr>
+		
+			<tr>
+				<td></td>
+				<td><form:input path="group.name" /><form:errors path="group.name" cssClass="alert alert-error" /></td>
+			</tr>
+			
+			<tr>
+				<td></td>
+				<td><form:input path="name" /><form:errors path="name" cssClass="alert alert-error" /></td>
+			</tr>
+			
+			<tr>
+				<td colspan="2">
+					<input type="submit" class="btn btn-success" value="Send" />
+				</td>
+			</tr>
+		</table>
+	</form:form>
+	
+	</body>
+</html>
+```
+
 TODO!
 
 ### Работа с ресурсами
@@ -671,4 +808,3 @@ TODO!
 ### Создание динамических форм
 
 TODO!
-
