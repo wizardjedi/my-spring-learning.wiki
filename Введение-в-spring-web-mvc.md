@@ -514,12 +514,10 @@ TODO!
 
 appServlet-servlet.xml
 ```xml
-<mvc:resources mapping="/resources/**" location="/,classpath:/WEB-INF/web-resources/" />
-
-<mvc:default-servlet-handler />
+<mvc:resources mapping="/resources/**" location="/web-resources/" />
 ```
 
-Создаём папку src/main/webapp/WEB-INF/web-resources/.
+Создаём папку src/main/webapp/web-resources/.
 
 
 
