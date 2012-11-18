@@ -467,7 +467,7 @@ list.jspx
 		
 	${user}
     
-	<form:form modelAttribute="user" id="userForm" method="post">
+	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
 		<div>
 			<form:errors path="*" cssClass="error" />
 		</div>
