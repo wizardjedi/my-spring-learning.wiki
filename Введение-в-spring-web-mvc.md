@@ -427,10 +427,19 @@ public class Group {
 	}
 ```
 
-```xml
+```jsp
 <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
 ```
 
 ```html
 <div version="2.0">User{id=1, group=Group{name=asdsda}, name=adasd}<form method="POST" action="/user/list/form"><table><tr><td>ID</td><td><input type="text" name="id" /></td></tr><tr><td>NAME</td><td><input type="text" name="name" /></td></tr><tr><td>GROUP</td><td><input type="text" name="group.name" /></td></tr><tr><td /><td><input type="submit" /></td></tr></table></form></div>
 ```
+
+### Создание полноценной формы с валидацией
+
+TODO!
+
+### Создание динамических форм
+
+TODO!
+
