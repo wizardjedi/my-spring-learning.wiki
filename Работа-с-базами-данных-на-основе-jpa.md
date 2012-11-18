@@ -856,6 +856,292 @@ FROM User u WHERE u.id=:id
 FROM User u WHERE u.property=:val1 and u.property2=:val2
 ```
 
+### Реализация ассоциаций
+
+Реализуем различные ассоциации на примере предметной области преподавателей, предметов и студентов.
+
+### Ассоциация One-to-One
+
+Не уверен, что это хороший пример :(
+
+Ассоциация One-to-One - самая простая ассоциация, которая может быть представлена, как поле соответствующего типа в объекте или как вынесение части полей в отдельную таблицу.
+
+В нашем примере у преподавателей может быть только 1 предмет, с другой стороны предметов без преподавателей быть не может.
+
+Класс преподавателя:
+
+Teacher.java
+```java
+@Entity
+public class Teacher {
+	@Id
+	@GeneratedValue(strategy= GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@OneToOne(mappedBy="teacher")
+	protected Subject subject;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Класс предмета:
+Subject.java
+```java
+@Entity
+public class Subject implements Serializable {
+	@Column
+	protected String name;
+
+	@Id
+	@OneToOne
+	protected Teacher teacher;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Рассмотрим описание ассоциации.
+
+Ассоциация один к одному описывается с помощью аннотации `@OneToOne` как в классе преподавателя `Teacher` так и в классе предмета `Subject`. В классе, который не владеет связью в аннотации небходимо указать настройку `mappedBy`. В нашем случае это будет класс `Teacher`.
+
+Сгенерируем таблицы в БД по данным сущностям и посмотрим, что получилось:
+
+```
+mysql> show create table Subject\G
+*************************** 1. row ***************************
+       Table: Subject
+Create Table: CREATE TABLE `Subject` (
+  `name` varchar(255) DEFAULT NULL,
+  `teacher_id` bigint(20) NOT NULL,
+  PRIMARY KEY (`teacher_id`),
+  KEY `FKF3E2ED0C662D2AA5` (`teacher_id`),
+  CONSTRAINT `FKF3E2ED0C662D2AA5` FOREIGN KEY (`teacher_id`) REFERENCES `Teacher` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table Teacher\G
+*************************** 1. row ***************************
+       Table: Teacher
+Create Table: CREATE TABLE `Teacher` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+```
+
+В таблице `Subject` есть поле `teacher_id`, которое является одновременно и PK, и FK, что гарантирует, что могут быть преподаватели без предметов, но предметов без преподавателей не может быть.
+
+TODO пример выборки и сохранения!
+
+### Ассоциация One-to-many
+
+Ассоциация One-to-Many - обычная ассоциация master-detail. В нашей предметной области данная ассоциация будет отображена в отношении преподавателей и студентов. У одного преподавателя может быть несколько студентов.
+
+Ассоциация One-to-Many описывается с помощью аннотаций:
+* `@OneToMany` - в главной сущности
+* `@ManyToOne` - в дочерней сущности
+
+Как и в предыдущем примере, сущность, которая не владеет связью должна быть описана с использованием свойства `mappedBy` у соответствующей аннотации.
+
+Опишем класс преподавателя. Для имитации множества студентов будем использовать коллекцию `List`.
+
+Тогда описание будет таким:
+Teacher.java
+```java
+@Entity
+public class Teacher {
+	@Id
+	@GeneratedValue(strategy= GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@OneToMany(mappedBy="teacher", orphanRemoval=true, cascade=CascadeType.ALL)
+	protected List<Student> students;
+	
+	@OneToOne(mappedBy="teacher")
+	protected Subject subject;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Связь One-to-Many описывается как:
+```java
+@OneToMany(mappedBy="teacher", orphanRemoval=true, cascade=CascadeType.ALL)
+protected List<Student> students;
+```
+преподаватель не владеет связью и поэтому указано свойство `mappedBy=teacher`, которое указывает на название поля в дочернем классе, которое представляет текущую сущность(в нашем случае это будет `Teacher`).
+
+Рассмотрим описание в дочернем классе:
+Student.java
+```java
+@Entity
+public class Student {
+	@Id
+	@GeneratedValue(strategy= GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@ManyToOne
+	protected Teacher teacher;
+	
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Так как в `Student` описывается другой конец связи one-to-many, то соответствующее поле помечено как `@ManyToOne`.
+
+```java
+@ManyToOne
+protected Teacher teacher;
+```
+
+Рассмотрим сгенерированные таблицы по данным сущностям:
+```
+mysql> show create table Teacher\G
+*************************** 1. row ***************************
+       Table: Teacher
+Create Table: CREATE TABLE `Teacher` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table Student\G
+*************************** 1. row ***************************
+       Table: Student
+Create Table: CREATE TABLE `Student` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  `teacher_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKF3371A1B662D2AA5` (`teacher_id`),
+  CONSTRAINT `FKF3371A1B662D2AA5` FOREIGN KEY (`teacher_id`) REFERENCES `Teacher` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+```
+
+В таблицах созданы все необходимые ключи для поддержки связи.
+
+TODO пример выборки и сохранения!
+
+### Ассоциация Many-to-Many
+
+Ассоциация Many-to-Many - наиболее общая из всех ассоциаций. В нашем случае примером такой ассоциации будут служить отношение студентов `Student` и институтов `University` (в одном институте может быть много студентов, студент может относиться к нескольким институтам).
+
+Ассоциация many-to-many описывается с использованием аннотации `@ManyToMany` и указания таблицы для связи.
+
+Рассмотрим описание класса студента.
+Student.java
+```java
+@Entity
+public class Student {
+	@Id
+	@GeneratedValue(strategy= GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@ManyToOne
+	protected Teacher teacher;
+
+	@ManyToMany
+	@JoinTable(
+			name="student_university",
+			joinColumns=@JoinColumn(name="student_id"), 
+			inverseJoinColumns=@JoinColumn(name="university_id")
+	)
+	protected List<University> universities;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Список институтов аннотирован с помощью `@ManyToMany`, что свидетельствует о типе связи many-to-many.
+Далее следует аннотация (`@JoinTable`), которая настраивает таблицу и поля для связи.
+
+Параметр `name` в `@JoinTable` указывает название таблицы для связи (в нашем случае `student_university`).
+Параметр `joinColumns` указывает на поля, которые используются для прямой связи (являются идентификаторами текущей сущности, т.е. студента `student_id`).
+Параметр `inverseJoinColumns` указывает на поля, которые используются для обратной связи (идентификатор университета `university_id`).
+Для указания столбцов связи из таблицы используется аннотация `@JoinColumn`.
+
+Сущность университета будет описана "зеркально".
+University.java
+```java
+@Entity
+public class University {
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	protected long id;
+	
+	@Column
+	protected String name;
+	
+	@ManyToMany
+	@JoinTable(
+			name="student_university",
+			joinColumns=@JoinColumn(name="university_id"), 
+			inverseJoinColumns=@JoinColumn(name="student_id")
+	)
+	protected List<Student> students;
+
+	// setter'ы и getter'ы пропущены
+}
+```
+
+Рассмотрим сгенерированные таблицы и их описание.
+
+```
+mysql> show create table Student\G
+*************************** 1. row ***************************
+       Table: Student
+Create Table: CREATE TABLE `Student` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  `teacher_id` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKF3371A1B662D2AA5` (`teacher_id`),
+  CONSTRAINT `FKF3371A1B662D2AA5` FOREIGN KEY (`teacher_id`) REFERENCES `Teacher` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table University\G
+*************************** 1. row ***************************
+       Table: University
+Create Table: CREATE TABLE `University` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table student_university\G
+*************************** 1. row ***************************
+       Table: student_university
+Create Table: CREATE TABLE `student_university` (
+  `student_id` bigint(20) NOT NULL,
+  `university_id` bigint(20) NOT NULL,
+  KEY `FK6D549B125591E005` (`student_id`),
+  KEY `FK6D549B12811AEEEF` (`university_id`),
+  CONSTRAINT `FK6D549B12811AEEEF` FOREIGN KEY (`university_id`) REFERENCES `University` (`id`),
+  CONSTRAINT `FK6D549B125591E005` FOREIGN KEY (`student_id`) REFERENCES `Student` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+```
+
+TODO пример выборки и сохранения!
+
 ### Использование пула соединений с БД
 
 TODO!
