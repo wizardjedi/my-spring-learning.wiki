@@ -22,8 +22,8 @@ Class1 class1 = new Class1();
 
 ```java
 Class1 class1=new Class1();
-class1.id=1;
-class1.stringValue="String value";
+class1.setId(1);
+class1.setStringValue("String value");
 ```
 
 ```xml
