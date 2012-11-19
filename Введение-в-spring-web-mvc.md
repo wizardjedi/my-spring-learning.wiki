@@ -922,6 +922,16 @@ foter.jspx
 
 
 TODO!
+
+
+### Создание динамических tiles
+
+TODO!
+
+### Использование AJAX и Apache Tiles
+
+TODO!
+
 ### Создание динамических форм
 
 TODO!
