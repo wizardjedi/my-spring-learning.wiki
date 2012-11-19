@@ -93,3 +93,67 @@ class2.setProperty2(new Class3());
 	</property>
 </bean>
 ```
+
+### Внедрение объектов друг в друга с использованием конструктора
+
+```java
+Class2 class2 = new Class2();
+Class1 class1 = new Class1(class2, new Class3());
+```
+
+```xml
+<bean id="class2" class="org.namespace.Class2" />
+<bean id="class1" class="org.namespace.Class1">
+	<constructor-arg index="0">
+		<ref>class2</ref>
+	</constructor-arg>
+	<!-- или -->
+	<constructor-arg index="0" ref="class2">
+
+	<constructor-arg index="1">
+		<bean class="org.namespace.Class3" />
+	</property>
+</bean>
+```
+
+Сокращённая запись через `c-namespace`
+
+```xml
+<bean id="class2" class="org.namespace.Class2" />
+<bean id="class1" class="org.namespace.Class1" c:arg1-ref="class2">
+	<constructor-arg index="1">
+		<bean class="org.namespace.Class3" />
+	</property>
+</bean>
+```
+
+### Задание элементов коллекций
+
+```java
+Class1 class1 = new Class1();
+List<Long> col = new List<Long>();
+col.add(1);
+col.add(2);
+col.add(3);
+class1.setListProperty(col);
+```
+
+```xml
+<bean id="class1" class="org.namespace.Class1">
+	<property name="listProperty">
+		<list>
+			<value>1</value>
+			<value>2</value>
+			<value>3</value>
+		</list>
+	</property>
+</bean>
+```
+
+### Создание бинов через фабричный метод
+
+TODO!
+
+### Адресация к статическим полям класса
+
+TODO!
