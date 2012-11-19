@@ -315,6 +315,9 @@ public class MainController {
 * tld - Tag Library Descriptors, библиотека тэгов
 * `<jsp:directive.page contentType="text/html" pageEncoding="UTF-8"/>` - указывает на тип страницы и кодировку
 * `<jsp:output omit-xml-declaration="yes" />` - указывает, что необходимо пропустить XML-описание при рендеринге
+* `${contacts}` указывает, что необходимо вывести элемент модели с ключом `contacts`
+
+Создадим простой контроллер, который производит редирект со страницы `/` на страницу `user/list` и заполняет свойство модели `contacts` для вывода и принимает в качестве параметров некий идентификатор.
 
 MainController.java
 ```java
@@ -332,9 +335,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @Controller
 @RequestMapping("/")
 public class MainController {
-	
-	
-	@RequestMapping(value="user/list/id/{id}", method= RequestMethod.GET)
+	@RequestMapping(value="user/list/id/{id}",method= RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
 	public String userList(Model ui, @PathVariable("id") Long id)
 	{
@@ -358,6 +359,46 @@ public class MainController {
 	}
 }
 ```
+
+Рассмотрим контроллер более подробно:
+```java
+@RequestMapping("/")
+public String main(Model ui)
+{
+	return "redirect:user/list";
+}
+```
+Данный метод аннотирован с помощью `@RequestMapping("/")`, что означает, что используется URL '/'.
+Метод возвращает строку `redirect:user/list`, что приводит к переходу на страницу `user/list` при 
+
+```java
+@RequestMapping(value="user/list/id/{id}", method= RequestMethod.GET,produces="text/json")
+@ResponseStatus(HttpStatus.OK)
+@ResponseBody
+public String userListJson(Model ui, @PathVariable("id") Long id)
+{
+	return "{id:"+id.toString()+"}";
+}
+```
+* Аннотация `@ResponseBody` означает, что результатом работы метода(возвращаемым значением) является тело ответа.
+* `@ResponseStatus(HttpStatus.OK)` - будет возвращаться HTTP-статус 200 OK.
+* `@RequestMapping(value="user/list/id/{id}", method=RequestMethod.GET,produces="text/json")` - указывает что метод будет вызван при запросе URL `user/list/id/*/`, если метод запроса = GET, а также, что этот метод выдаёт содержимое типа `text/json`. 
+* Параметр `produces` будет сравниваться с заголовком `Accept`. И если клиент не поддерживает такое содержимое, то данный метод вызван не будет.
+* `@PathVariable("id") Long id` указывает, что в метод необходимо передать параметр `id` типа `Long`, который необходимо взять из пути (шаблон URL и расположение параметра `id` уже описание в `@RequestMapping(value="user/list/id/{id}"...`)
+
+```java
+@RequestMapping(value="user/list/id/{id}",method= RequestMethod.GET)
+@ResponseStatus(HttpStatus.OK)
+public String userList(Model ui, @PathVariable("id") Long id)
+{
+	ui.addAttribute("contacts", "Ce contacts"+id.toString());
+	
+	return "user/list";
+}
+```
+Данный метод - аналог предыдущего, но будет работать, если клиент не поддерживает `text/json` и проводить рендеринг пошаблону.
+
+Возьмём `curl` для проверки работы контроллера.
 
 ```
 $ curl -H 'Accept: text/html' -v http://127.0.0.1:9090/user/list/id/123
@@ -405,6 +446,8 @@ $ curl -H 'Accept: text/json' -v http://127.0.0.1:9090/user/list/id/123
 * Connection #0 to host 127.0.0.1 left intact
 {id:123}* Closing connection #0
 ```
+
+Из вывода видно как заголовок `Accept` влияет на содержимое, а также видна работа с параметрами.
 
 ### Обработка форм
 
