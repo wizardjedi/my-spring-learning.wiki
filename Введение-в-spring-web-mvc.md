@@ -451,7 +451,9 @@ $ curl -H 'Accept: text/json' -v http://127.0.0.1:9090/user/list/id/123
 
 ### Обработка форм
 
-Создадим классы для пользователя и группы
+Spring при работе с формами производит установку свойств объектов классов предметной области, поэтому создадим объекты предметной области для иллюстрации работы с формами.
+
+Создадим классы для пользователя и группы.
 
 User.java
 ```java
@@ -517,7 +519,7 @@ public class Group {
 }
 ```
 
-Нарисуем форму в jspx
+Реализуем простую форму в jspx.
 
 ```jsp
 <?xml version="1.0" encoding="UTF-8"?>
@@ -547,36 +549,48 @@ public class Group {
 </div>
 ```
 
+Имена элементов указывают на свойства объектов:
+* `id` - установить свойство `id`
+* `group.name` - установить свойство `name` у вложенного объекта `group`
+* `groups[2].name` - установить свойство `name` у объекта коллекции(`List<Group>`, например) `groups`
+* `groups[MY_GROUP].name` - установить свойство `name` у объекта с ключом `MY_GROUP` в Map (`Map<Groups>`, например) `groups`
+
 ```java
 @RequestMapping(value="user/list", method= RequestMethod.GET)
-	public String userListGet(Model ui)
-	{
-		ui.addAttribute("user", new User());
-		
-		return "user/list";
-	}
+public String userListGet(Model ui)
+{
+	ui.addAttribute("user", new User());
+
+	return "user/list";
+}
 	
-	@RequestMapping(value="user/list/form", method= RequestMethod.POST)
-	public String userListPost(User u, BindingResult br,  Model ui)
-	{
-		System.out.println(br.toString());
-		System.out.println(u.toString());
+@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+public String userListPost(User u, BindingResult br,  Model ui)
+{
+	System.out.println(br.toString());
+	System.out.println(u.toString());
 		
-		ui.addAttribute("user", u);
+	ui.addAttribute("user", u);
 		
-		return "user/list";
-	}
+	return "user/list";
+}
 ```
+
+Рассмотрим методы более подробно:
+
+TODO!
 
 ```jsp
 <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
 ```
 
+Указывает, что необходимо удалить все пробельные символы, что приводит  выводу подобному ниже.
+
 ```html
 <div version="2.0">User{id=1, group=Group{name=asdsda}, name=adasd}<form method="POST" action="/user/list/form"><table><tr><td>ID</td><td><input type="text" name="id" /></td></tr><tr><td>NAME</td><td><input type="text" name="name" /></td></tr><tr><td>GROUP</td><td><input type="text" name="group.name" /></td></tr><tr><td /><td><input type="submit" /></td></tr></table></form></div>
 ```
 
-### Создание полноценной формы с валидацией
+### Создание полноценной формы с использованием пространства имён `form:`
 
 MainController.java
 ```java
