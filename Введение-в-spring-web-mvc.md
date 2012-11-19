@@ -175,7 +175,6 @@ web.xml
 		<servlet-name>appServlet</servlet-name>
 		<url-pattern>/</url-pattern>
 	</servlet-mapping>
-
 </web-app>
 ```
 
@@ -235,12 +234,22 @@ appServlet-servlet.xml
 ">
 	<mvc:annotation-driven  />
 	<context:component-scan base-package="a1s.learn.controller" />
+
+	<bean id="viewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+		<property name="prefix" value="/WEB-INF/views/" />
+		<property name="suffix" value=".jspx" />
+	</bean>
 </beans>
 ```
 
 Рассмотрим элементы подробнее:
 * `<mvc:annotation-driven />` - указывает, что для описания сущностей MVC будут использоваться аннотации
 * `<context:component-scan base-package="a1s.learn.controller" />` - указывает на пакеты, в которых будет происходить сканирование на наличие аннотаций
+* Бин `viewResolver` представляет собой объект класса `org.springframework.web.servlet.view.InternalResourceViewResolver`, который производит определение шаблона по имени.
+** Свойство `prefix` задаёт префикс для шаблонов (в нашем случае это путь)
+** Свойство `suffix` задаёт суффикс (в нашем случае расширение) для файла шаблона
+
+### Создание контроллера
 
 Создадим основной контроллер `MainController.java`.
 
@@ -265,11 +274,21 @@ public class MainController {
 }
 ```
 
-Создаём src/main/webapp/WEB-INF/views
+Рассмотрим аннотации:
+* `@Controller` - указывает, что этот класс является контроллером
+* `@RequestMapping("/")` - указывает, что этот контроль обрабатывает все URL от корня
+* `@RequestMapping(method= RequestMethod.GET)` - указывает, что метод обрабатывает метод `GET`
 
-Создаём src/main/webapp/WEB-INF/views/user
+Метод `main()` принимает в качестве параметров объект `Model ui`, который представляет модель.
+В качестве результата контроллер возвращает строку `user/list`, что означает, что необходимо произвести рендеринг по шаблону `user/list`.
 
-Создаём src/main/webapp/WEB-INF/views/user/list.jspx
+### Создание view
+
+Наши шаблоны для вывода будут располагаться по адресу `src/main/webapp/WEB-INF/views/`.
+
+Создаём директорию `src/main/webapp/WEB-INF/views/user` для шаблонов отображения данных о пользователе.
+
+Создаём шаблон jspx `src/main/webapp/WEB-INF/views/user/list.jspx`.
 
 ```jsp
 <?xml version="1.0" encoding="UTF-8"?>
@@ -280,13 +299,22 @@ public class MainController {
 	version="2.0"
 >
 
-    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8"/>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8"/>
 	<jsp:output omit-xml-declaration="yes" />
     
 	${contacts}
     
 </div>
 ```
+
+Рассмотрим создание view более подробно:
+* так как используется jspx, то используются более строгие правила оформления в стиле XML и сам заголовок XML-файлов `<?xml version="1.0" encoding="UTF-8"?>`
+* `xmlns:jsp="http://java.sun.com/JSP/Page"` - указывает пространства имён JSP для jsp tld
+* `xmlns:spring="http://www.springframework.org/tags"` - указывает пространства имён spring для spring tld
+* `xmlns:c="http://java.sun.com/jsp/jstl/core"` - указывает пространства имён c для jstl core tld
+* tld - Tag Library Descriptors, библиотека тэгов
+* `<jsp:directive.page contentType="text/html" pageEncoding="UTF-8"/>` - указывает на тип страницы и кодировку
+* `<jsp:output omit-xml-declaration="yes" />` - указывает, что необходимо пропустить XML-описание при рендеринге
 
 MainController.java
 ```java
