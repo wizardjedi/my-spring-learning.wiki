@@ -18,7 +18,7 @@ Class1 class1 = new Class1();
 <bean id="class1" class="org.namespace.Class1" />
 ```
 
-""" Задание свойств объекта
+### Задание свойств объекта
 
 ```java
 Class1 class1=new Class1();
@@ -36,4 +36,49 @@ class1.stringValue="String value";
 сокращённый вариант с использованием `p-namespace`
 ```xml
 <bean id="class1" class="org.namespace.Class1" p:id="1" p:stringValue="String value" />
+```
+
+### Создание объекта с заданием свойств через конструктор
+
+```java
+// public Class1(Long id, String stringValue) {
+Class1 class1 = new Class1(1,"String value");
+```
+
+```xml
+<bean id="class1" name="org.namespace.Class1">
+	<constructor-arg name="id" value="1" /><!-- инъекция по имени -->
+	<constructor-arg index="1" name="stringValue" value="1" /><!-- инъекция по номеру аргемента -->
+</bean>
+```
+
+сокращённая форма через `c-namespace`
+
+```xml
+<bean id="class1" name="org.namespace.Class1" c:id="1" c:stringValue="1" />
+```
+
+### Внедрение объектов друг в друга через методы установки
+
+```java
+Class1 class1 = new Class1();
+Class2 class2 = new Class2();
+
+class1.setProperty1(class2);
+class2.setProperty2(new Class3());
+```
+
+```xml
+<bean id="class2" class="org.namespace.Class2" />
+<bean id="class1" class="org.namespace.Class1">
+	<property name="property1" ref="class2">
+	<!- или -->
+	<property name="property1">
+		<ref>class2</ref>
+	</property>
+
+	<property name="property2">
+		<bean class="org.namespace.Class3" />
+	</property>
+</bean>
 ```
