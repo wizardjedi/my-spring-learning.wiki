@@ -51,9 +51,8 @@ pom.xml
 Добавим в `pom.xml` описание загрузки плагина для jetty и произведём соответствующие настройки.
 
 Рассмотрим настраиваемые свойства:
-* `scanIntervalSeconds` TODO!
-* `connectors` TODO!
-* `connector` TODO!
+* `scanIntervalSeconds` - интервал в секундах через который Jetty проверяет директории на изменения для редеплоя приложения
+* `connectors` - список подключений
 * `port` - настраивает порт, на котором будет запущен jetty
 
 pom.xml
@@ -147,11 +146,15 @@ Finding identity service: null
 
 ### Структура каталогов для web-приложения в maven
 
-Создаём директорию src/main/webapp
+В Maven web-приложения располагаются в директории `webapp`. 
 
-Создаём src/main/webapp/WEB-INF
+Всё содержимое web-приложения по требованиям Java должно располагаться в директории `WEB-INF` (по аналогии с `META-INF`).
 
-Создаём src/main/webapp/WEB-INF/web.xml
+Создаём директорию `src/main/webapp` и `src/main/webapp/WEB-INF`.
+
+Теперь необходимо создать дескриптор развертывания для сервлетов (данный файл используется сервером сервлетов, в нашем случае Jetty).
+
+Создаём `src/main/webapp/WEB-INF/web.xml`
 
 web.xml
 ```xml
@@ -165,7 +168,7 @@ web.xml
 	<servlet>
 		<servlet-name>appServlet</servlet-name>
 		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
+		<load-on-startup>1</load-on-startup>
 	</servlet>
 
 	<servlet-mapping>
@@ -175,6 +178,16 @@ web.xml
 
 </web-app>
 ```
+
+Данные файл описывает запускаемые сервлеты и мэппинг сервлетов на пути на web-сервере.
+
+Рассмотрим секции подробнее:
+* `servlet` - задаёт описание сервлета
+* `servlet-name` - название сервлета, которое будет использовано для мэппинга
+* `servlet-class` - задаёт класс сервлета (в нашем случае это будет `org.springframework.web.servlet.DispatcherServlet`)
+* `load-on-startup` - задаёт загрузку сервлета при старте сервера
+* `servlet-mapping` - описывает отображение частей пути в URL на сервлеты
+* `url-pattern` - шаблон URL, при отправке запроса на который будет задействован сервлет
 
 Создаём WEB-INF/appServlet-servlet.xml
 
