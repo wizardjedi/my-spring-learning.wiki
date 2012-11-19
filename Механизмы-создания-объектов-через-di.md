@@ -82,3 +82,14 @@ class2.setProperty2(new Class3());
 	</property>
 </bean>
 ```
+
+сокращённая запись через `p-namespace`
+
+```xml
+<bean id="class2" class="org.namespace.Class2" />
+<bean id="class1" class="org.namespace.Class1" p:property1-ref="class2">
+	<property name="property2">
+		<bean class="org.namespace.Class3" />
+	</property>
+</bean>
+```
