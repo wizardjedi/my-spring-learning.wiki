@@ -214,3 +214,18 @@ class1.setFloatProperty(java.lang.Math.PI);
 	<property name="floatProperty" value="#{T(java.lang.Math).PI}" />
 </bean>
 ```
+
+### Задание `null` значений
+
+```java
+Class1 class1 = new Class1();
+class1.setFloatProperty(null);
+```
+
+```xml
+<bean id="class1" class="a1s.learn.Class1">
+	<property name="floatProperty">
+		<null />
+	</property>
+</bean>
+```
