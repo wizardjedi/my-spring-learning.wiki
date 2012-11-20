@@ -152,8 +152,48 @@ class1.setListProperty(col);
 
 ### Создание бинов через фабричный метод
 
-TODO!
+```java
+public class FabricClass {
+	public Class1 getClassInstance()
+	{
+		Class1 c= new Class1();
+		
+		c.setName("Created at"+(new Date()).toString());
+		
+		return c;
+	}
+}
+...
+FabricClass fc = new FabricClass();
+Class1 class2 = fc.getClassInstance();
+```
 
+```xml
+<bean id="factory" class="a1s.learn.FabricClass" />
+
+<bean id="class1" class="a1s.learn.Class1" factory-bean="factory" factory-method="getClassInstance" />
+```
+
+### Создание объекта через статичный фабричный метод класса фабрики
+
+```java
+public class FabricClass {
+	public static Class1 getClassInstance()
+	{
+		Class1 c= new Class1();
+		
+		c.setName("Created at"+(new Date()).toString());
+		
+		return c;
+	}
+}
+...
+Class1 class1 = FabricClass.getClassInstance();
+```
+
+```xml
+<bean id="class1" class="a1s.learn.FabricClass" factory-method="getClassInstance" />
+```
 ### Адресация к статическим полям класса
 
 ```java
