@@ -156,4 +156,21 @@ TODO!
 
 ### Адресация к статическим полям класса
 
-TODO!
+```java
+Class1 class1 = new Class1();
+class1.setFloatProperty(java.lang.Math.PI);
+```
+
+```xml
+<bean id="class1" class="a1s.learn.Class1">
+	<property name="floatProperty">
+		<util:constant static-field="java.lang.Math.PI" />
+	</property>
+</bean>
+```
+Или с использованием SpEL
+```xml
+<bean id="class1" class="a1s.learn.Class1">
+	<property name="floatProperty" value="#{T(java.lang.Math).PI}" />
+</bean>
+```
