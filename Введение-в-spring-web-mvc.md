@@ -205,6 +205,7 @@ web.xml
 * Рендеринг шаблона по имени с передачей в него параметров модели, полученных от контроллера
 
 ![MVC](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/images/mvc.png)
+
 Схема работы сервлетов на сервере сервлетов ([http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/mvc.html](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/mvc.html)).
 
 Далее нам необходимо создать файл с описанием контекта сервлета. Создаём `src/main/webapp/WEB-INF/appServlet-servlet.xml`, в котором опишем настройки для web-приложения.
