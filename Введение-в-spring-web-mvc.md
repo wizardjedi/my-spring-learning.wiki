@@ -144,7 +144,7 @@ Finding identity service: null
 
 Теперь можно приступать к созданию директорий для web-приложения.
 
-![Browser window](/webmvc/initial.png)
+![Browser window](images/webmvc/initial.png)
 
 ### Структура каталогов для web-приложения в maven
 
