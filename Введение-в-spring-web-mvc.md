@@ -1226,9 +1226,62 @@ Spring имеет поддержку Apache tiles версии 2. Для вкл�
 </tiles-definitions>
 ```
 
+Так как за страницу целиком теперь отвечает макет tiles, а не страница jsp, то из jsp-страницы можно удалить все указания загрузки ресурсов и т.д.
+
+/WEB-INF/views/user/list.jspx
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	${user}
+    
+	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
+		<form:errors path="*" cssClass="alert alert-error" />
+		
+		<table>
+			<tr>
+				<td>
+					<form:label path="id">
+						Идентификатор
+					</form:label>
+				</td>
+				<td>
+					<form:input path="id" /><form:errors path="id" cssClass="alert alert-error" />
+				</td>
+			</tr>
+		
+			<tr>
+				<td></td>
+				<td><form:input path="group.name" /><form:errors path="group.name" cssClass="alert alert-error" /></td>
+			</tr>
+			
+			<tr>
+				<td></td>
+				<td><form:input path="name" /><form:errors path="name" cssClass="alert alert-error" /></td>
+			</tr>
+			
+			<tr>
+				<td colspan="2">
+					<input type="submit" class="btn btn-success" value="Send" />
+				</td>
+			</tr>
+		</table>
+	</form:form>
+</div>
+```
+
 Соберём приложение и перейдём по адресу http://127.0.0.1:9090/.
 
+![Web browser with tiles](images/webmvc/tiles.png)
 
+На странице появились `Header` и `Footer`.
 
 ### Создание динамических tiles
 
