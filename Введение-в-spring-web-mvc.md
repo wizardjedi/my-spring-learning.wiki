@@ -985,23 +985,101 @@ TODO!
 
 ### Использование apache tiles
 
+Кроме вывода по шаблону в web-приложениях может понадобиться группировка однотипных шаблонов (шаблон Composite). Для решения задач составления шаблонов в макет (layout) используется библиотека Apache tiles.
+
+Apache tiles позволяет определить layout, в который будут вставлены jsp-страницы. Таким образом, достигается возможность группировки отдельных шаблонов в страницы.
+
+Для начала необходимо добавить зависимость от библиотеки Apache tiles (tiles-core и tiles-jsp).
+
 pom.xml
 ```xml
+<properties>
+	<apache.tiles.version>2.2.2</apache.tiles.version>
+</properties>
+
 <!-- Apache tiles -->
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-core</artifactId>
-	<version>2.2.2</version>
+	<version>${apache.tiles.version}</version>
 </dependency>
 
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-jsp</artifactId>
-	<version>2.2.2</version>
+	<version>${apache.tiles.version}</version>
 </dependency>
 ```
 
-создаём WEB-INF/layouts.xml
+Для функционирования Apache tiles необходимо наличие логгера поддерживающего slf4j. В данном случае таким логгером будет logback.
+
+Добавим зависимости от logback и удалим зависимость от JCL для spring-core.
+
+Зависимости для SLF4J.
+```xml
+<properties>
+	<slf4j.version>1.7.2</slf4j.version>
+</properties>
+
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>jcl-over-slf4j</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>jul-to-slf4j</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>slf4j-api</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+```
+
+Добавим logback в зависимости:
+```xml
+<properties>
+	<logback.version>1.0.7</logback.version>
+</properties>
+
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-core</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-classic</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-access</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+```
+
+Удалим зависимость от apache commons logging из spring-core.
+
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-core</artifactId>
+	<version>${spring.version}</version>
+	<exclusions>
+		<exclusion>
+			<artifactId>commons-logging</artifactId>
+			<groupId>commons-logging</groupId>
+		</exclusion>
+	</exclusions>
+</dependency>
+```
+
+Для функционирования tiles необходим общий шаблон, который будет располагаться по адресу `WEB-INF/layouts.xml`.
+
+Создаём `WEB-INF/layouts.xml`.
 
 layouts.xml
 ```xml
@@ -1018,10 +1096,71 @@ layouts.xml
 </tiles-definitions>
 ```
 
+В данном описании описан 1 макет по имени `default`, файл макета расположен по адресу `/WEB-INF/layouts/default.jspx`. В макете 3 атрибута (`header`, `footer` и `body` ). `header` и `footer` всегда постоянные, а вот `body` будет заменяться.
+
+default.jsp
+```jsp
+<html
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<head>
+		<link rel="stylesheet" href="/resources/main.css" />
+		<link href="/resources/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+		<script src="http://code.jquery.com/jquery-latest.js"><!-- --></script>
+		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
+	</head>
+	
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	<body>
+		<tiles:insertAttribute name="header" ignore="true" />
+		<tiles:insertAttribute name="body"  ignore="true" />
+		<tiles:insertAttribute name="footer"  ignore="true" />
+	</body>
+</html>
+```
+
+Макет - обычная jsp-страница со вставками атрибутов tiles с использованием пространства имён `tiles`.
+
+* `<tiles:insertAttribute name="header" ignore="true" />` - приводит к вставке значения атрибута `header`. 
+* `ignore="true"` - означает, что в случае отсутствия атрибута исключение создаваться не будет.
+
 header.jspx
+```jsp
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	Header
+</div>
+```
 
 foter.jspx
-
+```jsp
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	Footer
+</div>
+```
 
 
 TODO!
