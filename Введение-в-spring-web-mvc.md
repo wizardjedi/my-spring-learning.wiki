@@ -518,6 +518,10 @@ $ curl -H 'Accept: text/json' -v http://127.0.0.1:9090/user/list/id/123
 
 Из вывода видно как заголовок `Accept` влияет на содержимое, а также видна работа с параметрами.
 
+![Browser window without parameters](images/webmvc/no_param.png)
+
+![Browser window with parameters](images/webmvc/with_param.png)
+
 ### Обработка форм
 
 Spring при работе с формами производит установку свойств объектов классов предметной области, поэтому создадим объекты предметной области для иллюстрации работы с формами.
