@@ -693,7 +693,7 @@ list.jspx
 >
 	
 	
-    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
 	<jsp:output omit-xml-declaration="yes" />
     
 		
@@ -756,6 +756,7 @@ list.jspx
  * `<form:input path="id" />` - задаёт элемент ввода
  * `<form:errors path="id" cssClass="alert alert-error" />` - задаёт вывод ошибок к свойству объекта
    * `cssClass` - задаёт стили применяемые к элементу с ошибками
+ * `<form:errors path="*" cssClass="error" />` - выводит все ошибки ко всем элементам формы
 
 ### Работа с ресурсами
 
