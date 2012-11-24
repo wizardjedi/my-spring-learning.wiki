@@ -823,6 +823,12 @@ list.jspx
 </html>
 ```
 
+![bootstraped form](images/webmvc/bootstrap1.png)
+
+![bootstraped form](images/webmvc/bootstrap2.png)
+
+![bootstraped form](images/webmvc/bootstrap3.png)
+
 todo!
 
 ### Добавление валидации
@@ -979,23 +985,101 @@ TODO!
 
 ### Использование apache tiles
 
+Кроме вывода по шаблону в web-приложениях может понадобиться группировка однотипных шаблонов (шаблон Composite). Для решения задач составления шаблонов в макет (layout) используется библиотека Apache tiles.
+
+Apache tiles позволяет определить layout, в который будут вставлены jsp-страницы. Таким образом, достигается возможность группировки отдельных шаблонов в страницы.
+
+Для начала необходимо добавить зависимость от библиотеки Apache tiles (tiles-core и tiles-jsp).
+
 pom.xml
 ```xml
+<properties>
+	<apache.tiles.version>2.2.2</apache.tiles.version>
+</properties>
+
 <!-- Apache tiles -->
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-core</artifactId>
-	<version>2.2.2</version>
+	<version>${apache.tiles.version}</version>
 </dependency>
 
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-jsp</artifactId>
-	<version>2.2.2</version>
+	<version>${apache.tiles.version}</version>
 </dependency>
 ```
 
-создаём WEB-INF/layouts.xml
+Для функционирования Apache tiles необходимо наличие логгера поддерживающего slf4j. В данном случае таким логгером будет logback.
+
+Добавим зависимости от logback и удалим зависимость от JCL для spring-core.
+
+Зависимости для SLF4J.
+```xml
+<properties>
+	<slf4j.version>1.7.2</slf4j.version>
+</properties>
+
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>jcl-over-slf4j</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>jul-to-slf4j</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+<dependency>
+	<groupId>org.slf4j</groupId>
+	<artifactId>slf4j-api</artifactId>
+	<version>${slf4j.version}</version>
+</dependency>
+```
+
+Добавим logback в зависимости:
+```xml
+<properties>
+	<logback.version>1.0.7</logback.version>
+</properties>
+
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-core</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-classic</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+<dependency>
+	<groupId>ch.qos.logback</groupId>
+	<artifactId>logback-access</artifactId>
+	<version>${logback.version}</version>
+</dependency>
+```
+
+Удалим зависимость от apache commons logging из spring-core.
+
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-core</artifactId>
+	<version>${spring.version}</version>
+	<exclusions>
+		<exclusion>
+			<artifactId>commons-logging</artifactId>
+			<groupId>commons-logging</groupId>
+		</exclusion>
+	</exclusions>
+</dependency>
+```
+
+Для функционирования tiles необходим общий шаблон, который будет располагаться по адресу `WEB-INF/layouts.xml`.
+
+Создаём `WEB-INF/layouts.xml`.
 
 layouts.xml
 ```xml
@@ -1012,13 +1096,138 @@ layouts.xml
 </tiles-definitions>
 ```
 
+В данном описании описан 1 макет по имени `default`, файл макета расположен по адресу `/WEB-INF/layouts/default.jspx`. В макете 3 атрибута (`header`, `footer` и `body` ). `header` и `footer` всегда постоянные, а вот `body` будет заменяться.
+
+default.jsp
+```jsp
+<html
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<head>
+		<link rel="stylesheet" href="/resources/main.css" />
+		<link href="/resources/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+		<script src="http://code.jquery.com/jquery-latest.js"><!-- --></script>
+		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
+	</head>
+	
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	<body>
+		<tiles:insertAttribute name="header" ignore="true" />
+		<tiles:insertAttribute name="body"  ignore="true" />
+		<tiles:insertAttribute name="footer"  ignore="true" />
+	</body>
+</html>
+```
+
+Макет - обычная jsp-страница со вставками атрибутов tiles с использованием пространства имён `tiles`.
+
+* `<tiles:insertAttribute name="header" ignore="true" />` - приводит к вставке значения атрибута `header`. 
+* `ignore="true"` - означает, что в случае отсутствия атрибута исключение создаваться не будет.
+
 header.jspx
+```jsp
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	Header
+</div>
+```
 
-foter.jspx
+footer.jspx
+```jsp
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:tiles="http://tiles.apache.org/tags-tiles"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	Footer
+</div>
+```
 
+Spring имеет поддержку Apache tiles версии 2. Для включения поддержки tiles необходимо настроить view resolver, для этого заменим определение view resolver'а в `appServlet-servlet.xml`.
 
+Необходимо заменить код
+```xml
+<bean id="viewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+	<property name="prefix" value="/WEB-INF/views/" />
+	<property name="suffix" value=".jspx" />
+</bean>
+```
 
-TODO!
+на
+
+```xml
+<bean class="org.springframework.web.servlet.view.UrlBasedViewResolver" id="tilesViewResolver">
+	<property name="viewClass" value="org.springframework.web.servlet.view.tiles2.TilesView" />
+</bean>
+
+<bean class="org.springframework.web.servlet.view.tiles2.TilesConfigurer" id="tilesConfigurer">
+	<property name="definitions">
+		<list>
+			<value>/WEB-INF/layouts.xml</value>
+			<value>/WEB-INF/views/**/views.xml</value>
+		</list>
+	</property>
+</bean>
+```
+
+* `org.springframework.web.servlet.view.UrlBasedViewResolver` - маршрутизирует обработку view по URL
+* `org.springframework.web.servlet.view.tiles2.TilesView` - класс поддержки apache tiles как view-класса для SpringMVC
+* `org.springframework.web.servlet.view.tiles2.TilesConfigurer` - настраивает собственно Apache tiles
+
+Поддержка Apache tiles требует, чтобы все макеты были описаны в xml. Использование макетов по умолчанию не предусмотрено.
+
+Описание
+```xml
+<list>
+	<value>/WEB-INF/layouts.xml</value>
+	<value>/WEB-INF/views/**/views.xml</value>
+</list>
+```
+указывает, что основной файл описания макета расположен по адресу `/WEB-INF/layouts.xml`, кроме того необходимо проверять описание tiles во всех вложенных директориях шаблонов `/WEB-INF/views/**/views.xml`.
+
+То есть:
+* в контроллере возвращается не наименование JSP страницы, а наименование макета
+* для каждого макета должно быть описана схема внедрения атрибутов
+
+Реализуем файл макета для tiles, в котором описано как и в какой атрибут будет рендерится наша jsp-страница с формой.
+
+Создадим файл `/WEB-INF/views/user/views.xml`.
+
+/WEB-INF/views/user/views.xml
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 2.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_2_0.dtd">
+<tiles-definitions>
+	<!-- Default Main Template -->
+	<definition extends="default" name="user/list">
+		<put-attribute name="body" value="/WEB-INF/views/user/list.jspx" />
+	</definition>
+</tiles-definitions>
+```
+
+Соберём приложение и перейдём по адресу http://127.0.0.1:9090/.
+
 
 
 ### Создание динамических tiles
