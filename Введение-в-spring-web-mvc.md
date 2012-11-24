@@ -823,6 +823,12 @@ list.jspx
 </html>
 ```
 
+![bootstraped form](images/web/mvc/bootstrap1.png)
+
+![bootstraped form](images/web/mvc/bootstrap2.png)
+
+![bootstraped form](images/web/mvc/bootstrap3.png)
+
 todo!
 
 ### Добавление валидации
