@@ -1146,7 +1146,7 @@ header.jspx
 </div>
 ```
 
-foter.jspx
+footer.jspx
 ```jsp
 <div
 	xmlns:jsp="http://java.sun.com/JSP/Page" 
@@ -1162,8 +1162,72 @@ foter.jspx
 </div>
 ```
 
+Spring имеет поддержку Apache tiles версии 2. Для включения поддержки tiles необходимо настроить view resolver, для этого заменим определение view resolver'а в `appServlet-servlet.xml`.
 
-TODO!
+Необходимо заменить код
+```xml
+<bean id="viewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+	<property name="prefix" value="/WEB-INF/views/" />
+	<property name="suffix" value=".jspx" />
+</bean>
+```
+
+на
+
+```xml
+<bean class="org.springframework.web.servlet.view.UrlBasedViewResolver" id="tilesViewResolver">
+	<property name="viewClass" value="org.springframework.web.servlet.view.tiles2.TilesView" />
+</bean>
+
+<bean class="org.springframework.web.servlet.view.tiles2.TilesConfigurer" id="tilesConfigurer">
+	<property name="definitions">
+		<list>
+			<value>/WEB-INF/layouts.xml</value>
+			<value>/WEB-INF/views/**/views.xml</value>
+		</list>
+	</property>
+</bean>
+```
+
+* `org.springframework.web.servlet.view.UrlBasedViewResolver` - маршрутизирует обработку view по URL
+* `org.springframework.web.servlet.view.tiles2.TilesView` - класс поддержки apache tiles как view-класса для SpringMVC
+* `org.springframework.web.servlet.view.tiles2.TilesConfigurer` - настраивает собственно Apache tiles
+
+Поддержка Apache tiles требует, чтобы все макеты были описаны в xml. Использование макетов по умолчанию не предусмотрено.
+
+Описание
+```xml
+<list>
+	<value>/WEB-INF/layouts.xml</value>
+	<value>/WEB-INF/views/**/views.xml</value>
+</list>
+```
+указывает, что основной файл описания макета расположен по адресу `/WEB-INF/layouts.xml`, кроме того необходимо проверять описание tiles во всех вложенных директориях шаблонов `/WEB-INF/views/**/views.xml`.
+
+То есть:
+* в контроллере возвращается не наименование JSP страницы, а наименование макета
+* для каждого макета должно быть описана схема внедрения атрибутов
+
+Реализуем файл макета для tiles, в котором описано как и в какой атрибут будет рендерится наша jsp-страница с формой.
+
+Создадим файл `/WEB-INF/views/user/views.xml`.
+
+/WEB-INF/views/user/views.xml
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 2.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_2_0.dtd">
+<tiles-definitions>
+	<!-- Default Main Template -->
+	<definition extends="default" name="user/list">
+		<put-attribute name="body" value="/WEB-INF/views/user/list.jspx" />
+	</definition>
+</tiles-definitions>
+```
+
+Соберём приложение и перейдём по адресу http://127.0.0.1:9090/.
+
 
 
 ### Создание динамических tiles
