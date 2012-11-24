@@ -649,6 +649,10 @@ public String userListPost(User u, BindingResult br,  Model ui)
 }
 ```
 
+![Simple form](images/webmvc/simple_form.png)
+
+![Populated simple form](images/webmvc/simple_form_populated.png)
+
 Рассмотрим методы более подробно:
 
 TODO!
