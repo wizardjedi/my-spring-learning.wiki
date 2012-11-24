@@ -253,6 +253,35 @@ appServlet-servlet.xml
   * Свойство `prefix` задаёт префикс для шаблонов (в нашем случае это путь)
   * Свойство `suffix` задаёт суффикс (в нашем случае расширение) для файла шаблона
 
+### Общие настройки контекста
+
+В случае, если необходимы глобальные настройки для Spring context, которые сервлеты разделяют между собой (например, подключение к БД или настройка `messageSource`) существует возможность определить корневой контекст. Для определения корневого контекста необходимо использовать listener `org.springframework.web.context.ContextLoaderListener`, который осуществляет соответствующую загрузку, а также указать путь к файлу с корневым контекстом.
+
+Добавим в web.xml следующие строки:
+
+web.xml
+```xml
+<context-param>
+	<param-name>contextConfigLocation</param-name>
+	<param-value>/WEB-INF/spring/root.xml</param-value>
+</context-param>
+
+<listener>
+	<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+</listener>
+```
+
+Рассмотрим подробнее:
+```xml
+<context-param>
+	<param-name>contextConfigLocation</param-name>
+	<param-value>/WEB-INF/spring/root.xml</param-value>
+</context-param>
+```
+Данный элемент настраивает параметр `contextConfigLocation` в рамках контекста и задаёт путь к файлу с корневым контекстом как `/WEB-INF/spring/root.xml`.
+
+Элемент `<listener />` в свою очередь настраивает слушателя для загрузки соответствующего контекста.
+
 ### Создание контроллера
 
 Создадим основной контроллер `MainController.java`.
