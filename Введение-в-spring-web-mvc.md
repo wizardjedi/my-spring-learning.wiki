@@ -835,11 +835,15 @@ todo!
 
 pom.xml
 ```xml
+<properties>
+	<hibernate.validator.version>4.3.0.Final</hibernate.validator.version>
+</properties>
+
 <!-- hibernate validation -->
 <dependency>
 	<groupId>org.hibernate</groupId>
 	<artifactId>hibernate-validator</artifactId>
-	<version>4.3.0.Final</version>
+	<version>${hibernate.validator.version}</version>
 </dependency>
 ```
 
