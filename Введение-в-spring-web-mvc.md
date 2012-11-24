@@ -144,6 +144,8 @@ Finding identity service: null
 
 Теперь можно приступать к созданию директорий для web-приложения.
 
+![Browser window](/webmvc/initial.png)
+
 ### Структура каталогов для web-приложения в maven
 
 В Maven web-приложения располагаются в директории `webapp`. 
