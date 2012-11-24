@@ -740,6 +740,12 @@ list.jspx
 </div>
 ```
 
+![Browser window with form](images/webmvc/jsp_form1.png)
+
+![Browser window with populated form](images/webmvc/jsp_form2.png)
+
+![Browser window with invalid populated form](images/webmvc/jsp_form3.png)
+
 ### Работа с ресурсами
 
 appServlet-servlet.xml
