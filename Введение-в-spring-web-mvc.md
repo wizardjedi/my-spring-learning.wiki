@@ -746,6 +746,17 @@ list.jspx
 
 ![Browser window with invalid populated form](images/webmvc/jsp_form3.png)
 
+Рассмотрим тэги подробнее
+ * `<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">` - определяет форму на странице
+   * `modelAttribute` - определяет ключ модели, под которым сохранён объект, управляемый формой
+   * `action` - задаёт url (атрибут `action` тэга `<form />`), на который будет передана форма
+   * `method` - задаёт метод отправки формы
+ * `<form:label path="id">` - определяет подпись к элементу
+   * `path` - задаёт свойство объекта из модели, к которому относится подпись
+ * `<form:input path="id" />` - задаёт элемент ввода
+ * `<form:errors path="id" cssClass="alert alert-error" />` - задаёт вывод ошибок к свойству объекта
+   * `cssClass` - задаёт стили применяемые к элементу с ошибками
+
 ### Работа с ресурсами
 
 appServlet-servlet.xml
