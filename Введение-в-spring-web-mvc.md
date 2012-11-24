@@ -374,6 +374,8 @@ public class MainController {
 </div>
 ```
 
+![Browser window for minimal view and controller](images/webmvc/empty.png)
+
 Рассмотрим создание view более подробно:
 * так как используется jspx, то используются более строгие правила оформления в стиле XML и сам заголовок XML-файлов `<?xml version="1.0" encoding="UTF-8"?>`
 * `xmlns:jsp="http://java.sun.com/JSP/Page"` - указывает пространства имён JSP для jsp tld
