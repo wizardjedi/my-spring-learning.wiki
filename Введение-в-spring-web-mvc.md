@@ -655,7 +655,37 @@ public String userListPost(User u, BindingResult br,  Model ui)
 
 Рассмотрим методы более подробно:
 
-TODO!
+```java
+@RequestMapping(value="user/list", method= RequestMethod.GET)
+public String userListGet(Model ui)
+{
+	ui.addAttribute("user", new User());
+
+	return "user/list";
+}
+```
+
+Данный метод вызывается в случае запроса по адресу `user/list` с использованием метода `GET`. Метод создаёт пустой объект `User`  сохраняет в модель `ui` по ключу `user`. Далее управление передаётся view `user/list`.
+
+```java
+@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+public String userListPost(User u, BindingResult br,  Model ui)
+{
+	System.out.println(br.toString());
+	System.out.println(u.toString());
+		
+	ui.addAttribute("user", u);
+		
+	return "user/list";
+}
+```
+
+Данный метод вызывается в случае запроса по адресу `user/list/form` методом `POST`. В метод передаются следующие параметры:
+ * `User u` - объект пользователя. Параметры `POST`-запроса будут сконвертированы в объект пользователя.
+ * `BindingResult br` - содержит результаты конвертации параметров запроса в объект пользователя
+ * `Model ui` - объект модели
+
+Данный метод выводит в консоль результат конвертации запроса, а также сам объект пользователя, после чего объект пользователя добавляется в модель.
 
 ```jsp
 <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
