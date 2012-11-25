@@ -818,7 +818,7 @@ list.jspx
 		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
 	</head>
 	
-    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
 	<jsp:output omit-xml-declaration="yes" />
     
 	<body>
@@ -871,7 +871,9 @@ list.jspx
 
 ![bootstraped form](images/webmvc/bootstrap3.png)
 
-todo!
+Ресурсы располагаются в файловой системе по адресу `web-resources` и доступны по адресу `/resources/`.
+
+Важным момент является то, что JSP проводить оптимизацию тэгов и тэг в JSP вида `<script src="..."></script>` будет преобразован к `<script src="..." />` в html, что противоречит html в плане загрузки скриптов. По этой причине тэги для загрузки скриптов описаны как `<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>`, что на выходе даст: `<script src="/resources/bootstrap/js/bootstrap.min.js"></script>`.
 
 ### Добавление валидации
 
