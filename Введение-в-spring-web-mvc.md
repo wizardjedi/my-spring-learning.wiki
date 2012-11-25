@@ -1494,9 +1494,84 @@ public class Group {
 
 Будем реализовывать форму как представленная на рисунке ниже:
 
+![Advanced form screenshot](images/webmvc/advanced_form1.png)
 
+Для вывода элементов формы воспользуемся пространством имён `form:` из spring-form.tld.
 
-TODO!
+list.jspx
+```jsp
+<?xml version="1.0" encoding="UTF-8"?>
+<div
+	xmlns:jsp="http://java.sun.com/JSP/Page" 
+	xmlns:spring="http://www.springframework.org/tags"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+>
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:output omit-xml-declaration="yes" />
+    
+	${user}
+    
+	<form:form modelAttribute="user" action="/user/list/form" id="userForm" method="post">
+		<table>
+			<tr>
+				<td>
+					Наименование
+				</td>
+				<td>
+					<form:input path="name" />
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<ul>
+						<form:radiobuttons delimiter="" element="li" path="group" items="${groups}" itemValue="id" itemLabel="name" />
+					</ul>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					Активность
+				</td>
+				<td>
+					<form:checkbox path="active" /><form:label path="active">Активен?</form:label>
+				</td>
+			</tr>
+			
+			<tr>
+				<td colspan="2">
+					<form:textarea path="comment" rows="15" cols="60" />
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<form:radiobutton path="securityLevel" id="maxSecurityLevel" value="maximum" /><form:label path="securityLevel" for="maxSecurityLevel">Максимальный</form:label><br />
+					<form:radiobutton path="securityLevel" id="minSecurityLevel" value="minimal" /><form:label path="securityLevel" for="minSecurityLevel">Минимальный</form:label>
+				</td>
+			</tr>
+			<tr>
+				<td>
+				</td>
+				<td>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<input type="submit" value="Send" />
+				</td>
+			</tr>
+		</table>
+	</form:form>
+	
+	<form:errors path="*" />
+</div>
+```
+
+Рассмотрим тэги более подробнее:
+ * `<form:input path="name" />` - поле ввода имени
+ * `<ul>
+	<form:radiobuttons delimiter="" element="li" path="group" items="${groups}" itemValue="id" itemLabel="name" />
+</ul>`
 
 ### Создание динамических tiles
 
