@@ -958,7 +958,13 @@ public class User {
 }
 ```
 
-Необходимо добавить аннотацию `@Valid` в `MainController`
+Рассмотрим аннотации подробнее:
+ * `@NotEmpty` указывает, что поле обязательно для заполнения
+ * `@Size(min=4,max=6)` указывает, что значение поля может быть от 4 до 6 символов
+ * `@Min(100)` указывает, что значение поле должно быть больше или равно 100
+ * `@Max(200)` указывает, что значение поле должно быть меньше или равно 200
+
+Необходимо добавить аннотацию `@Valid` в `MainController`, чтобы Spring MVC автоматически проверяла объекты.
 
 MainController.java
 ```java
@@ -989,7 +995,7 @@ public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult 
 		<script src="/resources/bootstrap/js/bootstrap.min.js"><!-- --></script>
 	</head>
 	
-    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
+	<jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" />
 	<jsp:output omit-xml-declaration="yes" />
     
 	<body>
@@ -1034,7 +1040,7 @@ public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult 
 
 ![Validation](images/webmvc/validation.png)
 
-TODO!
+На рисунке показан снимок экрана с сообщениями об ошибках в случае неверного заполнения формы.
 
 ### Использование apache tiles
 
