@@ -1323,6 +1323,37 @@ Spring имеет поддержку Apache tiles версии 2. Для вкл�
 </div>
 ```
 
+По умолчанию logback выводит все сообщения в консоль, поэтому для исключения большого количества сообщений необходимо провести настройку логгера.
+
+Создадим файл `logback.xml` по адресу `src/main/resources/logback.xml`.
+
+logback.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+	<contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
+		<resetJUL>true</resetJUL>
+	</contextListener>
+
+	<appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%date{YYYY-MM-dd HH:mm:ss} %level %logger %msg%n</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="org.springframework" level="info" />
+	<!--logger name="org.springframework.beans" level="debug" /-->
+	<logger name="a1s" level="debug" />
+
+	<root level="warn">
+		<appender-ref ref="console" />
+	</root>
+</configuration>
+```
+
+Конфигурация настраивает logback на вывод сообщений в консоль. Кроме того, в консоль будут выводиться сообщения с уровнем не ниже `info` для Spring framework и `debug` для `a1s`.
+
 Соберём приложение и перейдём по адресу http://127.0.0.1:9090/.
 
 ![Web browser with tiles](images/webmvc/tiles.png)
