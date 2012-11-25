@@ -1569,9 +1569,10 @@ list.jspx
 
 Рассмотрим тэги более подробнее:
  * `<form:input path="name" />` - поле ввода имени
- * `<ul>
-	<form:radiobuttons delimiter="" element="li" path="group" items="${groups}" itemValue="id" itemLabel="name" />
-</ul>`
+ * `<ul><form:radiobuttons delimiter="" element="li" path="group" items="${groups}" itemValue="id" itemLabel="name" /></ul>` формирует список из элементов `<li />` (`element="li"`) для свойства `group` (`path="group"`). В качестве элемента управления будут использоваться радиокнопки. Элементами списка будет список объектов, который сохранён в модели по ключу `groups` (`items="${groups}"`). Значением для радиокнопки будет выбрано свойство `id` (`itemValue="id"`) объекта из списка, а подписью - свойство `name` (`itemLabel="name"`). Кроме того, радиокнопки можно разделять между собой с помощью разделителя (`delimiter=""`) в нашем случае такого разделения нет.
+ * `<form:textarea path="comment" rows="15" cols="60" />` - поля для ввода текст (`textarea`) размерами 15 строк и 60 столбцов
+ * `<form:checkbox path="active" /><form:label path="active">Активен?</form:label>` выводит флажок для отображения активности пользователя
+ * `<form:radiobutton path="securityLevel" id="maxSecurityLevel" value="maximum" /><form:label path="securityLevel" for="maxSecurityLevel">Максимальный</form:label><br /><form:radiobutton path="securityLevel" id="minSecurityLevel" value="minimal" /><form:label path="securityLevel" for="minSecurityLevel">Минимальный</form:label>` - формирует список из радиокнопок для строковых значений (`minimal` и `maximum`).
 
 ### Создание динамических tiles
 
