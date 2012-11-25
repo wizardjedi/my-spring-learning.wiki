@@ -1574,6 +1574,77 @@ list.jspx
  * `<form:checkbox path="active" /><form:label path="active">Активен?</form:label>` выводит флажок для отображения активности пользователя
  * `<form:radiobutton path="securityLevel" id="maxSecurityLevel" value="maximum" /><form:label path="securityLevel" for="maxSecurityLevel">Максимальный</form:label><br /><form:radiobutton path="securityLevel" id="minSecurityLevel" value="minimal" /><form:label path="securityLevel" for="minSecurityLevel">Минимальный</form:label>` - формирует список из радиокнопок для строковых значений (`minimal` и `maximum`).
 
+Элементы управление заполняются автоматически.
+
+В большинстве мы использовали простые типы, кроме элемента с группами, и Spring проведёт преобразование типов автоматически, так как в состав spring уже входят преобразователи для базовых типов.
+
+Таким образом, необходимо реализовать преобразователь из значения типа `String` в значение типа `Group`, чтобы заполнение формы было корректным.
+
+Можно воспользоваться реализацией глобального преобразователя и зарегистрировать его в conversion service, но для специфических случаев может понадобиться реализация преобразователя по месту.
+
+Реализуем метод, который будет указывать как проводить преобразование для поля `group`.
+
+MainController.java
+```java
+@InitBinder
+protected void initBinder(WebDataBinder binder) {
+	binder.registerCustomEditor(Group.class, "group", new PropertyEditorSupport() {
+		@Override
+		public void setAsText(String text) {
+			Group g = new Group(Long.valueOf(text));
+			
+			setValue(g);
+		}
+	});
+}
+```
+
+Аннотация `@InitBinder` указывает, что данный метод проводить настройку биндинга и преобразования.
+`WebDataBinder binder` - собственно объект биндера.
+Мы регистрируем специфичный преобразователь в объект класса `Group` для поля `group` с использованием расширения класса `PropertyEditorSupport` (фактически создаём собственный propertyeditor). Наш property editor будет создавать объект класса `Group` из переданного строкового значения и устанавливать объект как значение необходимо объекта.
+
+Теперь необходимо реализовать заполнение `groups` в модели. Для этого реализуем соответствующий метод и добавим заполнение модели в необходимые методы.
+
+```java
+@RequestMapping(value="user/list", method= RequestMethod.GET)
+public String userListGet(Model ui)
+{
+	ui.addAttribute("user", new User());
+	
+	ui.addAttribute("groups", this.getGroups());
+		
+	return "user/list";
+}
+	
+@RequestMapping(value="user/list/form", method= RequestMethod.POST)
+public String userListPost(@Valid @ModelAttribute("user") User u, BindingResult br,  Model ui)
+{
+	System.out.println(br.toString());
+	System.out.println(u.toString());
+		
+	ui.addAttribute("groups", this.getGroups());
+		
+	return "user/list";
+}
+	
+protected List<Group> getGroups()
+{
+	List<Group> groups = new ArrayList<Group>();
+		
+	groups.add(new Group(Long.valueOf(1),"Группа 1"));
+	groups.add(new Group(Long.valueOf(2),"Группа 2"));
+	groups.add(new Group(Long.valueOf(3),"Группа 3"));
+		
+	return groups;
+}
+```
+
+После этого можно собрать приложение и перейти по адресу http://127.0.0.1:9090/user/list.
+
+![Advanced populated form screenshot](images/webmvc/advanced_form2.png)
+
+TODO! form:select, form:checkboxes
+
 ### Создание динамических tiles
 
 TODO!
