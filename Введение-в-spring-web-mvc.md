@@ -1382,6 +1382,120 @@ logback.xml
  * `checkbox` - для булева выбора
  * `radiobutton` - для выбора элемента из списка
 
+Для использования всех элементов управления изменим объект пользователя и группы.
+
+User.java
+```java
+package a1s.learn;
+
+public class User {
+	protected Long id;
+	protected String name;
+	protected Group group;
+	protected boolean active = true;
+	protected String comment;
+	protected String securityLevel = "minimal";
+
+	@Override
+	public String toString() {
+		return "User{" + "id=" + id + ", name=" + name + ", group=" + group + ", active=" + active + ", comment=" + comment + ", securityLevel=" + securityLevel + '}';
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public Group getGroup() {
+		return group;
+	}
+
+	public void setGroup(Group group) {
+		this.group = group;
+	}
+
+	public boolean isActive() {
+		return active;
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+
+	public String getComment() {
+		return comment;
+	}
+
+	public void setComment(String comment) {
+		this.comment = comment;
+	}
+
+	public String getSecurityLevel() {
+		return securityLevel;
+	}
+
+	public void setSecurityLevel(String securityLevel) {
+		this.securityLevel = securityLevel;
+	}
+}
+```
+
+Group.java
+```
+package a1s.learn;
+
+public class Group {
+	protected Long id;
+	protected String name;
+
+	public Group(Long id) {
+		this.id = id;
+		this.name= "Группа "+id;
+	}
+	
+	public Group(Long id,String name) {
+		this.id = id;
+		this.name=name;
+	}
+
+	@Override
+	public String toString() {
+		return "Group{" + "id=" + id + ", name=" + name + '}';
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+}
+```
+
+Будем реализовывать форму как представленная на рисунке ниже:
+
+
+
 TODO!
 
 ### Создание динамических tiles
