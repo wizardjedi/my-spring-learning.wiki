@@ -1681,4 +1681,137 @@ TODO!
 
 ![Taglib screenshot](images/webmvc/taglib1.png)
 
+Определим описание tld-библиотеки в файле `/WEB-INF/a1stable.tld`
+
+a1stable.tld
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd"
+		version="2.0">
+
+	<description>a1s Tag Library</description>
+	<tlib-version>3.0</tlib-version>
+	<short-name>a1s</short-name>
+	<uri>http://www.a1-systems.com/tags</uri>
+
+	<tag>
+		<description>
+			Render table
+		</description>
+		<name>table</name>
+		<tag-class>a1s.learn.Table</tag-class>
+		
+		<attribute>
+			<description>Items to render</description>
+			<name>str</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+	</tag>
+</taglib>
+```
+
+* `taglib`
+  * `description`
+  * `uri`
+  * `tlib-version`
+  * `short-name`
+* `tag`
+  * `description`
+  * `name` - наименование тэга, которое будет использоваться после имени пространства имён (в нашем случае `<a1s:*table* />`)
+  * `tag-class` - наименование класса, который реализует логику работы тэга
+  * `attribute` - атрибут тэга и класса, который будет распознан и засечен в объект тэга
+    * `description` - описание параметра
+    * `name` - название параметра
+    * `required` - обязательный или нет параметр?
+    * `rtexprvalue` - необходимо ли проводить подстановку значений?
+
+Далее в шаблоне jsp необходимо подключить библиотеку типов
+
+list.jspx
+```jsp
+<div
+	...
+	xmlns:a1s="http://www.a1-systems.com/tags"
+ >
+```
+
+Реализуем класса тэга.
+
+Table.java
+```java
+package a1s.learn;
+ 
+import java.io.IOException;
+import java.util.List;
+import javax.servlet.jsp.JspException;
+import javax.servlet.jsp.JspWriter;
+import javax.servlet.jsp.tagext.TagSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+ 
+public class Table extends TagSupport {
+	protected static final Logger log = LoggerFactory.getLogger(Table.class);
+	
+    private List<Object> str;
+
+	public List<Object> getStr() {
+		return str;
+	}
+
+	public void setStr(List<Object> str) {
+		this.str = str;
+	}
+
+	
+
+	
+     
+    @Override
+    public int doStartTag() throws JspException {
+		log.debug("Start tag");
+		
+        try {
+            //Get the writer object for output.
+            JspWriter out = pageContext.getOut();
+ 
+			int i=1;
+			
+			out.print("<table border=\"1\">");
+			
+            for (Object item:str) {
+				out.print("<tr style=\"background:#"+(i % 2 == 0 ? "ссс" : "fff")+"\">");
+				
+				out.print("<td>"+i+"</td>");
+				out.print("<td>"+item.toString()+"</td>");
+				
+				out.print("</tr>");
+				
+				i++;
+			}
+			
+			out.print("</table>");
+ 
+        } catch (IOException e) {
+           log.error(e.getStackTrace().toString());
+        }
+		return SKIP_BODY;
+    }
+}
+```
+
 TODO!
+
+Добавим на страницу вывод таблицы с коллекцией `themes`.
+
+list.jspx
+```jsp
+<a1s:table str="${themes}" />
+```
+
+Скомпилируем и соберём проект.
+Результирующий вид страницы с внедрённым тэгом:
+
+![Taglib screenshot](images/webmvc/taglib2.png)
