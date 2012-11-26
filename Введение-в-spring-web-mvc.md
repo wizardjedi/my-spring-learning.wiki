@@ -1755,7 +1755,7 @@ import org.slf4j.LoggerFactory;
 public class Table extends TagSupport {
 	protected static final Logger log = LoggerFactory.getLogger(Table.class);
 	
-    private List<Object> str;
+	private List<Object> str;
 
 	public List<Object> getStr() {
 		return str;
@@ -1765,23 +1765,19 @@ public class Table extends TagSupport {
 		this.str = str;
 	}
 
-	
-
-	
-     
-    @Override
-    public int doStartTag() throws JspException {
+	@Override
+	public int doStartTag() throws JspException {
 		log.debug("Start tag");
 		
-        try {
-            //Get the writer object for output.
-            JspWriter out = pageContext.getOut();
+		try {
+			//Get the writer object for output.
+			JspWriter out = pageContext.getOut();
  
 			int i=1;
 			
 			out.print("<table border=\"1\">");
 			
-            for (Object item:str) {
+			for (Object item:str) {
 				out.print("<tr style=\"background:#"+(i % 2 == 0 ? "ссс" : "fff")+"\">");
 				
 				out.print("<td>"+i+"</td>");
@@ -1794,11 +1790,12 @@ public class Table extends TagSupport {
 			
 			out.print("</table>");
  
-        } catch (IOException e) {
-           log.error(e.getStackTrace().toString());
-        }
+		} catch (IOException e) {
+			log.error(e.getStackTrace().toString());
+		}
+
 		return SKIP_BODY;
-    }
+	}
 }
 ```
 
