@@ -885,7 +885,7 @@ Spring framework имеет поддержку валидации JSR 303. Ва�
 pom.xml
 ```xml
 <properties>
-	<hibernate.validator.version>4.3.0.Final</hibernate.validator.version>
+	<hibernate.validator.version>4.3.1.Final</hibernate.validator.version>
 </properties>
 
 <!-- hibernate validation -->
