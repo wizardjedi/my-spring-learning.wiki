@@ -1772,6 +1772,8 @@ WEB-INF/spring/root.xml
 ![Login form screenshot](images/webmvc/security_login_form1.png)
 ![Login failed form screenshot](images/webmvc/security_login_form2.png)
 
+### Создание собственной формы логина и интеграция с Apache tiles
+
 TODO!
 
 ### Создание динамических tiles
