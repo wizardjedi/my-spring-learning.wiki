@@ -1647,6 +1647,11 @@ TODO! form:select, form:checkboxes
 
 ### Аутентификация и авторизация с помощью Spring Security
 
+В Spring framework есть отдельный проект для реализации авторизации и аутентификации - Spring security.
+Данный проект реализует общий функционал для обеспечения безопасности и разграничения прав доступа.
+
+Для начала добавим зависимости в pom.xml.
+
 pom.xml
 ```xml
 <!-- spring security -->
@@ -1675,6 +1680,17 @@ pom.xml
 </dependency>
 ```
 
+* `spring-security-taglibs` - библиотека тэгов для JSP
+* `spring-security-core` - общая функциональность
+* `spring-security-config` - классы для конфигурации Spring security
+* `spring-security-web` - классы поддержки авторизации в web
+
+Spring security, в контексте web-приложений, реализует разграничение прав доступа на уровне URL, то есть определяет по правам может ли пользователь запрашивать данный URL. Данный механизм реализуется с помощью фильтров http-запросов.
+
+Определим минимальную конфигурацию для Spring security.
+
+В файле `web.xml` опишем использование фильтра.
+
 web.xml
 ```xml
 <filter>
@@ -1687,6 +1703,14 @@ web.xml
 	<url-pattern>/*</url-pattern>
 </filter-mapping>
 ```
+
+Раздел `<filter />` - указывает на загружаемый фильтр. В нашем случае это фильтр, который делегирует управление в инфраструктуру Spring (то есть вызов из инфраструктуры servlet делегируется spring фильтрам с поддержкой IoC).
+
+Раздел `<filter-mapping />` указывает к каким URL будет применяться данный фильтр. В нашем случае ко всем.
+
+Далее необходимо настроить сам Spring security, для этого нам необходимо добавить настройки spring security в контекст web-приложения (файл `WEB-INF/spring/root.xml`), так как эти настройки глобальные и должны быть применены ко всему web-приложению.
+
+Добавим используемое пространство имён и настройки.
 
 WEB-INF/spring/root.xml
 ```xml
@@ -1715,10 +1739,40 @@ WEB-INF/spring/root.xml
 	</security:authentication-provider>
 </security:authentication-manager>
 ```
-TODO!
+
+Рассмотрим настройки подробнее:
+```xml
+<security:http auto-config='true'>
+	<security:intercept-url pattern="/**" access="ROLE_USER" />
+</security:http>
+```
+
+Раздел `<securty:http />` настраивает безопасность для http. В нашем случае используется автоматическая конфигурация (`auto-config='true'`), которая настраивает использование форм для авторизации.
+
+Раздел `<security:intercept-url />` настраивает к каким URL с какими правами пользователи имеют доступ.
+В нашем случае только зарегистрированные пользователи имеют доступ ко всему web-приложению.
+
+```xml
+<security:authentication-manager>
+	<security:authentication-provider>
+		<security:user-service>
+			<security:user name="user1" password="user1" authorities="ROLE_USER, ROLE_ADMIN" />
+			<security:user name="user2" password="user2" authorities="ROLE_USER" />
+		</security:user-service>
+	</security:authentication-provider>
+</security:authentication-manager>
+```
+
+Данный раздел настраивает менеджер аутентификации. В нашем случае пользователи и их роли прописаны прямо в  XML-файле конфигурации, о можно использовать JDBC или LDAP в качестве провайдера аутентификации.
+
+Мы настроили аутентификацию с использованием форм. Форму логина Spring security создаёт сам.
+
+Если теперь собрать приложение и обратиться по адресу http://127.0.0.1:9090, то увидим форму ввода логина и пароля. Перейти к приложению можно будет только тогда, когда будут введены правильные логин и пароль.
 
 ![Login form screenshot](images/webmvc/security_login_form1.png)
 ![Login failed form screenshot](images/webmvc/security_login_form2.png)
+
+TODO!
 
 ### Создание динамических tiles
 
