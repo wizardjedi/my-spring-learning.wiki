@@ -1645,6 +1645,78 @@ protected List<Group> getGroups()
 
 TODO! form:select, form:checkboxes
 
+### Аутентификация и авторизация с помощью Spring Security
+
+pom.xml
+```xml
+<!-- spring security -->
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-core</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-config</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-web</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-taglibs</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+```
+
+web.xml
+```xml
+<filter>
+	<filter-name>springSecurityFilterChain</filter-name>
+	<filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+</filter>
+
+<filter-mapping>
+	<filter-name>springSecurityFilterChain</filter-name>
+	<url-pattern>/*</url-pattern>
+</filter-mapping>
+```
+
+WEB-INF/spring/root.xml
+```xml
+<beans ...
+	   xmlns:security="http://www.springframework.org/schema/security"
+	   ...
+	   xsi:schemaLocation="...
+			http://www.springframework.org/schema/security 
+			http://www.springframework.org/schema/security/spring-security.xsd
+...
+">
+```
+
+WEB-INF/spring/root.xml
+```xml
+<security:http auto-config='true'>
+	<security:intercept-url pattern="/**" access="ROLE_USER" />
+</security:http>
+
+<security:authentication-manager>
+	<security:authentication-provider>
+		<security:user-service>
+			<security:user name="user1" password="user1" authorities="ROLE_USER, ROLE_ADMIN" />
+			<security:user name="user2" password="user2" authorities="ROLE_USER" />
+		</security:user-service>
+	</security:authentication-provider>
+</security:authentication-manager>
+```
+TODO!
+
 ### Создание динамических tiles
 
 TODO!
