@@ -1774,6 +1774,32 @@ WEB-INF/spring/root.xml
 
 ### Создание собственной формы логина и интеграция с Apache tiles
 
+Рассмотрим форму для ввода логина и пароля, которую генерирует Spring security по умолчанию.
+
+Во-первых, при входе по любом адресу нас перебрасывает на страницу по адресу `/spring_security_login`.
+
+Код страницы формы.
+```html
+<html><head><title>Login Page</title></head><body onload='document.f.j_username.focus();'>
+<h3>Login with Username and Password</h3><form name='f' action='/j_spring_security_check' method='POST'>
+ <table>
+    <tr><td>User:</td><td><input type='text' name='j_username' value=''></td></tr>
+    <tr><td>Password:</td><td><input type='password' name='j_password'/></td></tr>
+    <tr><td colspan='2'><input name="submit" type="submit" value="Login"/></td></tr>
+  </table>
+</form></body></html>
+```
+
+По умолчанию url для обработки формы является `/j_spring_security_check`. Обрабатываемые параметры:
+ * `j_username` - для имени пользователя
+ * `j_password` - для пароля
+
+Это значения по умолчанию и их можно заменить.
+
+Создадим форму как на рисунке ниже:
+
+
+
 TODO!
 
 ### Создание динамических tiles
