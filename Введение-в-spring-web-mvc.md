@@ -1792,10 +1792,10 @@ public class Table extends TagSupport {
  
 			int i=1;
 			
-			out.print("<table border=\"1\">");
+			out.print("<table border='1'>");
 			
 			for (Object item:str) {
-				out.print("<tr style=\"background:#"+(i % 2 == 0 ? "ссс" : "fff")+"\">");
+				out.print("<tr style='background:#"+(i % 2 == 0 ? "ссс" : "fff")+"'>");
 				
 				out.print("<td>"+i+"</td>");
 				out.print("<td>"+item.toString()+"</td>");
