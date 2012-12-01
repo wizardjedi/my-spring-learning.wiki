@@ -1717,6 +1717,9 @@ WEB-INF/spring/root.xml
 ```
 TODO!
 
+![Login form screenshot](images/webmvc/security_login_form1.png)
+![Login failed form screenshot](images/webmvc/security_login_form2.png)
+
 ### Создание динамических tiles
 
 TODO!
