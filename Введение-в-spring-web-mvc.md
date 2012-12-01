@@ -1738,6 +1738,23 @@ list.jspx
  >
 ```
 
+Для реализации класса тэга необходимо добавить jsp-api в зависимости проекта. Так как используем jetty, то воспользуемся jsp-api для Jetty.
+
+pom.xml
+```xml
+<properties>
+	<jsp.api.version>7.0.0pre2</jsp.api.version>
+</properties>
+
+<dependencies>
+	<dependency>
+		<groupId>org.mortbay.jetty</groupId>
+		<artifactId>jsp-api-2.1</artifactId>
+		<version>${jsp.api.version}</version>
+	</dependency>
+</dependencies>
+```
+
 Реализуем класса тэга.
 
 Table.java
