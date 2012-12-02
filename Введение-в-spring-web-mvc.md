@@ -1955,10 +1955,14 @@ root.xml
 Соберём и запустим приложение.
 
 ![failed login attempt](images/webmvc/security_login_form4.png)
+
 Форма входа после неудачного ввода логина и пароля.
 
 ![success login attempt](images/webmvc/security_login_form5.png)
+
 Результирующий вид страницы после входа в систему. В header'е страницы выводится имя текущего пользователя
+
+Работа с LDAP и более подробная работа с Spring security рассмотрены в соответствующем разделе [[Spring security]].
 
 ### Создание динамических tiles
 
