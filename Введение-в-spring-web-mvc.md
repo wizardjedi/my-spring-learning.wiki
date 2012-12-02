@@ -1800,6 +1800,61 @@ WEB-INF/spring/root.xml
 
 ![Custom login form](images/webmvc/security_login_form3.png)
 
+Для начала реализуем форму в файле `/WEB-INF/views/login.jspx`.
+
+login.jspx
+```jsp
+<div
+	xmlns:fmt="http://java.sun.com/jsp/jstl/fmt"
+	xmlns:jsp="http://java.sun.com/JSP/Page"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:form="http://www.springframework.org/tags/form"
+	xmlns:spring="http://www.springframework.org/tags"
+>
+    <jsp:directive.page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"/>
+    <jsp:output omit-xml-declaration="yes"/>
+
+	<c:url value="try_login" var="login_form_url" />
+	
+	<c:if test="${not empty error}">
+		<div class="alert alert-error" style="border:2px solid #e9322d;background: #eed3d7;">
+			${sessionScope["SPRING_SECURITY_LAST_EXCEPTION"].message}
+		</div>
+	</c:if>
+	
+	<form action="${login_form_url}" method="POST">
+		<table>
+			<tr>
+				<td>
+					Name (login)
+				</td>
+				<td>
+					<input type="text" name="username" />
+				</td>
+			</tr>
+			<tr>
+				<td>
+					Password
+				</td>
+				<td>
+					<input type="password" name="password" />
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<input type="submit" value="Login" />
+				</td>
+			</tr>
+		</table>
+	</form>
+
+</div>
+```
+
+Рассмотрим важные элементы:
+* `<c:url value="try_login" var="login_form_url" />` - преобразовывает значение `try_login` в ссылку и сохраняет в переменной `login_form_url`
+* `${sessionScope["SPRING_SECURITY_LAST_EXCEPTION"].message}` - хранит сообщение от Spring security о результате авторизации
+
 TODO!
 
 ### Создание динамических tiles
