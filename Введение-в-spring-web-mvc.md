@@ -1798,7 +1798,7 @@ WEB-INF/spring/root.xml
 
 Создадим форму как на рисунке ниже:
 
-
+![Custom login form](images/webmvc/security_login_form3.png)
 
 TODO!
 
