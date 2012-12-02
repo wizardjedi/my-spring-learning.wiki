@@ -1920,7 +1920,7 @@ root.xml
 		
 	<security:form-login login-page="/login" default-target-url="/user/list" login-processing-url="/try_login"
 		authentication-failure-url="/login?failed" password-parameter="password" username-parameter="username"  />
-	<security:logout logout-success-url="/logout"  />
+	<security:logout logout-success-url="/login" logout-url="/logout"  />
 </security:http>
 ```
 
@@ -1934,7 +1934,7 @@ root.xml
    * `authentication-failure-url="/login?failed"` - URL страницы, если авторизация прошла неуспешно
    * `password-parameter="password"` - название поля для ввода пароля (см. JSP страницу login.jspx)
    * `sername-parameter="username"` - название поля для ввода имени пользователя (см. JSP страницу login.jspx)
- * `<security:logout logout-success-url="/logout"  />` - страница для выхода из системы
+ * `<security:logout logout-success-url="/login" logout-url="/logout"  />` - страница для выхода из системы и страница для перехода после логаута
 
 Осталось добавить в header.jspx вывод текущего пользователя.
 Для этого добавим использование пространства имён `sec`.
