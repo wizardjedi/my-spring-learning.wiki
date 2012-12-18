@@ -1,6 +1,10 @@
+### Общие вопросы структуризации на модули
+
 Модули в maven позволяют структурировать проекты. С помощью модулей возможно создавать корневой модуль maven, в который вложены другие модули.
 
-Например, у нас есть серверные и клиентские логики и клиентские логики зависят от некоторых классов из серверных. В таком случае возможно разделить проект на server и client, и клиентский модуль будет зависеть от модуля server.
+### Иерархия модулей
+
+Например, у нас есть серверные и клиентские логики и клиентские логики зависят от некоторых классов из серверных. В таком случае возможно разделить проект на server и client, и клиентский модуль будет зависеть от модуля server. С другой стороны производится будет сборка корневого модуле и, соответственно, всех подмодулей. 
 
 Для начала создадим общий модуль `module_project/pom.xml`
 
@@ -22,9 +26,9 @@
 ```
 
 Важным моментом является тип упаковки `<packaging>pom</packaging>` (у подмодулей тип упаковки будет jar).
-В данном модуле объявлены 2 подмодуля:
- * server
- * client
+В данном модуле объявлены 2 подмодуля (в разделе `<modules />`):
+ * server (`<module>server</module>`)
+ * client (`<module>client</module>`)
 
 Создадим 2 проекта по адресам: 
  * `module_project/server`
@@ -32,6 +36,7 @@
 
 pom.xml для сервера
 
+module_project/server/pom.xml
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -63,6 +68,7 @@ pom.xml для сервера
 
 pom.xml для клиента
 
+module_project/client/pom.xml
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
