@@ -56,6 +56,33 @@ pom.xml
 В качестве конфигурации передаётся директория для копирования файлов зависимостей (`${project.build.directory}/libs`), в нашем случае это будет `target/libs`.
 
 ### Embedded Jetty
+
+```xml
+<plugin>
+	<groupId>org.mortbay.jetty</groupId>
+	<artifactId>jetty-maven-plugin</artifactId>
+	<version>8.1.8.v20121106</version>
+	<configuration>
+		<scanIntervalSeconds>10</scanIntervalSeconds>
+		<stopKey>foo</stopKey>
+		<stopPort>9999</stopPort>
+		<connectors>
+			<connector implementation="org.eclipse.jetty.server.nio.SelectChannelConnector">
+				<port>9090</port>
+				<maxIdleTime>60000</maxIdleTime>
+			</connector>
+		</connectors>
+	</configuration>
+</plugin>
+```
+
+Рассмотрим настраиваемые свойства:
+* `scanIntervalSeconds` - интервал в секундах через который Jetty проверяет директории на изменения для редеплоя приложения
+* `connectors` - список подключений
+* `port` - настраивает порт, на котором будет запущен jetty
+
+После подключения плагина стало возможным проводить развёртывание проекта с использованием команды `mvn jetty:run`.
+
 ### Работа с системами контроля версий
 ### Проставление версии build'а для проекта
 pom.xml
