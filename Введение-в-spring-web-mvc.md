@@ -2159,3 +2159,7 @@ list.jspx
 Результирующий вид страницы с внедрённым тэгом:
 
 ![Taglib screenshot](images/webmvc/taglib2.png)
+
+### Flash attributes
+
+Todo!
