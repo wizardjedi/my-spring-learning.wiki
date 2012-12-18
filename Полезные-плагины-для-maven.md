@@ -29,7 +29,32 @@ pom.xml
  * `<classpathPrefix>libs/</classpathPrefix>` - путь к библиотекам зависимостей, которые добавляются в classpath
  * `<mainClass>a1s.client.App</mainClass>` - полное имя класса, в котором используется метод `main`
 
-### Сборка JAR с зависимостями
+### Копирование зависимостей
+
+```xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-dependency-plugin</artifactId>
+	<executions>
+		<execution>
+			<id>copy-dependencies</id>
+			<phase>package</phase>
+			<goals>
+				<goal>copy-dependencies</goal>
+			</goals>
+			<configuration>
+					<outputDirectory>${project.build.directory}/libs</outputDirectory>
+			</configuration>
+		</execution>
+	</executions>
+	<version>2.5.1</version>
+</plugin>
+```
+
+Данный плагин копирует файлы зависимостей в соответствующую директорию при сборке.
+Данный плагин реализует цель `copy-dependencies`, которая включается на этапе `package`.
+В качестве конфигурации передаётся директория для копирования файлов зависимостей (`${project.build.directory}/libs`), в нашем случае это будет `target/libs`.
+
 ### Embedded Jetty
 ### Работа с системами контроля версий
 ### Проставление версии build'а для проекта
