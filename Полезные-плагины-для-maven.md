@@ -1,4 +1,34 @@
 ### Сборка JAR
+
+Для сборки Jar-файла необходимо использовать соответствующий плагин.
+
+pom.xml
+```xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-jar-plugin</artifactId>
+	<configuration>
+		<archive>
+			<addMavenDescriptor>false</addMavenDescriptor>
+			<compress>true</compress>
+			<manifest>
+				<addClasspath>true</addClasspath>
+				<classpathPrefix>libs/</classpathPrefix>
+				<mainClass>a1s.client.App</mainClass>
+			</manifest>
+		</archive>
+	</configuration>
+	<version>2.4</version>
+</plugin>
+```
+
+В данном случае загружается плагин для сборки в jar-файл и производятся настройки:
+ * `<addMavenDescriptor>false</addMavenDescriptor>` - отключает копирование `pom.xml` и `pom.properties` в `META-INF/maven`
+ * `<compress>true</compress>` - использовать сжатие
+ * `<addClasspath>true</addClasspath>` - добавить зависимости в classpath манифеста
+ * `<classpathPrefix>libs/</classpathPrefix>` - путь к библиотекам зависимостей, которые добавляются в classpath
+ * `<mainClass>a1s.client.App</mainClass>` - полное имя класса, в котором используется метод `main`
+
 ### Сборка JAR с зависимостями
 ### Embedded Jetty
 ### Работа с системами контроля версий
