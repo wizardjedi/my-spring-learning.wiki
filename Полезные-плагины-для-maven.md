@@ -3,3 +3,103 @@
 ### Embedded Jetty
 ### Работа с системами контроля версий
 ### Проставление версии build'а для проекта
+pom.xml
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>a1s</groupId>
+	<artifactId>client</artifactId>
+	<version>1.0</version>
+	<packaging>jar</packaging>
+	<name>client</name>
+
+	<parent>
+		<groupId>a1s</groupId>
+		<artifactId>module_project</artifactId>
+		<version>1.0</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<scm>
+		<connection>scm:svn:http://127.0.0.1/svn/my-project</connection>
+		<developerConnection>scm:svn:https://127.0.0.1/svn/my-project</developerConnection>
+		<tag>HEAD</tag>
+		<url>http://127.0.0.1/websvn/my-project</url>
+	</scm>
+
+	<dependencies>
+		<dependency>
+			<groupId>a1s</groupId>
+			<artifactId>server</artifactId>
+			<version>1.0</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<finalName>${project.name}-${buildNumber}</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<addMavenDescriptor>false</addMavenDescriptor>
+						<compress>true</compress>
+						<manifest>
+							<addClasspath>true</addClasspath>
+							<classpathPrefix>libs/</classpathPrefix>
+							<mainClass>a1s.client.App</mainClass>
+						</manifest>
+						<manifestEntries>
+							<Implementation-Build>${buildNumber}</Implementation-Build>
+						</manifestEntries>
+					</archive>
+				</configuration>
+				<version>2.4</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-dependencies</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/libs</outputDirectory>
+						</configuration>
+					</execution>
+				</executions>
+				<version>2.5.1</version>
+			</plugin>
+
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>buildnumber-maven-plugin</artifactId>
+				<version>1.1</version>
+				<executions>
+					<execution>
+						<phase>validate</phase>
+						<goals>
+							<goal>create</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<revisionOnScmFailure>1</revisionOnScmFailure>
+					<doCheck>true</doCheck>
+					<buildNumberPropertyName>buildNumber</buildNumberPropertyName>
+					<doUpdate>true</doUpdate>
+					<format>${version}.{0,number}</format>
+					<items>
+						<item>buildNumber</item>
+					</items>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>
+```
