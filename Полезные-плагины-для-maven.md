@@ -270,3 +270,9 @@ classes  libs  surefire  surefire-reports  testbuildnumber-1.0.2012_12_19_19_48_
 
 ### Генерация сложного номера build'а
 ### Форматирование номера build'а
+
+Maven buildnumber plugin использует [MessageFormat](http://docs.oracle.com/javase/1.4.2/docs/api/java/text/MessageFormat.html) для обработки свойств, поэтому возможно форматировать свойства в соответствии с правилами.
+
+Например,
+ * генерация текущей даты номера build'а `<format>{0,date,yyyyMMdd}</format>`
+ * генерация текущей даты номера build'а `<format>{0,date,yyyyMMddHHiiss}</format>`
