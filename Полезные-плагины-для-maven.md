@@ -85,108 +85,141 @@ pom.xml
 
 ### Работа с системами контроля версий
 ### Проставление версии build'а для проекта
+
+Номер build'а может быть важным инструментов для отслеживания регрессионных багов или поиске неисправленостей при долгосрочной поддержке системы. Поэтому хотелось бы иметь увеличивающийся автоматический счётчик build'ов.
+
+В maven подобной функциональности можно достичь с помощью `buildnumber-maven-plugin` из `org.codehaus.mojo`.
+
+Даный плагин позволяет реализовывать версионность билдов на основе:
+ * инкрементального счётчика
+ * даты (timestamp)
+ * версии из системы контроля версий
+
+Данный плагин требует наличия секции с описанием параметров системы контроля версий, даже если используется инкрементальный счётчик или версия на основе времени, поэтому объявим fake'овый раздел `<scm />`.
+
 pom.xml
 ```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<groupId>a1s</groupId>
-	<artifactId>client</artifactId>
-	<version>1.0</version>
-	<packaging>jar</packaging>
-	<name>client</name>
-
-	<parent>
-		<groupId>a1s</groupId>
-		<artifactId>module_project</artifactId>
-		<version>1.0</version>
-		<relativePath>../pom.xml</relativePath>
-	</parent>
-
-	<scm>
-		<connection>scm:svn:http://127.0.0.1/svn/my-project</connection>
-		<developerConnection>scm:svn:https://127.0.0.1/svn/my-project</developerConnection>
-		<tag>HEAD</tag>
-		<url>http://127.0.0.1/websvn/my-project</url>
-	</scm>
-
-	<dependencies>
-		<dependency>
-			<groupId>a1s</groupId>
-			<artifactId>server</artifactId>
-			<version>1.0</version>
-		</dependency>
-	</dependencies>
-
-	<build>
-		<finalName>${project.name}-${buildNumber}</finalName>
-		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<configuration>
-					<archive>
-						<addMavenDescriptor>false</addMavenDescriptor>
-						<compress>true</compress>
-						<manifest>
-							<addClasspath>true</addClasspath>
-							<classpathPrefix>libs/</classpathPrefix>
-							<mainClass>a1s.client.App</mainClass>
-						</manifest>
-						<manifestEntries>
-							<Implementation-Build>${buildNumber}</Implementation-Build>
-						</manifestEntries>
-					</archive>
-				</configuration>
-				<version>2.4</version>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy-dependencies</id>
-						<phase>package</phase>
-						<goals>
-							<goal>copy-dependencies</goal>
-						</goals>
-						<configuration>
-							<outputDirectory>${project.build.directory}/libs</outputDirectory>
-						</configuration>
-					</execution>
-				</executions>
-				<version>2.5.1</version>
-			</plugin>
-
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>buildnumber-maven-plugin</artifactId>
-				<version>1.1</version>
-				<executions>
-					<execution>
-						<phase>validate</phase>
-						<goals>
-							<goal>create</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<revisionOnScmFailure>1</revisionOnScmFailure>
-					<doCheck>true</doCheck>
-					<buildNumberPropertyName>buildNumber</buildNumberPropertyName>
-					<doUpdate>true</doUpdate>
-					<format>${version}.{0,number}</format>
-					<items>
-						<item>buildNumber</item>
-					</items>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
-</project>
+<scm>
+	<connection>scm:svn:http://127.0.0.1/svn/my-project</connection>
+	<developerConnection>scm:svn:https://127.0.0.1/svn/my-project</developerConnection>
+	<tag>HEAD</tag>
+	<url>http://127.0.0.1/websvn/my-project</url>
+</scm>
 ```
 
+Теперь подкючим плагин для проставления номера build'а.
+
+pom.xml
+```xml
+<plugin>
+	<groupId>org.codehaus.mojo</groupId>
+	<artifactId>buildnumber-maven-plugin</artifactId>
+	<version>1.1</version>
+	<executions>
+		<execution>
+			<phase>validate</phase>
+			<goals>
+				<goal>create</goal>
+			</goals>
+		</execution>
+	</executions>
+	<configuration>
+		<revisionOnScmFailure>1</revisionOnScmFailure>
+		<doCheck>true</doCheck>
+		<buildNumberPropertyName>buildNumber</buildNumberPropertyName>
+		<doUpdate>true</doUpdate>
+		<format>{0,number}</format>
+		<items>
+			<item>buildNumber</item>
+		</items>
+	</configuration>
+</plugin>
+```
+
+Рассмотрим параметры более подробно:
+ * `<revisionOnScmFailure>1</revisionOnScmFailure>` - номер присваиваемой ревизии в случае, если доступ в систему контроля версий закончился ошибкой
+ * `<buildNumberPropertyName>buildNumber</buildNumberPropertyName>` - наименование свойства, в котором будет сохранён номер build'а
+ * `<format>{0,number}</format>` - формат номера build'а в текущем случае просто цифровое значение
+ * `<items />` - генерируемые значения
+   * `<item>buildNumber</item>` - название счётчика
+
+соберём проект:
+```
+$ mvn clean install
+...
+[INFO] --- buildnumber-maven-plugin:1.1:create (default) @ testbuildnumber ---
+[INFO] Storing buildNumber: 1 at timestamp: 1355932828379
+...
+$ ls
+buildNumber.properties  pom.xml  src  target
+$ cat buildNumber.properties
+#maven.buildNumber.plugin properties file
+#Wed Dec 19 19:00:28 MSK 2012
+buildNumber=1
+```
+
+в корне проекта был создан файл `buildNumber.properties`, в котором и будет сохраняться версия build'а.
+
 ### Добавление версии в manifest jar файла
+
+Если рассмотреть манифест jar-файла из предыдущего примера, то в нём не окажется версии сборки.
+
+```
+$ unzip -p target/testbuildnumber-1.0.jar META-INF/MANIFEST.MF
+Manifest-Version: 1.0
+Built-By: wiz
+Build-Jdk: 1.7.0
+Created-By: Apache Maven 3.0.4
+Main-Class: a1s.client.App
+Archiver-Version: Plexus Archiver
+```
+
+Для добавления версии сборки в manifest необходимо добавить соответствующие настройки в плагин сборки jar-файла.
+
+pom.xml (раздел `configuration/archive` плагина `maven-jar-plugin`)
+```xml
+<manifestEntries>
+	<Implementation-Build>${buildNumber}</Implementation-Build>
+</manifestEntries>
+```
+
+полный текст подключения jar-плагина будет таким:
+```xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-jar-plugin</artifactId>
+	<configuration>
+		<archive>
+			<addMavenDescriptor>false</addMavenDescriptor>
+			<compress>true</compress>
+			<manifest>
+				<addClasspath>true</addClasspath>
+				<classpathPrefix>libs/</classpathPrefix>
+				<mainClass>a1s.client.App</mainClass>
+			</manifest>
+			<manifestEntries>
+				<Implementation-Build>${buildNumber}</Implementation-Build>
+			</manifestEntries>
+		</archive>
+	</configuration>
+	<version>2.4</version>
+</plugin>
+```
+
+Соберём проект и просмотрим файл манифеста.
+
+```
+$ mvn clean install
+...
+$ unzip -p target/testbuildnumber-1.0.jar META-INF/MANIFEST.MF
+Manifest-Version: 1.0
+Built-By: wiz
+Build-Jdk: 1.7.0
+Created-By: Apache Maven 3.0.4
+Implementation-Build: 2
+Main-Class: a1s.client.App
+Archiver-Version: Plexus Archiver
+```
 ### Добавление версии и номера build'а в имя jar-файла
 ### Генерация номера build'а с привязкой ко времени
 ### Генерация сложного номера build'а
