@@ -269,6 +269,23 @@ classes  libs  surefire  surefire-reports  testbuildnumber-1.0.2012_12_19_19_48_
 ```
 
 ### Генерация сложного номера build'а
+
+Возможно объединять текущий timestamp и инкрементальный buildnumber.
+
+```xml
+<format>${project.version}.{0,number}.{1,date,yyyyMMddHHmmss}</format>
+<items>
+	<item>buildNumber0</item>
+	<item>timestamp</item>
+</items>
+```
+
+```
+$ mvn clean install
+$ ls target/
+classes  libs  surefire  surefire-reports  testbuildnumber-1.0.1.20121219201648.jar  test-classes
+```
+
 ### Форматирование номера build'а
 
 Maven buildnumber plugin использует [MessageFormat](http://docs.oracle.com/javase/1.4.2/docs/api/java/text/MessageFormat.html) для обработки свойств, поэтому возможно форматировать свойства в соответствии с правилами.
@@ -276,3 +293,7 @@ Maven buildnumber plugin использует [MessageFormat](http://docs.oracle
 Например,
  * генерация текущей даты номера build'а `<format>{0,date,yyyyMMdd}</format>`
  * генерация текущей даты номера build'а `<format>{0,date,yyyyMMddHHiiss}</format>`
+
+### Генерация различных номеров build'а для названия и свойства в JAR-файле
+
+Допустим необходимо сгенерировать 2 разных номера для названия JAR-файла и для свойства в манифесте.
