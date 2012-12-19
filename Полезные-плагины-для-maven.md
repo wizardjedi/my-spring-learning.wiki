@@ -299,3 +299,62 @@ Maven buildnumber plugin использует [MessageFormat](http://docs.oracle
 Допустим необходимо сгенерировать 2 разных номера для названия JAR-файла и для свойства в манифесте.
 
 Для этого необходимо разделить генерацию buildnumber'ов по разделам execution разделим buildnumber для имени файла и builddate для свойства в манифесте.
+
+Изменим параметр задания свойства в манифесте:
+```xml
+<manifestEntries>
+	<Implementation-Build>${buildNumber} at ${buildDate}</Implementation-Build>
+</manifestEntries>
+```
+
+и добавим генерацию 2-х buildnumber'ов:
+```xml
+<executions>
+	<execution>
+		<id>buildNumber</id>
+		<phase>validate</phase>
+		<goals>
+			<goal>create</goal>
+		</goals>
+		<configuration>
+			<buildNumberPropertyName>buildNumber</buildNumberPropertyName>
+			<format>${project.version}.{0,number}</format>
+			<items>
+				<item>buildNumber0</item>
+			</items>
+		</configuration>
+	</execution>
+	<execution>
+		<id>buildDate</id>
+		<phase>validate</phase>
+		<goals>
+			<goal>create</goal>
+		</goals>
+		<configuration>
+			<buildNumberPropertyName>buildDate</buildNumberPropertyName>
+			<format>{0,date,yyyy-MM-dd HH:mm:ss}</format>
+			<items>
+				<item>timestamp</item>
+			</items>
+		</configuration>
+	</execution>
+</executions>
+```
+
+соберём проект
+
+```
+$ mvn clean install
+$ ls target/
+classes  libs  surefire  surefire-reports  testbuildnumber-1.0.4.jar  test-classes
+$ unzip -p target/testbuildnumber-1.0.4.jar META-INF/MANIFEST.MF
+Manifest-Version: 1.0
+Built-By: wiz
+Build-Jdk: 1.7.0
+Created-By: Apache Maven 3.0.4
+Implementation-Build: 1.0.4 at 2012-12-19 20:24:25
+Main-Class: a1s.client.App
+Archiver-Version: Plexus Archiver
+```
+
+в мя файла добавлен номер build'а, а в манифест полная строка с датой билда.
