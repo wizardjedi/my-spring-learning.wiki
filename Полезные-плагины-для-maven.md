@@ -221,6 +221,38 @@ Main-Class: a1s.client.App
 Archiver-Version: Plexus Archiver
 ```
 ### Добавление версии и номера build'а в имя jar-файла
+
+Иногда может понадобиться добавлять номер build'а к имени файла. Реализуем нумерацию в виде 1.0.12345, где 1.0 - версия, а 12345 - номер build'а.
+
+Для этого внесём изменение в формат номера build'а:
+```xml
+<format>${project.version}.{0,number}</format>
+```
+
+добавим элемент `<finalName />` в раздел `<build />`.
+
+```xml
+<finalName>${project.name}-${buildNumber}</finalName>
+```
+
+Соберём проект и посмотрим, что получилось:
+
+```
+$ mvn clean intall
+$ ls target/
+classes  libs  surefire  surefire-reports  testbuildnumber-1.0.4.jar  test-classes
+$ unzip -p target/testbuildnumber-1.0.4.jar META-INF/MANIFEST.MF
+Manifest-Version: 1.0
+Built-By: wiz
+Build-Jdk: 1.7.0
+Created-By: Apache Maven 3.0.4
+Implementation-Build: 1.0.4
+Main-Class: a1s.client.App
+Archiver-Version: Plexus Archiver
+```
+
+Как видно из вывода был собран jar-файл `testbuildnumber-1.0.4.jar` с указанием номера версии и build'а в имени файла и в файле манифеста внутри jar-архива.
+
 ### Генерация номера build'а с привязкой ко времени
 ### Генерация сложного номера build'а
 ### Форматирование номера build'а
