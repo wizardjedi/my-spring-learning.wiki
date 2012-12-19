@@ -260,5 +260,13 @@ Archiver-Version: Plexus Archiver
 ```xml
 <format>${project.version}.{0,date,yyyy_MM_dd_HH_mm_ss}</format>
 ```
+
+Соберём проект:
+```
+$ mvn clean install
+$ ls target/
+classes  libs  surefire  surefire-reports  testbuildnumber-1.0.2012_12_19_19_48_51.jar  test-classes
+```
+
 ### Генерация сложного номера build'а
 ### Форматирование номера build'а
