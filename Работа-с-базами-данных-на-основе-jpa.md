@@ -175,7 +175,7 @@ pom.xml
     <hiberate.version>4.1.7.Final</hiberate.version>
     <hibernate.annotation.version>3.5.6-Final</hibernate.annotation.version>
 </properties>
-
+```
 А теперь собственно зависимости.
 
 pom.xml

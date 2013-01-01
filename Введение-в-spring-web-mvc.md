@@ -1854,8 +1854,115 @@ login.jspx
 Рассмотрим важные элементы:
 * `<c:url value="try_login" var="login_form_url" />` - преобразовывает значение `try_login` в ссылку и сохраняет в переменной `login_form_url`
 * `${sessionScope["SPRING_SECURITY_LAST_EXCEPTION"].message}` - хранит сообщение от Spring security о результате авторизации
+* название полей формы были заменены на `username` и `password` соответственно
 
-TODO!
+Теперь необходимо реализовать контроллер поддержки авторизации, который и будет показывать соответствующие формы.
+
+LoginController.java
+```java
+package a1s.learn.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+@Controller
+public class LoginController {
+
+	@RequestMapping(value = "/login", method = RequestMethod.GET)
+	public String login(ModelMap model) {
+		return "login";
+	}
+
+	@RequestMapping(value = "/login", params = {"failed"}, method = RequestMethod.GET)
+	public String loginerror(ModelMap model) {
+		model.addAttribute("error", "true");
+		return "login";
+
+	}
+
+	@RequestMapping(value = "/logout", method = RequestMethod.GET)
+	public String logout(ModelMap model) {
+		return "login";
+	}
+}
+```
+
+Замечания по URL:
+ * `/login` - используется для отображения формы ввода логина и пароля
+ * `/logout` - используется для выхода из системы
+ * `/login?failed` - используется для отображения ошибки входа в систему
+
+Так как мы использовали Apache tiles как шаблонизатор, то необходимо добавить соответствующие шаблоны к описанию.
+
+Добавим в `layout.xml` следующие строки:
+
+layout.xml
+```xml
+<!-- Login Template -->
+<definition name="login" extends="default">
+	<put-attribute name="body" value="/WEB-INF/views/login.jspx" />
+</definition>
+```
+то есть расширяем шаблон по умолчанию путём добавления атрибута `body`, в который будет рендериться страница `login.jspx`.
+
+Осталось только указать Spring security, что используется нестандартная форма авторизации и заменены параметры, кроме того необходимо разрешить доступ к страницам `/login` неавторизованным пользователям, иначе попытка логина приведёт к циклическому редиректу, кроме того разрешим доступ к ресурсам неавторизованным пользователям.
+
+root.xml
+```xml
+<security:http security="none" pattern="/resources/**" />
+<security:http security="none" pattern="/login*" />
+<security:http security="none" pattern="/logout*" />
+
+<security:http auto-config='true' use-expressions="true">
+	<security:intercept-url pattern="/**" access="hasRole('ROLE_USER')" />
+		
+	<security:form-login login-page="/login" default-target-url="/user/list" login-processing-url="/try_login"
+		authentication-failure-url="/login?failed" password-parameter="password" username-parameter="username"  />
+	<security:logout logout-success-url="/login" logout-url="/logout"  />
+</security:http>
+```
+
+Рассмотрим настройки подробнее:
+ * `<security:http security="none" pattern="/resources/**" />` - указывает на URL, который не обрабатывается системой безопасности
+ * `<security:http use-expressions="true">` разрешает использование выражений (это понадобится нам для вывода логина текущего пользователя в header'е страницы), но этот параметр запрещает использование простых выражений для описания полномочий `access="ROLE_USER"`, поэтому выражение будет заменено на `access="hasRole('ROLE_USER')"`
+ * `<security:form-login />` - настраивает форму логина
+   * `login-page="/login"` - URL для формы логина
+   * `default-target-url="/user/list"` - страница по умолчанию для перехода после успешного логина
+   * `login-processing-url="/try_login"` - URL для обработки данных авторизации
+   * `authentication-failure-url="/login?failed"` - URL страницы, если авторизация прошла неуспешно
+   * `password-parameter="password"` - название поля для ввода пароля (см. JSP страницу login.jspx)
+   * `sername-parameter="username"` - название поля для ввода имени пользователя (см. JSP страницу login.jspx)
+ * `<security:logout logout-success-url="/login" logout-url="/logout"  />` - страница для выхода из системы и страница для перехода после логаута
+
+Осталось добавить в header.jspx вывод текущего пользователя.
+Для этого добавим использование пространства имён `sec`.
+```jsp
+<div ...
+	xmlns:sec="http://www.springframework.org/security/tags" 
+>
+```
+
+и выведем имя пользователя, если пользователь авторизован.
+
+```jsp
+<sec:authorize access="isAuthenticated()">
+	<sec:authentication property="principal.username"/>
+</sec:authorize>
+```
+
+Соберём и запустим приложение.
+
+![failed login attempt](images/webmvc/security_login_form4.png)
+
+Форма входа после неудачного ввода логина и пароля.
+
+![success login attempt](images/webmvc/security_login_form5.png)
+
+Результирующий вид страницы после входа в систему. В header'е страницы выводится имя текущего пользователя
+
+Работа с LDAP и более подробная работа с Spring security рассмотрены в соответствующем разделе [[Spring security]].
 
 ### Создание динамических tiles
 
@@ -1874,6 +1981,17 @@ TODO!
 TODO!
 
 ### Запрет на редактирование отдельных элементов формы
+
+TODO!
+
+### Создание страниц с ошибками
+
+TODO!
+
+error/404
+error/500
+
+### Обработка исключений
 
 TODO!
 
@@ -2041,3 +2159,7 @@ list.jspx
 Результирующий вид страницы с внедрённым тэгом:
 
 ![Taglib screenshot](images/webmvc/taglib2.png)
+
+### Flash attributes
+
+Todo!
