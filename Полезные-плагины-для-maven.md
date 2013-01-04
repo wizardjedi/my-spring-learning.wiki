@@ -371,27 +371,10 @@ $ tree
 ├── dist
 │   ├── app-0.0.1-SNAPSHOT.jar
 │   └── libs
-│       ├── aopalliance-1.0.jar
-│       ├── jcl-over-slf4j-1.7.2.jar
-│       ├── jul-to-slf4j-1.7.2.jar
-│       ├── junit-3.8.1.jar
-│       ├── logback-access-1.0.7.jar
-│       ├── logback-classic-1.0.7.jar
-│       ├── logback-core-1.0.7.jar
-│       ├── mysql-connector-java-5.1.21.jar
-│       ├── slf4j-api-1.7.2.jar
-│       ├── spring-aop-3.1.3.RELEASE.jar
-│       ├── spring-asm-3.1.3.RELEASE.jar
-│       ├── spring-beans-3.1.3.RELEASE.jar
-│       ├── spring-context-3.1.3.RELEASE.jar
-│       ├── spring-core-3.1.3.RELEASE.jar
-│       ├── spring-expression-3.1.3.RELEASE.jar
-│       ├── spring-jdbc-3.1.3.RELEASE.jar
-│       └── spring-tx-3.1.3.RELEASE.jar
 ├── etc
 │   └── app.properties
 └── jni
-``` 
+```
 
 Пройдёмся по директориям:
  * `bin` основная директория, в которой будут скрипты для запуска приложения
