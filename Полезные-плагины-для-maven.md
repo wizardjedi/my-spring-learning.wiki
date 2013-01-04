@@ -500,3 +500,30 @@ $ mvn clean install
 ```
 
 После сборки в директории target появится директория по имени файла, в которой собрано приложение и zip-архив с приложением. 
+
+### Сборка проекта с разделяемыми ресурсами
+
+Может возникнуть ситуация, когда необходимо добавить дополнительные ресурсы в зависимости от профиля, тогда нам поможет component descriptors для maven assembly plugin.
+
+Опишем компонент:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<component xmlns="http://maven.apache.org/plugins/maven-assembly-plugin/component/1.1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		   xsi:schemaLocation="http://maven.apache.org/plugins/maven-assembly-plugin/component/1.1.2 http://maven.apache.org/xsd/component-1.1.2.xsd">
+	<fileSet>
+		<directory>src/main/resources/dump</directory>
+		<outputDirectory>dump</outputDirectory>
+		<includes>
+			<include>*.sql</include>
+		</includes>
+	</fileSet>
+	
+</component>
+```
+
+Теперь в файле дескриптор асборки можно подключить этот компонент, например, используя идентификатор профиля в названии:
+```xml
+<componentDescriptors>
+	<componentDescriptor>specific-${profile.id}.xml</componentDescriptor>
+</componentDescriptors>
+```
