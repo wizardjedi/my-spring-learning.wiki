@@ -474,11 +474,11 @@ bin.xml
 `<fileSets>` - описывает наборы файлов для сборки
 
 Рассмотрим параметры fileset'ов на примере диреутории со скрптами запуска:
-`<directory>src/main/resources/bin</directory>` - директория откуда копируем
-`<outputDirectory>bin</outputDirectory>` - директория куда копируем
-`<includes><include>*.sh</include></includes>` - какие файлы копируем?
-`<fileMode>0755</fileMode>` - устанавливаем атрибуты файла
-`<filtered>true</filtered>` - использовать фильтрацию
+* `<directory>src/main/resources/bin</directory>` - директория откуда копируем
+* `<outputDirectory>bin</outputDirectory>` - директория куда копируем
+* `<includes><include>*.sh</include></includes>` - какие файлы копируем?
+* `<fileMode>0755</fileMode>` - устанавливаем атрибуты файла
+* `<filtered>true</filtered>` - использовать фильтрацию
  
 Рассмотрим скрипт для запуска приложения:
 start.sh
