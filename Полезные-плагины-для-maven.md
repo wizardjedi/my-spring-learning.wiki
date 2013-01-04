@@ -1,5 +1,4 @@
-### Сборка JAR
-
+# Сборка JAR
 Для сборки Jar-файла необходимо использовать соответствующий плагин.
 
 pom.xml
@@ -29,7 +28,7 @@ pom.xml
  * `<classpathPrefix>libs/</classpathPrefix>` - путь к библиотекам зависимостей, которые добавляются в classpath
  * `<mainClass>a1s.client.App</mainClass>` - полное имя класса, в котором используется метод `main`
 
-### Копирование зависимостей
+# Копирование зависимостей
 
 ```xml
 <plugin>
@@ -55,7 +54,7 @@ pom.xml
 Данный плагин реализует цель `copy-dependencies`, которая включается на этапе `package`.
 В качестве конфигурации передаётся директория для копирования файлов зависимостей (`${project.build.directory}/libs`), в нашем случае это будет `target/libs`.
 
-### Embedded Jetty
+# Embedded Jetty
 
 ```xml
 <plugin>
@@ -84,7 +83,7 @@ pom.xml
 После подключения плагина стало возможным проводить развёртывание проекта с использованием команды `mvn jetty:run`.
 
 ### Работа с системами контроля версий
-### Проставление версии build'а для проекта
+# Проставление версии build'а для проекта
 
 Номер build'а может быть важным инструментов для отслеживания регрессионных багов или поиске неисправленостей при долгосрочной поддержке системы. Поэтому хотелось бы иметь увеличивающийся автоматический счётчик build'ов.
 
@@ -357,4 +356,164 @@ Main-Class: a1s.client.App
 Archiver-Version: Plexus Archiver
 ```
 
-в мя файла добавлен номер build'а, а в манифест полная строка с датой билда.
+в имя файла добавлен номер build'а, а в манифест полная строка с датой билда.
+
+# Создание сборки приложения
+
+Кроме создания JAR-файла с зависимостями может понадобится создать архив со сборков приложения. Для этого понадобится maven-assembly plugin, который может создавать директорию со всеми ресурсами или архивы со сборкой приложения.
+
+Создадим следующуй структуру директорий:
+```
+$ tree
+.
+├── bin
+│   └── start.sh
+├── dist
+│   ├── app-0.0.1-SNAPSHOT.jar
+│   └── libs
+│       ├── aopalliance-1.0.jar
+│       ├── jcl-over-slf4j-1.7.2.jar
+│       ├── jul-to-slf4j-1.7.2.jar
+│       ├── junit-3.8.1.jar
+│       ├── logback-access-1.0.7.jar
+│       ├── logback-classic-1.0.7.jar
+│       ├── logback-core-1.0.7.jar
+│       ├── mysql-connector-java-5.1.21.jar
+│       ├── slf4j-api-1.7.2.jar
+│       ├── spring-aop-3.1.3.RELEASE.jar
+│       ├── spring-asm-3.1.3.RELEASE.jar
+│       ├── spring-beans-3.1.3.RELEASE.jar
+│       ├── spring-context-3.1.3.RELEASE.jar
+│       ├── spring-core-3.1.3.RELEASE.jar
+│       ├── spring-expression-3.1.3.RELEASE.jar
+│       ├── spring-jdbc-3.1.3.RELEASE.jar
+│       └── spring-tx-3.1.3.RELEASE.jar
+├── etc
+│   └── app.properties
+└── jni
+``` 
+
+Пройдёмся по директориям:
+ * `bin` основная директория, в которой будут скрипты для запуска приложения
+ * `dist` - директория для jar-файлов
+   * `libs` - директория с зависимостями
+ * `etc` - директория с настройками
+
+Добавим в pom.xml использование maven-assembly-plugin. Добавим плагин последним в список плагинов.
+
+pom.xml
+```xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-assembly-plugin</artifactId>
+	<version>2.3</version>
+	<executions>
+		<execution>
+			<phase>package</phase>
+			<goals>
+				<goal>single</goal>
+			</goals>
+		</execution>
+	</executions>
+	<configuration>
+		<descriptor>src/main/assembly/bin.xml</descriptor>
+	</configuration>
+</plugin>
+```
+
+Само же описание сборки располагается в дескрипторе сборки по адресу `src/main/assembly/bin.xml`.
+
+Рассмотрим дескриптор сборки:
+bin.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<assembly
+	xmlns="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2" 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2
+  http://maven.apache.org/xsd/assembly-1.1.2.xsd">
+
+	<id>bin</id>
+	<formats>
+		<format>zip</format>
+		<format>dir</format>
+	</formats>
+	<fileSets>
+		<fileSet>
+			<directory>target/libs</directory>
+			<outputDirectory>dist/libs</outputDirectory>
+			<includes>
+				<include>*.jar</include>
+			</includes>
+		</fileSet>
+
+		<fileSet>
+			<directory>target</directory>
+			<outputDirectory>dist</outputDirectory>
+			<includes>
+				<include>*.jar</include>
+			</includes>
+		</fileSet>
+
+		<fileSet>
+			<directory>src/main/resources/bin</directory>
+			<outputDirectory>bin</outputDirectory>
+			<includes>
+				<include>*.sh</include>
+			</includes>
+			<fileMode>0755</fileMode>
+			<filtered>true</filtered>
+		</fileSet>
+
+		<fileSet>
+			<directory>src/main/resources/etc</directory>
+			<outputDirectory>etc</outputDirectory>
+			<includes>
+				<include>*</include>
+			</includes>
+			<filtered>true</filtered>
+		</fileSet>
+
+		<fileSet>
+			<directory>src/main/resources/jni</directory>
+			<outputDirectory>jni</outputDirectory>
+			<includes>
+				<include>*.so</include>
+			</includes>
+		</fileSet>
+	</fileSets>
+</assembly>
+```
+
+Рассмотрим параметры подробнее:
+`<id>bin</id>` - идетификатор сборки
+`<formats>` - описывает генерируемые форматы сборок (в нашем случае будет просто директория со сборкой и ZIP-файл). Можно указывать несколько форматов для сборки.
+`<fileSets>` - описывает наборы файлов для сборки
+
+Рассмотрим параметры fileset'ов на примере диреутории со скрптами запуска:
+`<directory>src/main/resources/bin</directory>` - директория откуда копируем
+`<outputDirectory>bin</outputDirectory>` - директория куда копируем
+`<includes><include>*.sh</include></includes>` - какие файлы копируем?
+`<fileMode>0755</fileMode>` - устанавливаем атрибуты файла
+`<filtered>true</filtered>` - использовать фильтрацию
+ 
+Рассмотрим скрипт для запуска приложения:
+start.sh
+```
+#!/bin/bash
+
+cd ..
+
+export LD_LIBRARY_PATH="./jni/"
+
+java -jar ./dist/${project.build.finalName}.jar
+```
+
+В качестве имени jar-файла для запуска используется параметр `${project.build.finalName}`, который будет заменён на реальное имя jar-файла.
+
+Соберём проект
+```
+$ mvn clean install
+```
+
+После сборки в директории target появится директория по имени файла, в которой собрано приложение и zip-архив с приложением. 
