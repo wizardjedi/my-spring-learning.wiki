@@ -180,3 +180,26 @@ expression
 
 code:	expression+;
 ```
+
+
+Откроем файл с грамматикой в ANTLRWorks и введём такой код для проверки:
+```
+// Single line comment
+/*
+multiline comment
+*/
+
+key=value;
+key="value;
+multiline value";
+
+key=
+value;
+
+Key_1=  value2;
+
+_2=2;
+```
+
+Если выбрать правило `code` в выпадающем списке и нажать на кнопку `play`, то в окне вывода мы увидим синтаксическое дерево для нашего кода с конфигом. Окно будет выглядеть так:
+![antlr screenshot](images/antlr/antlr_config_grammar1.png)
