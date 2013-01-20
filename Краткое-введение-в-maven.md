@@ -43,3 +43,9 @@ $ mvn -Dtest=testClass#testSomeMethod test
 ```
 $ mvn -Dtest=testClass#test*Method test
 ```
+
+# Создание документации по проекту
+
+```
+$ mvn site
+```
