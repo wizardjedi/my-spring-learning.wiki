@@ -229,3 +229,5 @@ class1.setFloatProperty(null);
 	</property>
 </bean>
 ```
+
+TODO: parent для bean'ов
