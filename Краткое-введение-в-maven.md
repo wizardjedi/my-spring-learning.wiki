@@ -50,6 +50,35 @@ Maven - средство сборки приложений с системой �
 
 Одной из сильнейших сторон Maven является наличие широкого выбора плагинов. Вызов плагинов "привязан" к некоторой фазе, например, `mvn compile` = `mvn compiler:compile`.
 
+У каждого плагина есть набор целей. Цель плагина - это команда на выполнение.
+Например, опишем вызов команды `run` у `Ant Plugin` на фазу `integration-test`.
+
+```
+<build>
+	<plugins>
+		<plugin>
+			<groupId>org.apache.maven.plugins</groupId>
+			<artifactId>maven-antrun-plugin</artifactId>
+			<version>1.1</version>
+			<executions>
+				<execution>
+					<id>id.validate</id>
+					<phase>integration-test</phase>
+					<goals>
+						<goal>run</goal>
+					</goals>
+					<configuration>
+						<tasks>
+							<echo>in validate phase (1 of 21)</echo>
+						</tasks>
+					</configuration>
+				</execution>
+			</executions>
+		</plugin>
+	</plugins>
+</build>
+```
+
 ## Полезные плагины
 
 
