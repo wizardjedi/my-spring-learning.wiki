@@ -1,0 +1,1 @@
+Существует набор библиотек от Google для разработки на Java, который используется самим Google в своих разработках - это Google Guava [http://code.google.com/p/guava-libraries/]
