@@ -103,6 +103,71 @@ public void testService(){
 }
 ```
 
-Если сервис реализует некоторую логику при инициализации или остановке, то нам необходимо реализовать методы `startUp()` и/или `shutDown()`, который и будут реализовывать логику запуска и останвки сервиса.
+Если сервис реализует некоторую логику при инициализации или остановке, то нам необходимо реализовать методы `startUp()` и/или `shutDown()`, который и будут реализовывать логику запуска и остановки сервиса.
 
+Например, так:
+```java
+@Override
+protected void startUp() throws Exception {
+	super.startUp();
+
+	// some heavy work
+	Thread.sleep(2000);
+}
+```
+
+Реализуем тестовый сервис, который будет "падать" в процессе запуска и напишем соответствующий тест:
+```java
+class MyService extends AbstractExecutionThreadService {
+	protected ServiceTest test;
+	protected boolean failOnStartup = false;
+		
+	public MyService(ServiceTest test) {
+		this.test = test;
+	}
+		
+	public MyService(ServiceTest test, boolean failOnStartup) {
+		this.test = test;
+		this.failOnStartup = failOnStartup;
+	}
+
+	@Override
+	protected void startUp() throws Exception {
+		super.startUp();
+
+		// some heavy work
+		Thread.sleep(2000);
+			
+		if (this.failOnStartup) {
+			throw new Exception("Starting up failed");
+		}
+	}
+		
+	@Override
+	protected void run() throws Exception {
+		while (this.isRunning()) {
+			synchronized(test) {
+				test.count++;
+			}
+		}
+	}
+}
+```
+
+и код теста, который показывает асинхронный запуск сервиса:
+```java
+public void testFailedService(){
+	MyService s1 = new MyService(this, true);
+		
+	s1.start();
+		
+	try {
+		Thread.sleep(3000);
+	} catch (InterruptedException ex) {
+		//
+	}
+		
+	assertEquals(State.FAILED, s1.state());
+}
+```
 todo!
