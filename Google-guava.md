@@ -78,7 +78,7 @@ public void run() throws Exception {
 Реализуем простой сервис и напишем тестовый код для запуска и остановки сервиса.
 
 ```java
-private static class MyService extends AbstractExecutionThreadService {
+public class MyService extends AbstractExecutionThreadService {
 	@Override
 	protected void run() throws Exception {
 		while (this.isRunning()) {
@@ -118,7 +118,7 @@ protected void startUp() throws Exception {
 
 Реализуем тестовый сервис, который будет "падать" в процессе запуска и напишем соответствующий тест:
 ```java
-class MyService extends AbstractExecutionThreadService {
+public class MyService extends AbstractExecutionThreadService {
 	protected ServiceTest test;
 	protected boolean failOnStartup = false;
 		
@@ -170,4 +170,123 @@ public void testFailedService(){
 	assertEquals(State.FAILED, s1.state());
 }
 ```
+
+Кроме синхронных проверок работы сервисов и статусов есть механизм слушателей событий. События генерируются в ответ на переход сервиса из состояние в состояние.
+
+Реализуем слушатель событий, который будет устанавливать поля в классе теста, отвечающие за статус сервиса , асинхронно.
+
+```java
+public class ServiceListener implements Service.Listener {
+	private ServiceTest test;
+		
+	public ServiceListener(ServiceTest test) {
+		this.test = test;
+	}
+		
+	@Override
+	public void starting() {
+		test.setServiceStarting(true);
+	}
+
+	@Override
+	public void running() {
+		test.setServiceRunning(true);
+	}
+
+	@Override
+	public void stopping(State from) {
+		test.setServiceStopping(true);
+	}
+
+	@Override
+	public void terminated(State from) {
+		test.setServiceTerminated(true);
+	}
+
+	@Override
+	public void failed(State from, Throwable failure) {
+		test.setServiceFailure(true);
+	}
+		
+}
+```
+
+В класс теста добавим следующие поля и соответствующие методы проверки и установки:
+```java
+public volatile boolean serviceStarting = false;
+public volatile boolean serviceRunning = false;
+public volatile boolean serviceStopping = false;
+public volatile boolean serviceTerminated = false;
+public volatile boolean serviceFailure = false;
+```
+
+и реализуем метод `startUp()` теста.
+
+```java
+public void startUp() {
+	this.serviceFailure = false;
+	this.serviceRunning = false;
+	this.serviceStarting = false;
+	this.serviceStopping = false;
+	this.serviceTerminated = false;
+}
+```
+
+Тестовый метод для проверки слушателя событий будет таким:
+```java
+public void testServiceListener(){
+	MyService s1 = new MyService(this);
+		
+	s1.addListener(new ServiceListener(this), MoreExecutors.sameThreadExecutor());
+		
+	assertFalse(serviceFailure);
+	assertFalse(serviceStarting);
+	assertFalse(serviceRunning);
+	assertFalse(serviceStopping);
+	assertFalse(serviceTerminated);
+		
+	s1.start();
+		
+	assertFalse(serviceFailure);
+	assertTrue(serviceStarting);
+	assertFalse(serviceRunning);
+	assertFalse(serviceStopping);
+	assertFalse(serviceTerminated);
+		
+	try {
+		Thread.sleep(3000);
+	} catch (InterruptedException ex) {
+		//
+	}
+		
+	assertFalse(serviceFailure);
+	assertTrue(serviceStarting);
+	assertTrue(serviceRunning);
+	assertFalse(serviceStopping);
+	assertFalse(serviceTerminated);
+		
+	s1.stop();
+				
+	assertFalse(serviceFailure);
+	assertTrue(serviceStarting);
+	assertTrue(serviceRunning);
+	assertTrue(serviceStopping);
+	assertFalse(serviceTerminated);
+		
+	try {
+		Thread.sleep(3000);
+	} catch (InterruptedException ex) {
+		//
+	}
+		
+	assertFalse(serviceFailure);
+	assertTrue(serviceStarting);
+	assertTrue(serviceRunning);
+	assertTrue(serviceStopping);
+	assertTrue(serviceTerminated);
+}
+```
+
+Чтобы "поймать" все состояния сервиса добавим задержку в метод `shutDown()` нашего сервиса.
+
 todo!
