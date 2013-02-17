@@ -75,4 +75,34 @@ public void run() throws Exception {
 }
 ```
 
+Реализуем простой сервис и напишем тестовый код для запуска и остановки сервиса.
+
+```java
+private static class MyService extends AbstractExecutionThreadService {
+	@Override
+	protected void run() throws Exception {
+		while (this.isRunning()) {
+			// HEAVY UNIT OF WORK
+		}
+	}
+}
+```
+
+Рассмотрим код тестового метода:
+```java
+public void testService(){
+	MyService s1 = new MyService(); // Создаём объект сервиса
+		
+	State state = s1.startAndWait(); // запустим сервис и дождёмся окончания инициализации, state хранит состояние сервиса
+		
+	assertEquals(State.RUNNING, state); // состояние должно быть RUNNING
+		
+	State state2 = s1.stopAndWait(); // отправим сигнал на останов и дождёмся остановки
+		
+	assertEquals(State.TERMINATED, state2); // статус сервиса должен быть остановлен
+}
+```
+
+Если сервис реализует некоторую логику при инициализации или остановке, то нам необходимо реализовать методы `startUp()` и/или `shutDown()`, который и будут реализовывать логику запуска и останвки сервиса.
+
 todo!
