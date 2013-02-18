@@ -291,4 +291,165 @@ public void testServiceListener(){
 
 Обработка события `FAILED` аналоична обработки события `FAILED` для `ServiceManager`'а и будет рассмотрена далее.
 
-todo!
+Также в состав Guava входит класс менеджера сервисов `ServiceManager`, который позволяет работать с коллекциями сервисов.
+
+Создадим менеджер сервисов, который будет обрабатывать коллекцию сервисов в виде множества(HashSet).
+
+```java
+Set<Service> services = new HashSet<Service>();
+		
+MyService s1 = new MyService();
+MyService s2 = new MyService();
+MyService s3 = new MyService();
+		
+services.add(s1);
+services.add(s2);
+services.add(s3);
+		
+ServiceManager sm = new ServiceManager(services);
+``` 
+
+Запуск всех сервисов из коллекции осуществляется методом `startAsync()`.
+
+Сам менеджер сервисов может находится в одном из следующих псевдосостояний:
+ * `healthy` - все сервисы запустились успешно (метод `isHealthy()`)
+ * `stopped` - все сервисы успешно остановлены
+ * `fail` - произошла ошибка
+
+Дополнительно менеджер сервисов предоставляет 2 метода для ожидания завершения процесса запуска и остановки:
+ * `awaitHealthy()` - дождаться окончания процесса запуска всех сервисов
+ * `awaitStopped()` - дождаться окончания процесса остановки всех сервисов
+
+Ниже представлен простой тест для запуска менеджера сервисов.
+
+```java
+public void testListenerServiceManager() {
+	Set<Service> services = new HashSet<Service>();
+
+	MyService s1 = new MyService(this);
+
+	services.add(s1);
+
+	ServiceManager sm = new ServiceManager(services);
+		
+	// register listener to service manager
+	sm.addListener(new ServiceManagerListener(this), MoreExecutors.sameThreadExecutor());
+
+	// check preconditions
+	assertFalse(this.serviceManagerFailure);
+	assertFalse(this.serviceManagerStopped);
+	assertFalse(this.serviceManagerHealthy);
+
+	// start services and wait all services to be started
+	sm.startAsync().awaitHealthy();
+
+	// wait to call listener
+	try {
+		Thread.sleep(1000);
+	} catch (InterruptedException ex) {
+
+	}
+
+	// check conditions
+	assertFalse(this.serviceManagerFailure);
+	assertFalse(this.serviceManagerStopped);
+	assertTrue(this.serviceManagerHealthy);
+
+	// simulate some work
+	try {
+		Thread.sleep(2000);
+	} catch (InterruptedException ex) {
+
+	}
+
+	assertTrue(s1.isRunning());
+
+	// stop all services and wait all to be stopped
+	sm.stopAsync().awaitStopped();
+
+	// wait to run listener
+	try {
+		Thread.sleep(1000);
+	} catch (InterruptedException ex) {
+
+	}
+
+	// check conditions
+	assertFalse(s1.isRunning());
+
+	assertFalse(this.serviceManagerFailure);
+	assertTrue(this.serviceManagerStopped);
+	assertTrue(this.serviceManagerHealthy);
+}
+```
+
+Дополнительно есть возможность задать слушатель событий менеджера сервисов.
+
+```java
+sm.addListener(new ServiceManagerListener(this), MoreExecutors.sameThreadExecutor());
+```
+
+Сам слушатель событий выглядит так:
+
+```java
+class ServiceManagerListener implements ServiceManager.Listener{
+	private ServiceTest test;
+
+	public ServiceManagerListener(ServiceTest test) {
+		this.test = test;
+	}
+
+	@Override
+	public void healthy() {
+		test.setServiceManagerHealthy(true);
+	}
+
+	@Override
+	public void stopped() {
+		test.setServiceManagerStopped(true);
+	}
+
+	@Override
+	public void failure(Service service) {
+		test.setServiceManagerFailure(true);
+	}
+
+}
+```
+
+Тест для данного слушателя событий:
+```java
+public void testFailedListenerServiceManager() {
+	Set<Service> services = new HashSet<Service>();
+
+	MyService s1 = new MyService(this, true);
+
+	services.add(s1);
+
+	ServiceManager sm = new ServiceManager(services);
+
+	// register listener to service manager
+	sm.addListener(new ServiceManagerListener(this), MoreExecutors.sameThreadExecutor());
+
+	// check preconditions
+	assertFalse(this.serviceManagerFailure);
+	assertFalse(this.serviceManagerStopped);
+	assertFalse(this.serviceManagerHealthy);
+
+	// start services and wait all services to be started
+	sm.startAsync();
+
+	// wait to start and call listener
+	try {
+		Thread.sleep(3000);
+	} catch (InterruptedException ex) {
+	}
+
+	// check conditions
+	assertTrue(this.serviceManagerFailure);
+	assertTrue(this.serviceManagerStopped);
+	assertFalse(this.serviceManagerHealthy);
+	assertFalse(s1.isRunning());
+	assertEquals(Service.State.FAILED, s1.state());
+}
+```
