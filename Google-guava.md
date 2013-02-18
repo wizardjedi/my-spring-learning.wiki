@@ -307,7 +307,7 @@ services.add(s2);
 services.add(s3);
 		
 ServiceManager sm = new ServiceManager(services);
-``` 
+```
 
 Запуск всех сервисов из коллекции осуществляется методом `startAsync()`.
 
