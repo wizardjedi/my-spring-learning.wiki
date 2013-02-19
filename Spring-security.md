@@ -13,3 +13,169 @@ TODO!
 ### Ссылки по теме
 
 * http://stackoverflow.com/questions/1920959/group-and-acl-on-spring-security
+
+Подготовительный код:
+```java
+package com.a1systems.security_test;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDecisionManager;
+import org.springframework.security.access.AccessDecisionVoter;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.ConfigAttribute;
+import org.springframework.security.access.vote.AffirmativeBased;
+import org.springframework.security.access.vote.RoleVoter;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.http.UserDetailsServiceFactoryBean;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+
+/**
+ * Hello world!
+ *
+ */
+public class App {
+
+	private static final Logger logger = LoggerFactory.getLogger(App.class);
+
+	public static void main(String[] args) {
+		UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken("user1", "user1");
+
+		SampleAuthenticationManager am = new SampleAuthenticationManager();
+
+		Authentication auth = am.authenticate(authToken);
+
+		logger.debug("auth {}", auth);
+
+		SecurityContextHolder.getContext().setAuthentication(auth);
+
+		SecurityContext context = SecurityContextHolder.getContext();
+
+		logger.debug("Context {}", context);
+
+		Authentication authentication = context.getAuthentication();
+
+		logger.debug("authentication {}", authentication);
+
+		Object user = authentication.getPrincipal();
+
+		logger.debug("principal {}", user);
+
+
+		List<AccessDecisionVoter> voters = new ArrayList<AccessDecisionVoter>();
+		voters.add(new RoleVoter());
+		voters.add(new MyVoter());
+
+		AffirmativeBased ab = new AffirmativeBased(voters);
+
+		User u1 = new User();
+		u1.setLogin("user1");
+		u1.setPassword("pswd1");
+
+		User u2 = new User();
+		u2.setLogin("user2");
+		u2.setPassword("pswd2");
+
+
+
+
+		Book b1 = new Book();
+		b1.setAuthor(u1);
+		b1.setTitle("Title1");
+
+		Book b2 = new Book();
+		b2.setAuthor(u2);
+		b2.setTitle("Title2");
+
+		List<ConfigAttribute> list = new ArrayList<ConfigAttribute>();
+		list.add(new ConfigAttribute() {
+			@Override
+			public String getAttribute() {
+				return "view_book";
+			}
+		});
+
+		try {
+			ab.decide(authentication, b1, list);
+		} catch (AccessDeniedException e) {
+			logger.debug("Acces denied on b1");
+		}
+
+		try {
+			ab.decide(authentication, b2, list);
+		} catch (AccessDeniedException e) {
+			logger.debug("Acces denied on b2");
+		}
+	}
+
+	private static class SampleAuthenticationManager implements AuthenticationManager {
+
+		static final List<GrantedAuthority> AUTHORITIES = new ArrayList<GrantedAuthority>();
+
+		static {
+			AUTHORITIES.add(new SimpleGrantedAuthority("ROLE_USER"));
+			AUTHORITIES.add(new ViewBookAuthority());
+		}
+
+		@Override
+		public Authentication authenticate(Authentication auth) throws AuthenticationException {
+			if (auth.getName().equals(auth.getCredentials())) {
+				return new UsernamePasswordAuthenticationToken(auth.getName(),auth.getCredentials(), AUTHORITIES);
+			}
+			throw new BadCredentialsException("Bad Credentials");
+		}
+	}
+
+	private static class ViewBookAuthority implements GrantedAuthority {
+
+		@Override
+		public String getAuthority() {
+			return "view_book";
+		}
+
+	}
+
+	private static class MyVoter implements AccessDecisionVoter {
+
+		@Override
+		public boolean supports(ConfigAttribute attribute) {
+			return "view_book".equals(attribute.getAttribute());
+		}
+
+		@Override
+		public boolean supports(Class clazz) {
+			return true;
+		}
+
+		@Override
+		public int vote(Authentication authentication, Object object, Collection attributes) {
+			Logger logger = LoggerFactory.getLogger(MyVoter.class);
+
+			logger.debug("{} {}", object.getClass(), object);
+
+			logger.debug("{}", authentication.getAuthorities());
+
+			//Book b = (Book)object;
+
+			//return b.getAuthor().equals(u) ? ACCESS_GRANTED : ACCESS_DENIED;
+
+			return ACCESS_DENIED;
+		}
+
+	}
+}
+```
