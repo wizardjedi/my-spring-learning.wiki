@@ -1,3 +1,42 @@
+# Общие сведения о Spring Security
+
+TODO! Вводная часть
+
+## SecurityContextHolder
+
+Краеугольным камнем Spring Security являются такие понятия как `SecurityContext` и `SecurityContextHolder`. `SecurityContextHolder` - это класс с помощью, которого можно получить текущий контекст безопасности (`SecurityContext`). Текущий контекст безопасноти хранит данные об аутентификации (`Authentication`) доверителя (`Principal`).
+
+`SecurityContextHolder` по умолчанию использует ThreadLocal, что делает возможным его получение из любого места приложения, в случае работы в многопотоной среде есть соответствующие настройки для передачи SecurityContext между потоками.
+
+Получение данных об аутентификации и доверителе (`Principal`) будет выглядеть так:
+```java
+SecurityContext context = SecurityContextHolder.getContext();
+
+Authentication authentication = context.getAuthentication();
+
+Object user = authentication.getPrincipal();
+```
+
+В переменной `user` могуть быть сохранены 2 типа значений:
+ * Объект реализующий `UserDetails`
+ * Строка с представлением пользователя
+
+Получение имени пользователя может выглядеть так:
+```java
+Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+Object principal = authentication.getPrincipal();
+String username;
+if (principal instanceof UserDetails) {
+	username = ((UserDetails)principal).getUsername();
+} else {
+	username = principal.toString();
+}
+```
+
+## AuthenticationManager
+
+TODO!
+
 ### Авторизации через LDAP
 
 TODO!
