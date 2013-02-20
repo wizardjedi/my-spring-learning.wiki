@@ -46,6 +46,8 @@ Authentication auth = am.authenticate(authToken);
 
 Таким образом, в объект реализующий `Authentication` c заполненными полями `username` и `credentials` передаётся объекту `AuthenticationManager`, который проверяет возможность аутентификации и устанавливает флаг `isAuthenticated()` данного объекта.
 
+Другими словами `Authentication` представляет данные пользователя для аутентификации или аутентифицированного пользователя.
+
 ## AuthenticationManager
 
 TODO!
