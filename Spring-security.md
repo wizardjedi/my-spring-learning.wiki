@@ -33,6 +33,19 @@ if (principal instanceof UserDetails) {
 }
 ```
 
+## Authentication
+
+Интерфейс, который должны реализовывать классы, которые представляют маркет для запроса проверки безопасности или авторизованного доверителя (`Principal`).
+
+Класс, который реализует интерфейс `Authentication`, возвращается в ответ на попытку авторизации:
+```java
+// Authentication authToken;
+// AuthenticationManager am;
+Authentication auth = am.authenticate(authToken);
+```
+
+Таким образом, в объект реализующий `Authentication` c заполненными полями `username` и `credentials` передаётся объекту `AuthenticationManager`, который проверяет возможность аутентификации и устанавливает флаг `isAuthenticated()` данного объекта.
+
 ## AuthenticationManager
 
 TODO!
