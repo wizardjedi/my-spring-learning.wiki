@@ -153,6 +153,19 @@ Spring security поставляется с интерфейсом `UserDetailsM
  * `void changePassword(String oldPassword, String newPassword);` - изменение пароля пользователя
  * `boolean userExists(String username);` - проверка существования пользователя
 
+## InMemoryUserDetailsManager
+
+Менеджер пользователей, который хранит данные пользователей в памяти. Данный менеджер удобно использовать для unit-тестирования.
+
+## JdbcUserDetailsManager
+
+Данный менеджер позволяет получать пользователей из БД используя JDBC из таблиц:
+ * `users` - таблица пользователей
+ * `authorities` - таблица полномочий
+ * `groups` - таблица групп
+ * `group_members` - таблица соответствия между группами и пользователями
+ * `group_authorities` - таблица групповый полномочий
+
 ### Авторизации через LDAP
 
 TODO!
