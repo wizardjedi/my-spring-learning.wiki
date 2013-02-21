@@ -120,11 +120,27 @@ TODO!
 
 ## UserDetails
 
-TODO!
+Класс реализующий интерфейс `UserDetails` представляет данные пользователя и список полномочий. `UserDetails` расширенные свойства для данных пользователя.
+
+Методы интерфейса `UserDetails`:
+ * `Collection<? extends GrantedAuthority> getAuthorities();` - получение списка полномочий 
+ * `String getPassword();` - получение пароля, если это возможно (реализации `UserDetails` обычно "затирают" пароль после аутентификации)
+ * `String getUsername();` - получение имени пользователя
+ * `boolean isAccountNonExpired();` - является ли аккаунт просроченным
+ * `boolean isAccountNonLocked();` - является ли аккаунт заблокированным
+ * `boolean isCredentialsNonExpired();` - не истекло ли время действия пароля
+ * `boolean isEnabled();` - явлется ли пользователь активным
+
+Кроме интерфейса `UserDetails` существуют интерфейсы, которые расширяют данный интерфейс специализированными полями, например, `LdapUserDetails`.
+Так же существуют и реализации обоих интерфейсов, например, `User` (для `UserDetails`) или `InetOrgPerson` (для `LdapUserDetails`).
 
 ## UserDetailsService
 
-TODO!
+Интерфейс `UserDetailsService` реализует сервис получения данных пользователя по имени пользователя.
+
+```java
+UserDetails loadUserByUsername(String username) throws UsernameNotFoundException;
+```
 
 ### Авторизации через LDAP
 
