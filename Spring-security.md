@@ -106,7 +106,15 @@ Authentication authenticate(Authentication authentication) throws Authentication
 
 Рассмотрим `DaoAuthenticationProvider` и `LdapAuthenticationProvider`.
 
-TODO!
+## DaoAuthenticationProvider
+
+`DaoAuthenticationProvider` - это провайдер, который использует DAO (точнее `UserDetailsService`) для аутентификации пользователей.
+Данный класс использует дополнительные классы для аутентификации:
+ * `void setPasswordEncoder(Object passwordEncoder);` - метод устанаваливает шифровальщик паролей для шифрования и проверки паролей
+ * `void setSaltSource(SaltSource saltSource);` - устанавливает поставщик "соли" для декодирования паролей
+ * `void setUserDetailsService(UserDetailsService userDetailsService);` - устанавливает `UserDetailsService` для получения данных пользователя
+
+`DaoAuthenticationProvider` - использует `UserDetailsService` для получения пользователя по именни пользователя и сравнивает пароли используя `PasswordEncoder` (если установлен `SaltSource` то он используется для добавления к паролю "соли").
 
 ### Авторизации через LDAP
 
