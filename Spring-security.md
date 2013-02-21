@@ -306,4 +306,221 @@ public class App {
 	private static class MyVoter implements AccessDecisionVoter {
 
 		@Override
+		public boolean supports(ConfigAttribute attribute) 
+{
+
+```
+
+```java
+package com.a1systems.security_test;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDecisionManager;
+import org.springframework.security.access.AccessDecisionVoter;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.ConfigAttribute;
+import org.springframework.security.access.vote.AffirmativeBased;
+import org.springframework.security.access.vote.RoleVoter;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.http.UserDetailsServiceFactoryBean;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+
+/**
+ * Hello world!
+ *
+ */
+public class App {
+
+	private static final Logger logger = LoggerFactory.getLogger(App.class);
+
+	public static void main(String[] args) {
+		UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken("user1", "user1");
+
+		List<AuthenticationProvider> plist = new ArrayList<AuthenticationProvider>();
+
+		List<UserDetails> users = new ArrayList<UserDetails>();
+
+		users.add(new UserDetailsImpl("user1","user1"));
+
+		DaoAuthenticationProvider daoProvider = new DaoAuthenticationProvider();
+		InMemoryUserDetailsManager inMemoryUserDetailsManager = new InMemoryUserDetailsManager(users);
+
+		daoProvider.setUserDetailsService(inMemoryUserDetailsManager);
+
+		plist.add(daoProvider);
+
+		ProviderManager am = new ProviderManager(plist);
+
+		Authentication auth = am.authenticate(authToken);
+
+		logger.debug("auth {}", auth);
+
+		SecurityContextHolder.getContext().setAuthentication(auth);
+
+		SecurityContext context = SecurityContextHolder.getContext();
+
+		logger.debug("Context {}", context);
+
+		Authentication authentication = context.getAuthentication();
+
+		logger.debug("authentication {}", authentication);
+
+		Object user = authentication.getPrincipal();
+
+		logger.debug("principal {}", user);
+
+		logger.debug("details {}", authentication.getDetails());
+		logger.debug("credentials {}", authentication.getCredentials());
+
+		List<AccessDecisionVoter> voters = new ArrayList<AccessDecisionVoter>();
+		voters.add(new RoleVoter());
+		voters.add(new MyVoter());
+
+		AffirmativeBased ab = new AffirmativeBased(voters);
+
+		User u1 = new User();
+		u1.setLogin("user1");
+		u1.setPassword("pswd1");
+
+		User u2 = new User();
+		u2.setLogin("user2");
+		u2.setPassword("pswd2");
+
+
+
+
+		Book b1 = new Book();
+		b1.setAuthor(u1);
+		b1.setTitle("Title1");
+
+		Book b2 = new Book();
+		b2.setAuthor(u2);
+		b2.setTitle("Title2");
+
+		List<ConfigAttribute> list = new ArrayList<ConfigAttribute>();
+		list.add(new ConfigAttribute() {
+			@Override
+			public String getAttribute() {
+				return "view_book";
+			}
+		});
+
+		try {
+			ab.decide(authentication, b1, list);
+			logger.debug("Acces granted on b1");
+		} catch (AccessDeniedException e) {
+			logger.debug("Acces denied on b1");
+		}
+
+		try {
+			ab.decide(authentication, b2, list);
+			logger.debug("Acces granted on b1");
+		} catch (AccessDeniedException e) {
+			logger.debug("Acces denied on b2");
+		}
+	}
+
+	private static class UserDetailsImpl implements UserDetails {
+		private String username;
+		private String password;
+
+		private UserDetailsImpl(String username, String password) {
+			this.username = username;
+			this.password = password;
+		}
+
+		@Override
+		public Collection<? extends GrantedAuthority> getAuthorities() {
+			List<GrantedAuthority> authorityList = new ArrayList<GrantedAuthority>();
+
+			authorityList.add(new ViewBookAuthority());
+
+			return authorityList;
+		}
+
+		@Override
+		public String getPassword() {
+			return this.password;
+		}
+
+		@Override
+		public String getUsername() {
+			return this.username;
+		}
+
+		@Override
+		public boolean isAccountNonExpired() {
+			return true;
+		}
+
+		@Override
+		public boolean isAccountNonLocked() {
+			return true;
+		}
+
+		@Override
+		public boolean isCredentialsNonExpired() {
+			return true;
+		}
+
+		@Override
+		public boolean isEnabled() {
+			return true;
+		}
+	}
+
+
+	private static class ViewBookAuthority implements GrantedAuthority {
+
+		@Override
+		public String getAuthority() {
+			return "view_book";
+		}
+
+	}
+
+	private static class MyVoter implements AccessDecisionVoter {
+
+		@Override
 		public boolean supports(ConfigAttribute attribute) {
+			return "view_book".equals(attribute.getAttribute());
+		}
+
+		@Override
+		public boolean supports(Class clazz) {
+			return true;
+		}
+
+		@Override
+		public int vote(Authentication authentication, Object object, Collection attributes) {
+			Logger logger = LoggerFactory.getLogger(MyVoter.class);
+
+			logger.debug("{} {}", object.getClass(), object);
+			Object principal = authentication.getPrincipal();
+
+			logger.debug("{}", principal);
+
+			Book b = (Book)object;
+
+			return b.getAuthor().getLogin() == ((org.springframework.security.core.userdetails.User)principal).getUsername() ? ACCESS_GRANTED : ACCESS_DENIED;
+		}
+
+	}
+}
+```
