@@ -33,6 +33,12 @@ if (principal instanceof UserDetails) {
 }
 ```
 
+Основными методами в `SecurityContextHolder` являются методы получение и установки контекста безопасности.
+```java
+SecurityContext getContext(); // получить контекст безопасности
+void setContext(SecurityContext context); // установить контекст безопасности
+```
+
 ## Authentication
 
 Интерфейс, который должны реализовывать классы, которые представляют маркет для запроса проверки безопасности или авторизованного доверителя (`Principal`).
@@ -47,6 +53,27 @@ Authentication auth = am.authenticate(authToken);
 Таким образом, в объект реализующий `Authentication` c заполненными полями `username` и `credentials` передаётся объекту `AuthenticationManager`, который проверяет возможность аутентификации и устанавливает флаг `isAuthenticated()` данного объекта.
 
 Другими словами `Authentication` представляет данные пользователя для аутентификации или аутентифицированного пользователя.
+
+Основными методами являются
+```java
+Collection<? extends GrantedAuthority> getAuthorities(); // Получение списка полномочий
+```
+
+```java
+Object getCredentials(); // Получение пароля
+```
+
+```java
+Object getDetails(); // Получение дополнительных данных по пользователю
+```
+
+```java
+Object getPrincipal(); // Получение объекта или идентификатора авторизованного пользователя
+```
+
+```java
+boolean isAuthenticated(); // Получить статус аутентификации
+```
 
 ## AuthenticationManager
 
