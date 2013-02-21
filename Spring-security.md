@@ -192,6 +192,25 @@ Spring security поставляется с интерфейсом `UserDetailsM
 
 TODO!
 
+## AccessDecisionManager
+
+`AccessDecisionManager` - осуществляет конечную проверку полномочий доступа.
+Содержит следующие методы:
+ * `boolean supports(Class<?> clazz);` - проверка возможности поддержки класса
+ * `boolean supports(ConfigAttribute attribute);` - проверка поддержки атрибута
+ * `void decide(Authentication authentication, Object object, Collection<ConfigAttribute> configAttributes) throws AccessDeniedException, InsufficientAuthenticationException;` - проверяет доступ пользователя к объекту
+
+Менеджер решений принимает решение о получении доступа опрашивая объекты типа `Voter`. `Voter`'ы голосуют за предоставление доступа.
+Возможные варианты решений голосователей:
+ * `ACCESS_GRANTED` - предоставить доступ
+ * `ACCESS_ABSTAIN` - воздержаться от решения
+ * `ACCESS_DENIED` - доступ запрещён
+
+В стандартную поставку входят несколько менеджеров решений:
+ * `UnanimousBased` - все голосователи должны предоставить доступ или воздержаться
+ * `AffirmativeBased` - хотя бы один предоставляет доступ
+ * `ConsensusBased` - доступ предоставляется по решению большинства проголосовавших
+
 ### Управления доступом на уровне объектов
 
 TODO!
