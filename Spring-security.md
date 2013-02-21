@@ -91,6 +91,8 @@ String getAuthority();
 GrantedAuthority roleAuthority = new SimpleGrantedAuthority("ROLE_ADMIN");
 ```
 
+При проверке прав доступа с полномочиями работает `AccessDecisionManager`, который на основании полномочий выбирает предоставлять доступ или нет. 
+
 ## AuthenticationManager
 
 `AuthenticationManager` - интерфес, который должны реализовывать классы, которые производят аутентификацию и заполнение по переданному объекту `Authentication` (включая список полномочий, если аутентификация прошла успешно).
@@ -186,13 +188,7 @@ Spring security поставляется с интерфейсом `UserDetailsM
 
 Данный менеджер получает данные пользователя из LDAP и заполняет соответствующие поля.
 
-
-
 ### Авторизации через LDAP
-
-TODO!
-
-### Получение UserDetails
 
 TODO!
 
