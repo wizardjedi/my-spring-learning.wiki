@@ -1,12 +1,18 @@
 # Общие сведения о Spring Security
 
-TODO! Вводная часть
+Spring Security - это самостоятельная библиотека построенная на основе Spring для обеспечения принципов безопасности.
+
+Spring Security позволяет авторизовать пользователей, а также обеспечивать контроль доступа.
+
+Spring Security реализует как программный, так и декларативный (с использованием аннотаций и Spring Expression Language) подходы к настройке и проверке прав доступа.
+
+Spring Security может быть использована как в составе Spring для web, так и самостоятельно без Spring или, например, в SWING приложениях.
 
 ## SecurityContextHolder
 
 Краеугольным камнем Spring Security являются такие понятия как `SecurityContext` и `SecurityContextHolder`. `SecurityContextHolder` - это класс с помощью, которого можно получить текущий контекст безопасности (`SecurityContext`). Текущий контекст безопасноти хранит данные об аутентификации (`Authentication`) доверителя (`Principal`).
 
-`SecurityContextHolder` по умолчанию использует ThreadLocal, что делает возможным его получение из любого места приложения, в случае работы в многопотоной среде есть соответствующие настройки для передачи SecurityContext между потоками.
+`SecurityContextHolder` по умолчанию использует ThreadLocal, что делает возможным его получение из любого места приложения, в случае работы в многопоточной среде есть соответствующие настройки для передачи `SecurityContext` между потоками.
 
 Получение данных об аутентификации и доверителе (`Principal`) будет выглядеть так:
 ```java
@@ -17,7 +23,7 @@ Authentication authentication = context.getAuthentication();
 Object user = authentication.getPrincipal();
 ```
 
-В переменной `user` могуть быть сохранены 2 типа значений:
+В переменной `user` могут быть сохранены 2 типа значений:
  * Объект реализующий `UserDetails`
  * Строка с представлением пользователя
 
@@ -95,7 +101,7 @@ GrantedAuthority roleAuthority = new SimpleGrantedAuthority("ROLE_ADMIN");
 
 ## AuthenticationManager
 
-`AuthenticationManager` - интерфес, который должны реализовывать классы, которые производят аутентификацию и заполнение по переданному объекту `Authentication` (включая список полномочий, если аутентификация прошла успешно).
+`AuthenticationManager` - интерфейс, который должны реализовывать классы, которые производят аутентификацию и заполнение по переданному объекту `Authentication` (включая список полномочий, если аутентификация прошла успешно).
 
 Единственный метод, который должен реализовывать класс реализующий этот интерфейс - это метод аутентификации.
 
@@ -105,7 +111,7 @@ Authentication authenticate(Authentication authentication) throws Authentication
 
 ## ProviderManager
 
-В состав Spring security входит реализация данного интерфеса - `ProviderManager`, который реализует аутентификацию как делегирование вызова `authenticate()` провайдерам аутентификации, которые реализуют интерфейс `AuthenticationProvider`.
+В состав Spring security входит реализация данного интерфейса - `ProviderManager`, который реализует аутентификацию как делегирование вызова `authenticate()` провайдерам аутентификации, которые реализуют интерфейс `AuthenticationProvider`.
 
 ## AuthenticationProvider
 
@@ -117,9 +123,9 @@ Authentication authenticate(Authentication authentication) throws Authentication
 
 ## Реализации AuthenticationProvider
 
-В состав Spring Security входит несколько провайдеров аутентификации, которые можно использовать рассмотрим наиболее интерсеные и важные:
+В состав Spring Security входит несколько провайдеров аутентификации, которые можно использовать рассмотрим наиболее интересные и важные:
  * `DaoAuthenticationProvider` - провайдер аутентификации через DAO  
- * `TestingAuthenticationProvider` - тестовый провайдер аутентифкации (возвращает неизменный объект аутентифкации для Unit тестирования) 
+ * `TestingAuthenticationProvider` - тестовый провайдер аутентификации (возвращает неизменный объект аутентификации для Unit тестирования) 
  * `LdapAuthenticationProvider` - провайдер аутентификации через LDAP
 
 Рассмотрим `DaoAuthenticationProvider` и `LdapAuthenticationProvider`.
@@ -151,7 +157,7 @@ Spring Security поставляется с несколькими реализ�
  * `boolean isAccountNonExpired();` - является ли аккаунт просроченным
  * `boolean isAccountNonLocked();` - является ли аккаунт заблокированным
  * `boolean isCredentialsNonExpired();` - не истекло ли время действия пароля
- * `boolean isEnabled();` - явлется ли пользователь активным
+ * `boolean isEnabled();` - является ли пользователь активным
 
 Кроме интерфейса `UserDetails` существуют интерфейсы, которые расширяют данный интерфейс специализированными полями, например, `LdapUserDetails`.
 Так же существуют и реализации обоих интерфейсов, например, `User` (для `UserDetails`) или `InetOrgPerson` (для `LdapUserDetails`).
@@ -182,7 +188,7 @@ Spring security поставляется с интерфейсом `UserDetailsM
  * `authorities` - таблица полномочий
  * `groups` - таблица групп
  * `group_members` - таблица соответствия между группами и пользователями
- * `group_authorities` - таблица групповый полномочий
+ * `group_authorities` - таблица групповых полномочий
 
 ## LdapUserDetailsManager
 
@@ -201,7 +207,7 @@ TODO!
  * `void decide(Authentication authentication, Object object, Collection<ConfigAttribute> configAttributes) throws AccessDeniedException, InsufficientAuthenticationException;` - проверяет доступ пользователя к объекту
 
 Менеджер решений принимает решение о получении доступа опрашивая объекты типа `Voter`. `Voter`'ы голосуют за предоставление доступа.
-Возможные варианты решений голосователей:
+Возможные варианты решений voter'ов:
  * `ACCESS_GRANTED` - предоставить доступ
  * `ACCESS_ABSTAIN` - воздержаться от решения
  * `ACCESS_DENIED` - доступ запрещён
