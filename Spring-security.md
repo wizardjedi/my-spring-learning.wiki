@@ -116,7 +116,11 @@ Authentication authenticate(Authentication authentication) throws Authentication
 
 `DaoAuthenticationProvider` - использует `UserDetailsService` для получения пользователя по имени пользователя и сравнивает пароли используя `PasswordEncoder` (если установлен `SaltSource`, то он используется для добавления к паролю "соли").
 
-TODO!
+Spring Security поставляется с несколькими реализациями `UserDetailsService`.
+
+ * `InMemoryUserDetailsManager` - хранилище данных пользователей в памяти
+ * `JdbcUserDetailsManager` - хранилище данных пользователей в БД
+ * `LdapUserDetailsManager` - хранилище данных пользователей в LDAP
 
 ## UserDetails
 
@@ -141,6 +145,13 @@ TODO!
 ```java
 UserDetails loadUserByUsername(String username) throws UsernameNotFoundException;
 ```
+
+Spring security поставляется с интерфейсом `UserDetailsManager`, который расширяет `UserDetailsService` дополнительными методами:
+ * `void createUser(UserDetails user);` - создание пользователя
+ * `void updateUser(UserDetails user);` - обновление данных пользователя
+ * `void deleteUser(String username);` - удаление пользователя
+ * `void changePassword(String oldPassword, String newPassword);` - изменение пароля пользователя
+ * `boolean userExists(String username);` - проверка существования пользователя
 
 ### Авторизации через LDAP
 
