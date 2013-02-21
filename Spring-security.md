@@ -77,6 +77,35 @@ boolean isAuthenticated(); // Получить статус аутентифик
 
 ## AuthenticationManager
 
+`AuthenticationManager` - интерфес, который должны реализовывать классы, которые производят аутентификацию и заполнение по переданному объекту `Authentication` (включая список полномочий, если аутентификация прошла успешно).
+
+Единственный метод, который должен реализовывать класс реализующий этот интерфейс - это метод аутентификации.
+
+```java
+Authentication authenticate(Authentication authentication) throws AuthenticationException;
+``` 
+
+## ProviderManager
+
+В состав Spring security входит реализация данного интерфеса - `ProviderManager`, который реализует аутентификацию как делегирование вызова `authenticate()` провайдерам аутентификации, которые реализуют интерфейс `AuthenticationProvider`.
+
+## AuthenticationProvider
+
+Интерфесй `AuthenticationProvider` содержит 2 метода:
+ * `Authentication authenticate(Authentication authentication) throws AuthenticationException` - собственно аутентификация
+ * `boolean supports(Class<?> authentication);` - проверка возможно применения данного провайдера аутентификации к данному объекту аутентификации
+
+`ProviderManager` таким образом проходит по списку провайдеров и вызывает метод `supports`. Если провайдер поддерживает данный объект аутентификации, то вызывается метод `authenticate()`. Провайдеры проверяются по порядку до первой успешной аутентификации. Данное свойство позволяет реализовывать гибкие правила аутентификации, например, сотрудники компании аутентифицируются через LDAP, а остальные пользователи аутентифицируются через доступ к БД.
+
+## Реализации AuthenticationProvider
+
+В состав Spring Security входит несколько провайдеров аутентификации, которые можно использовать рассмотрим наиболее интерсеные и важные:
+ * `DaoAuthenticationProvider` - провайдер аутентификации через DAO  
+ * `TestingAuthenticationProvider` - тестовый провайдер аутентифкации (возвращает неизменный объект аутентифкации для Unit тестирования) 
+ * `LdapAuthenticationProvider` - провайдер аутентификации через LDAP
+
+Рассмотрим `DaoAuthenticationProvider` и `LdapAuthenticationProvider`.
+
 TODO!
 
 ### Авторизации через LDAP
@@ -179,6 +208,32 @@ public class App {
 		b1.setTitle("Title1");
 
 		Book b2 = new Book();
+
+		logger.debug("principal {}", user);
+
+
+		List<AccessDecisionVoter> voters = new ArrayList<AccessDecisionVoter>();
+		voters.add(new RoleVoter());
+		voters.add(new MyVoter());
+
+		AffirmativeBased ab = new AffirmativeBased(voters);
+
+		User u1 = new User();
+		u1.setLogin("user1");
+		u1.setPassword("pswd1");
+
+		User u2 = new User();
+		u2.setLogin("user2");
+		u2.setPassword("pswd2");
+
+
+
+
+		Book b1 = new Book();
+		b1.setAuthor(u1);
+		b1.setTitle("Title1");
+
+		Book b2 = new Book();
 		b2.setAuthor(u2);
 		b2.setTitle("Title2");
 
@@ -234,29 +289,3 @@ public class App {
 
 		@Override
 		public boolean supports(ConfigAttribute attribute) {
-			return "view_book".equals(attribute.getAttribute());
-		}
-
-		@Override
-		public boolean supports(Class clazz) {
-			return true;
-		}
-
-		@Override
-		public int vote(Authentication authentication, Object object, Collection attributes) {
-			Logger logger = LoggerFactory.getLogger(MyVoter.class);
-
-			logger.debug("{} {}", object.getClass(), object);
-
-			logger.debug("{}", authentication.getAuthorities());
-
-			//Book b = (Book)object;
-
-			//return b.getAuthor().equals(u) ? ACCESS_GRANTED : ACCESS_DENIED;
-
-			return ACCESS_DENIED;
-		}
-
-	}
-}
-```
