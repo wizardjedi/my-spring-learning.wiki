@@ -212,6 +212,19 @@ Spring security поставляется с интерфейсом `UserDetailsM
  * `NullLdapAuthoritiesPopulator`
  * `UserDetailsServiceLdapAuthoritiesPopulator` - делегирует получение полномочий `UserDetailsService`
 
+Рассмотрим наиболее важные классы подробнее:
+
+### BindAuthenticator
+
+Данный класс производит аутентификацию пользователя путём авторизации на LDAP сервере.
+В качестве аргумента принимает объект, реализующий интерфейс `BaseLdapPathContextSource`, который отвечает за предоставление базового адреса LDAP.
+
+Реализацией интерфейса `BaseLdapPathContextSource` может являться класс `LdapContextSource`, который хранит:
+ * хост и порт LDAP сервера
+ * имя и пароль пользователя для аутентификации на LDAP сервере
+
+TODO!
+
 ## AccessDecisionManager
 
 `AccessDecisionManager` - осуществляет конечную проверку полномочий доступа.
