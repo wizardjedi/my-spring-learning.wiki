@@ -83,7 +83,7 @@ boolean isAuthenticated(); // Получить статус аутентифик
 
 ```java
 Authentication authenticate(Authentication authentication) throws AuthenticationException;
-``` 
+```
 
 ## ProviderManager
 
