@@ -114,7 +114,17 @@ Authentication authenticate(Authentication authentication) throws Authentication
  * `void setSaltSource(SaltSource saltSource);` - устанавливает поставщик "соли" для декодирования паролей
  * `void setUserDetailsService(UserDetailsService userDetailsService);` - устанавливает `UserDetailsService` для получения данных пользователя
 
-`DaoAuthenticationProvider` - использует `UserDetailsService` для получения пользователя по именни пользователя и сравнивает пароли используя `PasswordEncoder` (если установлен `SaltSource` то он используется для добавления к паролю "соли").
+`DaoAuthenticationProvider` - использует `UserDetailsService` для получения пользователя по имени пользователя и сравнивает пароли используя `PasswordEncoder` (если установлен `SaltSource`, то он используется для добавления к паролю "соли").
+
+TODO!
+
+## UserDetails
+
+TODO!
+
+## UserDetailsService
+
+TODO!
 
 ### Авторизации через LDAP
 
