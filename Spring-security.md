@@ -196,7 +196,21 @@ Spring security поставляется с интерфейсом `UserDetailsM
 
 ### Авторизации через LDAP
 
-TODO!
+Для авторизации через LDAP Spring security предоставляет соответствующий адаптер `LdapAuthenticationProvider`. Данный адаптер производит аутентификацию пользователя с использованием объекта, реализующего интерфейс `LdapAuthenticator` и `LdapAuthoritiesPopulator`.
+
+`LdapAuthenticator` необходим для выбора типа аутентификации в LDAP: биндом или проверкой пароля.
+
+Соответствующие классы реализуют данный интерфейс:
+ * `BindAuthenticator` для проверки биндом
+ * `PasswordComparisonAuthenticator` проверкой пароля
+
+Из соображений безопасности более предпочтительным является `BindAuthenticator`, так как в этом случае передача пароля(или его хэша) не производится. 
+
+Интерфейс `LdapAuthoritiesPopulator` используется для заполнения полномочий пользователя.
+В поставку Spring security входят следующие реализации данного интерфейса:
+ * `DefaultLdapAuthoritiesPopulator` - заполнение полномочий пользователя по списку групп из LDAP (`ou=groups`)
+ * `NullLdapAuthoritiesPopulator`
+ * `UserDetailsServiceLdapAuthoritiesPopulator` - делегирует получение полномочий `UserDetailsService`
 
 ## AccessDecisionManager
 
