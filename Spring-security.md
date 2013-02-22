@@ -634,3 +634,64 @@ public class App {
 	}
 }
 ```
+
+## Практический пример авторизации через LDAP
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:p="http://www.springframework.org/schema/p"
+	   xmlns:c="http://www.springframework.org/schema/c"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xmlns:task="http://www.springframework.org/schema/task"
+	   xmlns:tx="http://www.springframework.org/schema/tx"
+	   xmlns:util="http://www.springframework.org/schema/util"
+	   xmlns:mvc="http://www.springframework.org/schema/mvc"
+	   xmlns:security="http://www.springframework.org/schema/security"
+	   xsi:schemaLocation="http://www.springframework.org/schema/beans
+			http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://www.springframework.org/schema/task
+			http://www.springframework.org/schema/task/spring-task.xsd
+			http://www.springframework.org/schema/tx
+			http://www.springframework.org/schema/tx/spring-tx.xsd
+			http://www.springframework.org/schema/context
+			http://www.springframework.org/schema/context/spring-context.xsd
+			http://www.springframework.org/schema/util
+			http://www.springframework.org/schema/util/spring-util.xsd
+			http://www.springframework.org/schema/mvc
+			http://www.springframework.org/schema/mvc/spring-mvc.xsd
+			http://www.springframework.org/schema/security
+			http://www.springframework.org/schema/security/spring-security.xsd
+">
+	<!-- Настройка AuthenticationManaher'а -->
+	<security:authentication-manager id="authManager">
+		<!-- Настройка Ldap Authentication Provider'а -->
+		<security:authentication-provider ref="ldapAuthProvider" />
+	</security:authentication-manager>
+
+	<!-- -->
+	<bean id="ldapAuthProvider" class="org.springframework.security.ldap.authentication.LdapAuthenticationProvider">
+		<!-- -->
+		<constructor-arg ref="ldapBindAuthenticator" />
+  	</bean>
+
+	<bean id="ldapDirectoryServer" class="org.springframework.security.ldap.DefaultSpringSecurityContextSource">
+		<constructor-arg value="ldap://ldapserver.domain:389/" />
+		<property name="userDn" value="CN=Manager,OU=Company,DC=Company,DC=com" />
+		<property name="password" value="some_pa$$w0rd" />
+	</bean>
+
+	<bean id="ldapBindAuthenticator" class="org.springframework.security.ldap.authentication.BindAuthenticator">
+		<constructor-arg ref="ldapDirectoryServer" />
+		<property name="userSearch" ref="ldapSearchBean"/>
+	</bean>
+
+	 <bean id="ldapSearchBean" class="org.springframework.security.ldap.search.FilterBasedLdapUserSearch">
+		<constructor-arg value="ou=users,dc=company,dc=com" />
+		<constructor-arg value="(sAMAccountName={0})" />
+		<constructor-arg ref="ldapDirectoryServer" />
+	</bean>
+</beans>
+```
