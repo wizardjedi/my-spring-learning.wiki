@@ -10,7 +10,7 @@ Spring Security может быть использована как в сост�
 
 ## SecurityContextHolder
 
-Краеугольным камнем Spring Security являются такие понятия как `SecurityContext` и `SecurityContextHolder`. `SecurityContextHolder` - это класс с помощью, которого можно получить текущий контекст безопасности (`SecurityContext`). Текущий контекст безопасноти хранит данные об аутентификации (`Authentication`) доверителя (`Principal`).
+Краеугольным камнем Spring Security являются такие понятия как `SecurityContext` и `SecurityContextHolder`. `SecurityContextHolder` - это класс с помощью, которого можно получить текущий контекст безопасности (`SecurityContext`). Текущий контекст безопасноcти хранит данные об аутентификации (`Authentication`) доверителя (`Principal`).
 
 `SecurityContextHolder` по умолчанию использует ThreadLocal, что делает возможным его получение из любого места приложения, в случае работы в многопоточной среде есть соответствующие настройки для передачи `SecurityContext` между потоками.
 
