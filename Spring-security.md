@@ -695,3 +695,38 @@ public class App {
 	</bean>
 </beans>
 ```
+
+```java
+package com.a1systems.security_test;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.support.GenericXmlApplicationContext;
+import org.springframework.ldap.core.DirContextOperations;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.ldap.search.FilterBasedLdapUserSearch;
+
+public class App {
+
+	private static final Logger logger = LoggerFactory.getLogger(App.class);
+
+	public static void main(String[] args) {
+		GenericXmlApplicationContext ctx = new GenericXmlApplicationContext("spring/context.xml");
+
+		UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken("b.gates", "123456");
+
+		AuthenticationManager am = (AuthenticationManager)ctx.getBean("authManager");
+
+		Authentication auth = am.authenticate(authToken);
+
+		logger.debug("{}", auth);
+
+		FilterBasedLdapUserSearch search = (FilterBasedLdapUserSearch)ctx.getBean("ldapSearchBean");
+		DirContextOperations searchForUser = search.searchForUser("j.smith");
+
+		logger.debug("{}", searchForUser);
+	}
+}
+```
