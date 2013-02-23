@@ -43,12 +43,6 @@ pom.xml
 		<artifactId>spring-webmvc</artifactId>
 		<version>${spring.version}</version>
 	</dependency>
-
-	<dependency>
-		<groupId>org.springframework</groupId>
-		<artifactId>spring-web</artifactId>
-		<version>${spring.version}</version>
-	</dependency>
 </dependencies>
 ```
 
@@ -1245,22 +1239,6 @@ Spring имеет поддержку Apache tiles версии 2. Для вкл�
 </bean>
 
 <bean class="org.springframework.web.servlet.view.tiles2.TilesConfigurer" id="tilesConfigurer">
-	<property name="definitions">
-		<list>
-			<value>/WEB-INF/layouts.xml</value>
-			<value>/WEB-INF/views/**/views.xml</value>
-		</list>
-	</property>
-</bean>
-```
-
-В Spring 3.2 появилась поддержка Apache Tiles 3. Для использования Apache Tiles 3 конфигурация будет выглядеть так:
-```xml
-<bean class="org.springframework.web.servlet.view.UrlBasedViewResolver" id="tilesViewResolver">
-	<property name="viewClass" value="org.springframework.web.servlet.view.tiles3.TilesView" />
-</bean>
-
-<bean class="org.springframework.web.servlet.view.tiles3.TilesConfigurer" id="tilesConfigurer">
 	<property name="definitions">
 		<list>
 			<value>/WEB-INF/layouts.xml</value>
