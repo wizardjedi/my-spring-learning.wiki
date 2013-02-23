@@ -1,0 +1,32 @@
+здесь будут собраны маленькие хитрости по работе с NetBeans
+
+# Файлы конфигурации Spring
+
+NetBeans не всегда распознаёт файлы конфигурации Spring, особенно если они были созданы как простые XML-файлы. В таком случае теряются подсказки для имён классов, свойств и т.д.
+
+Для принудительной установки типа файла можно сделать так:
+* Заходим в директорию, в которой NetBeans хранит метаинформацию по проекту
+* Находим файл `nb-configuration.xml`
+* Добавляем нужные файлы в секцию с конфигами Spring
+
+Например, так:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project-shared-configuration>
+    <spring-data xmlns="http://www.netbeans.org/ns/spring-data/1">
+        <config-files>
+            <config-file>src/main/webapp/WEB-INF/spring/root.xml</config-file>
+            <config-file>src/main/webapp/WEB-INF/appServlet-servlet.xml</config-file>
+        </config-files>
+        <config-file-groups/>
+    </spring-data>
+</project-shared-configuration>
+```
+
+# Подсказки к тэгам из taglib
+
+NetBeans анализирует тип сборки пакета Maven и в случае, если это `war` добавляет возможность подсказок к taglib. Соответственно, если подсказок при редактировании JSP-файлов нет, то надо изменить тип сборки в `pom.xml` на `war`.
+
+```xml
+<packaging>war</packaging>
+```
