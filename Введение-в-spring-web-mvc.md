@@ -2029,13 +2029,91 @@ TODO!
 
 ### Локализация и интернационализация в Spring MVC
 
-TODO!
+В состав spring входят инструменты для поддержки локализация и интернационализации: фильтры для смены локали и тэги для вывода строк из Message Source.
+
+Добавим в проект поддержку русского и английского языка. Строки для перевода будут хранится в файлах типа `messages_ru.properties` и `message_en.peoprties`.
+
+Создадим файлы `messages_ru.properties` и `message_en.peoprties` по адресу `/src/main/resources/` в проекте.
+
+/src/main/resources/messages_ru.peoprties
+```
+welcome=Приветственное сообщение.
+```
+
+В коде страниц будем ссылаться на строки с помощью тэга `<:message />`.
+
+```jsp
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring" %>
+...
+<spring:message code="welcome" />
+```
+
+Теперь добавим загрузку данных в Message Source.
+
+appServlet-servlet.xml
+```xml
+<bean id="messageSource" class="org.springframework.context.support.ResourceBundleMessageSource">
+	<property name="basenames">
+		<list>
+			<value>messages</value>
+		</list>
+	</property>
+</bean>
+```
+
+Теперь необходимо добавить resolver, который будет определять локаль по cookie или устанаваливает локаль по умолчанию.
+
+```xml
+<bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver">
+	<property name="defaultLocale" value="ru" />
+	<property name="cookieName" value="locale" />
+</bean>
+```
+
+Далее необходимо добавить interceptor, который будет изменять локаль по данным из строки запроса. Определим параметр `lang`, который будет отвечать за изменение локали. При запросе с параметром `lang=ru` будет установлена русская локаль, `lang=en` устанавливает английскую локаль.
+
+Добавим interceptor в раздел `interceptors`.
+```xml
+<mvc:interceptors>
+	<bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
+		<property name="paramName" value="lang" />
+	</bean>
+</mvc:interceptors>
+```
+
+### Поддержка тем
+
+Поддержка тем реализуется по аналогии с изменением локали. Приведём фрагмент настройки interceptor'ов и т.д. для поддержки тем.
+
+```xml
+<mvc:interceptors>
+	<bean id="themeChangeInterceptor" class="org.springframework.web.servlet.theme.ThemeChangeInterceptor">
+		<property name="paramName" value="theme" />
+	</bean>
+</mvc:interceptors>
+
+<bean id="themeResolver" class="org.springframework.web.servlet.theme.CookieThemeResolver">
+	<property name="defaultThemeName" value="default" />
+	<property name="cookieName" value="theme" />
+</bean>
+
+<bean class="org.springframework.ui.context.support.ResourceBundleThemeSource" id="themeSource">
+	<property name="basenamePrefix" value="themes/" />
+</bean>
+```
+
+Доступ к свойствам темы осуществляется следующим образом:
+```jsp
+<spring:theme code="some_variable" />
+```
+
+Параметры темы должны быть описаны в файлах `theme_name.properties` в директории `/src/main/resources/themes/`.
 
 ### Запрет на редактирование отдельных элементов формы
 
 TODO!
 
-### Создание страниц с ошибками
+### Создание страниц обработки ошибок
 
 Важным механизмом работы web-приложения являются страницы стандартных ошибок (500 - Internal server error, 403 - Forbidden/Access denied, 404 - file not found).
 Для задания обработчиков для таких страниц необходимо добавить описание того, где искать эти обработчики в дескрпторе развёртывания (web.xml).
