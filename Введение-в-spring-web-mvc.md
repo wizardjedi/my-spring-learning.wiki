@@ -2189,7 +2189,69 @@ layout.xml
 
 ### Обработка исключений
 
-TODO!
+Spring MVC позволяет перехватывать исключения и отображать страницу с соответствующей ошибкой.
+
+Например, реализуем исключения `ResourceNotFoundException` с отображением соответствующей страницы.
+
+Объявим исключение и добавим аннотацию, соответствующую коду 404.
+
+```java
+@ResponseStatus(value= HttpStatus.NOT_FOUND)
+public class NotFoundException extends RuntimeException {
+	public NotFoundException(String message){
+		super(message);
+	}
+}
+```
+
+В методе контроллера добавим некоторую проверку и генерацию исключения:
+```java
+@RequestMapping(value = "/some-page",method=RequestMethod.GET)
+public String somePage(Model ui)
+{
+	if (!this.getResource()) {
+		throw new NotFoundException("Not found");
+	} else {
+		...
+		return "resources/view";
+	}
+}
+
+```
+
+Теперь в дескрипторе развёртываня добавим описание ошибки 404.
+web.xml
+```xml
+<error-page>
+	<error-code>404</error-code>
+	<location>/WEB-INF/views/error404.jsp</location>
+</error-page>
+```
+
+По аналогии с другими ошибками (403 и 500) добавим файл `/WEB-INF/views/error404.jsp`.
+
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" isErrorPage="true" trimDirectiveWhitespaces="true"%>
+<%@page isELIgnored="false" %>
+<%@taglib uri="http://tiles.apache.org/tags-tiles" prefix="tiles" %>
+<tiles:insertDefinition name="error404" />
+```
+
+и файл со страницей 404.
+
+/WEB-INF/views/errorPages/error404.jsp
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" isErrorPage="true" trimDirectiveWhitespaces="true"%>
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring" %>
+
+<div class="container">
+	<div class="wrapper" id="content">
+		<div>
+			File not found
+		</div>
+	</div>
+</div>
+```
 
 ### Создание собственной библиотеки тэгов TLD (Tag library definition)
 
