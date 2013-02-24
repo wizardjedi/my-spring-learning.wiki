@@ -1966,6 +1966,57 @@ root.xml
 
 ### Создание динамических tiles
 
+В рассмотренном механизме работы с tiles есть недостаток связанный с тем, что для каждого шаблона, который будет использоваться в коде, необходимо описывать собственный шаблон.
+
+Apache Tiles поддерживает механизм wildcard в именах шаблонов, что позволяет использовать лишь подстановку нужного атрибута, а остальные атрибуты взять из базового шаблона.
+
+Wildcard'ы описываются с помощью `*`. Wildcard'ы являются позиционными и на них можно ссылаться помощью шаблона вида `{0}` (для полного имени шаблона) или `{1}` (для ссылки на конкретный wildcard).
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+	<definition name="default" template="/WEB-INF/views/default.jsp">
+		<put-attribute name="header" value="/WEB-INF/views/header.jsp" />
+		<put-attribute name="footer" value="/WEB-INF/views/footer.jsp" />
+	</definition>
+
+	<definition name="*/*" extends="default">
+		<put-attribute name="body" value="/WEB-INF/views/{0}.jsp" />
+	</definition>
+
+	<definition name="asd/*" extends="default">
+		<put-attribute name="body" value="/WEB-INF/views/asd/{1}.jsp" />
+	</definition>
+
+	<definition name="error*" extends="default">
+		<put-attribute name="body" value="/WEB-INF/views/errorPages/error{1}.jsp" />
+	</definition>
+</tiles-definitions>
+```
+
+Шаблон `default` описывает основную страницу с "шапкой" и "подвалом". Остальные шаблоны ссылаются на шаблон по умолчанию, но заменяют атрибут `body`.
+
+Рассмотрим шаблон `error*`, который используется для отображения страниц с ошибками.
+```xml
+<definition name="error*" extends="default">
+	<put-attribute name="body" value="/WEB-INF/views/errorPages/error{1}.jsp" />
+</definition>
+```
+Допустим пользователю надо отобразить ошибку 500, то есть запрашивается шаблон `error500`, тогда псевдошаблон, который описывает атрибуты будет выглядеть так.
+
+<definition name="error500"template="/WEB-INF/views/default.jsp">
+	<put-attribute name="header" value="/WEB-INF/views/header.jsp" />
+	<put-attribute name="footer" value="/WEB-INF/views/footer.jsp" />
+	<put-attribute name="body" value="/WEB-INF/views/errorPages/error500.jsp" />
+</definition>
+
+Выбор шаблона происходит "интеллектуально", то есть более специфичные шаблоны имеют приоритет над более общими. То есть, если запрашивается шаблон `user/list`, то сначала будет идти поиск шаблона `user/list`, потом `user/*` и наконец `*/*`.
+
+### Работы с tiles с использованием AJAX
+
 TODO!
 
 ### Использование AJAX и Apache Tiles
@@ -1986,10 +2037,77 @@ TODO!
 
 ### Создание страниц с ошибками
 
-TODO!
+Важным механизмом работы web-приложения являются страницы стандартных ошибок (500 - Internal server error, 403 - Forbidden/Access denied, 404 - file not found).
+Для задания обработчиков для таких страниц необходимо добавить описание того, где искать эти обработчики в дескрпторе развёртывания (web.xml).
 
-error/404
-error/500
+Опишем обработчики ошибок для ошибок 500 и 403.
+web.xml
+```xml
+<error-page>
+	<error-code>403</error-code>
+	<location>/WEB-INF/views/error403.jsp</location>
+</error-page>
+<error-page>
+	<error-code>500</error-code>
+	<location>/WEB-INF/views/error500.jsp</location>
+</error-page>
+```
+
+Jsp-страница ошибки выглядит как обычная страница за исключением того, что установлен атрибут `isErrorPage="true"`.
+
+Рассмотрим пример интеграции Apache Tiles со страницами ошибок.
+Для интуграции с tiles необходимо создать страницы ошибок, например, `/WEB-INF/views/error500.jsp` следующего содержания.
+
+/WEB-INF/views/error500.jsp
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" isErrorPage="true" trimDirectiveWhitespaces="true"%>
+<%@page isELIgnored="false" %>
+<%@taglib uri="http://tiles.apache.org/tags-tiles" prefix="tiles" %>
+<tiles:insertDefinition name="error500" />
+```
+
+Данная страница ссылается на шаблон `error500` из tiles.
+Шаблон tiles будет выглядеть так.
+layout.xml
+```xml
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+	<definition name="default" template="/WEB-INF/views/default.jsp">
+		<put-attribute name="header" value="/WEB-INF/views/header.jsp" />
+		<put-attribute name="footer" value="/WEB-INF/views/footer.jsp" />
+	</definition>
+	<definition name="error*" extends="default">
+		<put-attribute name="body" value="/WEB-INF/views/errorPages/error{1}.jsp" />
+	</definition>
+</tiles-definitions>
+```
+
+Шаблон `error*` будет обрабатывать шаблон `error500`, а в качестве атрибута `body` будет подставлена страница `/WEB-INF/views/errorPages/error500.jsp`.
+
+/WEB-INF/views/errorPages/error500.jsp
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" isErrorPage="true" trimDirectiveWhitespaces="true"%>
+
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring" %>
+
+<div class="container">
+	<div class="wrapper" id="content">
+		<div class="inner">
+			<img src="/images/facepalm.png" />
+			<spring:message code="server.internal_error_msg" />
+		</div>
+	</div>
+</div>
+```
+
+Аналогично поступим с `error403`.
+
+Вызов данных обработчиков осуществляется в следующих случаях:
+ * `error500` - произошла исключение и оно не перехвачено
+ * `error403` - подключён Spring Security и сгенерировано исключение `AccessDeniedException`, которое не было перехвачено
 
 ### Обработка исключений
 
