@@ -1157,6 +1157,17 @@ TODO!
 @OrderColumn
 TODO!
 
+### Получение lazy-коллекций
+
+TODO!
+```xml
+<property name="jpaProperties">
+	<props>
+		<prop key="hibernate.enable_lazy_load_no_trans">true</prop>
+	</props>
+</property>
+```
+
 ### Использование пула соединений с БД
 
 TODO!
