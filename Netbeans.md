@@ -42,13 +42,19 @@ NetBeans анализирует тип сборки пакета Maven и в с�
 Рассмотрим создание сущностей по шагам:
 
 ![alt](images/netbeans/database-connection.png)
+Создадим подключение к БД.
 
 ![alt](images/netbeans/entity-from-database.png)
+В меню "Файл" выбираем Новый, а затем "классы сущностей из базы данных" в разделе персистентность.
 
 ![alt](images/netbeans/new-connection.png)
+Выбираем новый источник данных и выбираем созданное подключение.
 
 ![alt](images/netbeans/tables.png)
+Выберем таблицы, из которых будем генерировать сущности.
 
 ![alt](images/netbeans/entity.png)
 
 ![alt](images/netbeans/entity-collection-setup.png)
+
+В соответствующем пакете будет сгенерировать класс сущности по данным из базы данных.
