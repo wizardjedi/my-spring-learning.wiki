@@ -58,7 +58,7 @@ $ mvn test -Dtest=TestClass
 $ mvn test -Dtest=TestClass#someMethod
 ```
 
-Запуск всех методов, наичнающихся в `testRequest` в классе теста
+Запуск всех методов, начинающихся с `testRequest` в классе теста
 ```
 $ mvn test -Dtest=TestClass#testRequest*
 ```
