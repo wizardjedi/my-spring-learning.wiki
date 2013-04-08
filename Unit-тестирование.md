@@ -83,7 +83,46 @@ todo!
 
 ### Интеграция JUnit и Spring
 
-todo!
+Для тестирования проектов, написанных с использованием Spring framework, необходимо на этапе запуска тестов создавать контекст Spring. В состав spring входит библиотека Spring test, которая содержит набор классов для облегчения тестирования Spring-приложений.
+
+Для начала подключим Spring test в `pom.xml`
+
+pom.xml
+```xml
+<properties>
+	<spring.version>3.2.2.RELEASE</spring.version>
+</properties>
+
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-test</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+```
+
+После подключения Spring test появляется возможность использовать контекст Spring в тестах JUnit.
+В идеологии junit есть такое понятие как test runner - это вспомогательные классы, которые осуществляют запуск тестов. Одним из таких runner'ов является runner для поднятия контекста Spring в тестах.
+
+Для его использования необходимо указать класс `SpringJUnit4ClassRunner` в качестве аргумента аннотации `@RunWith`.
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+public class SomeTest extends TestCase {
+}
+```
+
+После указания runner'а необходимо указать местоположение файлов конфигурации контекста с использованием аннотации `@ContextConfiguration`.
+
+Результирующее объявление класса теста будет выглядеть так:
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(locations = {"classpath:/spring/root.xml"})
+public class UserProfileVoterTest extends TestCase {
+...
+}
+```
+
+путь к конфигурации указывается относительно директории `test/resources`, в которой должны располагаться файлы ресурсов для тестов.
 
 ### Утверждения hamcrest для коллекций
 
