@@ -32,3 +32,23 @@ NetBeans анализирует тип сборки пакета Maven и в с�
 ```
 
 Кроме подсказок тэгов с префиксами появляются подсказки к сами URI для taglibs.
+
+# Создание классов сущностей по БД
+
+В NetBeans есть возможность генерации классов entity по базе данных, для этого необходимо настроить подключение к БД.
+
+Необходимо указать сервер приложений, например, GlassFish, даже если он не используется, и помлеэтого можно генерировать классы сущностей.
+
+Рассмотрим создание сущностей по шагам:
+
+![alt](images/netbeans/database-connection.png)
+
+![alt](images/netbeans/entity-from-database.png)
+
+![alt](images/netbeans/new-connection.png)
+
+![alt](images/netbeans/tables.png)
+
+![alt](images/netbeans/entity.png)
+
+![alt](images/netbeans/entity-collection-setup.png)
