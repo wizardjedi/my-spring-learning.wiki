@@ -527,3 +527,71 @@ $ mvn clean install
 	<componentDescriptor>specific-${profile.id}.xml</componentDescriptor>
 </componentDescriptors>
 ```
+
+# Проверка версий используемых зависимостей
+
+Для maven есть плагин для проверки версий зависимостей.
+pom.xml
+```xml
+<plugin>
+	<groupId>org.codehaus.mojo</groupId>
+	<artifactId>versions-maven-plugin</artifactId>
+	<version>2.0</version>
+</plugin>
+```
+
+```
+$ mvn versions:display-dependency-updates
+...
+[INFO] The following dependencies in Dependencies are using the newest version:
+[INFO]   javax.servlet:jstl ............................................... 1.2
+[INFO]   joda-time:joda-time-jsptags .................................... 1.1.1
+[INFO]   junit:junit ..................................................... 4.11
+[INFO]   org.apache.tiles:tiles-core .................................... 3.0.1
+[INFO]   org.apache.tiles:tiles-jsp ..................................... 3.0.1
+[INFO]   org.eclipse.persistence:eclipselink ............................ 2.3.2
+[INFO]   org.eclipse.persistence:javax.persistence ...................... 2.0.3
+[INFO]   org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor ...
+[INFO]                                                                    2.3.2
+[INFO]   org.hibernate:hibernate-annotations ...................... 3.5.6-Final
+[INFO]   org.springframework:spring-aop ......................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-beans ....................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-context ..................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-core ........................ 3.2.2.RELEASE
+[INFO]   org.springframework:spring-jdbc ........................ 3.2.2.RELEASE
+[INFO]   org.springframework:spring-orm ......................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-test ........................ 3.2.2.RELEASE
+[INFO]   org.springframework:spring-tx .......................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-web ......................... 3.2.2.RELEASE
+[INFO]   org.springframework:spring-webmvc ...................... 3.2.2.RELEASE
+[INFO]   org.springframework.security:spring-security-config .... 3.1.3.RELEASE
+[INFO]   org.springframework.security:spring-security-core ...... 3.1.3.RELEASE
+[INFO]   org.springframework.security:spring-security-ldap ...... 3.1.3.RELEASE
+[INFO]   org.springframework.security:spring-security-taglibs ... 3.1.3.RELEASE
+[INFO]   org.springframework.security:spring-security-web ....... 3.1.3.RELEASE
+[INFO]   taglibs:standard ............................................... 1.1.2
+[INFO] 
+[INFO] The following dependencies in Dependencies have newer versions:
+[INFO]   cglib:cglib ............................................. 2.2.2 -> 3.0
+[INFO]   ch.qos.logback:logback-access ........................ 1.0.9 -> 1.0.11
+[INFO]   ch.qos.logback:logback-classic ....................... 1.0.9 -> 1.0.11
+[INFO]   ch.qos.logback:logback-core .......................... 1.0.9 -> 1.0.11
+[INFO]   com.google.guava:guava ............................ 14.0-rc3 -> 14.0.1
+[INFO]   com.h2database:h2 ................................. 1.3.170 -> 1.3.171
+[INFO]   javax.servlet:servlet-api ......................... 2.5 -> 3.0-alpha-1
+[INFO]   javax.servlet.jsp:jsp-api ........................... 2.2 -> 2.2.1-b03
+[INFO]   joda-time:joda-time ....................................... 2.1 -> 2.2
+[INFO]   mysql:mysql-connector-java .......................... 5.1.21 -> 5.1.24
+[INFO]   net.sf.ehcache:ehcache ................................ 2.6.5 -> 2.7.0
+[INFO]   org.apache.tomcat:tomcat-jdbc ....................... 7.0.37 -> 7.0.39
+[INFO]   org.hibernate:hibernate-c3p0 .............. 4.2.0.Final -> 4.3.0.Beta1
+[INFO]   org.hibernate:hibernate-core .............. 4.2.0.Final -> 4.3.0.Beta1
+[INFO]   org.hibernate:hibernate-ehcache ........... 4.2.0.Final -> 4.3.0.Beta1
+[INFO]   org.hibernate:hibernate-entitymanager ..... 4.2.0.Final -> 4.3.0.Beta1
+[INFO]   org.hibernate:hibernate-validator ........... 4.3.1.Final -> 5.0.0.CR5
+[INFO]   org.slf4j:jcl-over-slf4j .............................. 1.7.2 -> 1.7.5
+[INFO]   org.slf4j:jul-to-slf4j ................................ 1.7.2 -> 1.7.5
+[INFO]   org.slf4j:slf4j-api ................................... 1.7.2 -> 1.7.5
+```
+
+Из данного вывода можно увидеть какие версии и каких зависимостей поменялись.
