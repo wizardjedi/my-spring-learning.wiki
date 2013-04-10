@@ -1191,3 +1191,7 @@ TODO!
 ### Аудит изменений
 
 TODO!
+
+### Использование Hibernate Criteria совместно с JPA
+
+TODO!
