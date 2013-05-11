@@ -2111,7 +2111,127 @@ appServlet-servlet.xml
 
 ### Запрет на редактирование отдельных элементов формы
 
-TODO!
+Очень частой и важной задачей является запрет на редактирование отдельных элементов формы. За биндинг свойств объектам отвечает объект `DataBinder` (а в случае Spring MVC `WebDataBinder`), который позволяет запретить редактирование отдельных полей.
+
+Реализуем простую JSP-страницу с формой:
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"%>
+
+<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@taglib uri="http://www.springframework.org/tags" prefix="spring" %>
+<%@taglib uri="http://www.springframework.org/tags/form" prefix="form" %>
+
+
+<form:form modelAttribute="item">
+	Field 1 <form:input path="field1" /><br>
+	Field 2 <form:input path="field2" /><br>
+	Field 3 <form:input path="field3" /><br>
+	Field 4 <form:input path="field4" /><br>
+	Subfield 1 <form:input path="subfield1" /><br />
+	Subfield 2 <form:input path="subfield2" /><br />
+	Subfield 3 <form:input path="subfield3" /><br />
+	Subfield 4 <form:input path="subfield4" /><br />
+	<input type="submit">
+</form:form>
+```
+
+Реализуем простой объект, который будет хранить данные из формы:
+```java
+class TestItem {
+	protected String field1;
+	protected String field2;
+	protected String field3;
+	protected String field4;
+
+	protected String subfield1;
+	protected String subfield2;
+	protected String subfield3;
+	protected String subfield4;
+
+	public String getField1() {
+		return field1;
+	}
+
+	public void setField1(String field1) {
+		this.field1 = field1;
+	}
+
+	public String getField2() {
+		return field2;
+	}
+
+	public void setField2(String field2) {
+		this.field2 = field2;
+	}
+
+	public String getField3() {
+		return field3;
+	}
+
+	public void setField3(String field3) {
+		this.field3 = field3;
+	}
+
+	public String getField4() {
+		return field4;
+	}
+
+	public void setField4(String field4) {
+		this.field4 = field4;
+	}
+
+	public String getSubfield1() {
+		return subfield1;
+	}
+
+	public void setSubfield1(String subfield1) {
+		this.subfield1 = subfield1;
+	}
+
+	public String getSubfield2() {
+		return subfield2;
+	}
+
+	public void setSubfield2(String subfield2) {
+		this.subfield2 = subfield2;
+	}
+
+	public String getSubfield3() {
+		return subfield3;
+	}
+
+	public void setSubfield3(String subfield3) {
+		this.subfield3 = subfield3;
+	}
+
+	public String getSubfield4() {
+		return subfield4;
+	}
+
+	public void setSubfield4(String subfield4) {
+		this.subfield4 = subfield4;
+	}
+
+	
+}
+```
+
+Теперь необходимо реализовать метод, который аннотировать как `@InitBinder`, который будет настраивает binder, в классе контроллера.
+
+```java
+@InitBinder
+public void initBinder(WebDataBinder binder) {
+	binder.setAllowedFields(new String[]{"field*", "subfield1"});
+}
+```
+
+Данный метод настраивает binder путём указания разрешённых полей:
+ * `field*` - все поля начинающиеся на `field`
+ * `subfield1` - поле subfield1
+
+Запустив приложение увидим, что все поля `field` и `subfield1` можно заполнить и изменения сохраняются, а после `subfield2`..`subfield4` заполнить не представляется возможным.
+
+В случае, если логика разрешения полей сложная можно реализовать собственный класс binder'а и переопределить метод `isAllowed()`.
 
 ### Создание страниц обработки ошибок
 
