@@ -59,3 +59,24 @@ SMPPSim is starting....
 
 После запуска становится доступной WEB-консоль SMPPsim по адресу: http://127.0.0.1:88/
 
+В данный момент мы будем пользоваться только классами по умолчанию.
+
+Создадим SMPP-клиент.
+
+```java
+DefaultSmppClient client = new DefaultSmppClient();
+```
+
+SMPP-клиент - это основной объект для подключения в SMPP-серверу. У данного объекта есть метод `bind(SmppSessionConfiguration sessionConfiguration)`, в который необходимо передать данные конфигурации.
+
+Установим параметры для сессии: хост, порт, тип подключения (BIND_TRANSCEIVER), system id и пароль.
+
+```java
+SmppSessionConfiguration sessionConfig = new SmppSessionConfiguration();
+
+sessionConfig.setType(SmppBindType.TRANSCEIVER);
+sessionConfig.setHost("127.0.0.1");
+sessionConfig.setPort(2775);
+sessionConfig.setSystemId("smppclient1");
+sessionConfig.setPassword("password");
+```
