@@ -30,3 +30,32 @@ public class App {
 }
 ```
 
+Для проведения тестов необходимо, чтобы SMPPsim был запущен. Скачаем SMPPsim и распакуем архив в какую-нибудь директорию.
+
+В дистрибутиве SMPPsim уже сделаны базовые настройки.
+
+Посмотрим настройки для SystemID и паролей пользователей.
+
+```
+$ cat conf/smppsim.props | grep -P '(SYSTEM_IDS|PASSWORDS)'
+SYSTEM_IDS=smppclient1,smppclient2
+PASSWORDS=password,password
+```
+
+В SMPPsim созданы 2 пользователя с данными авторизации `smppclient1 / password` и `smppclient2 / password`.
+
+Запустим SMPPsim.
+
+```
+$ sudo ./startsmppsim.sh 
+SMPPSim is starting....
+2013.06.12 11:47:19 127 INFO    1 ==============================================================
+2013.06.12 11:47:19 677 INFO    1 =  SMPPSim Copyright (C) 2006 Selenium Software Ltd
+2013.06.12 11:47:19 677 INFO    1 =  SMPPSim comes with ABSOLUTELY NO WARRANTY; for details
+2013.06.12 11:47:19 677 INFO    1 =  read the license.txt file that was included in the SMPPSim distribution
+2013.06.12 11:47:19 677 INFO    1 =  This is free software, and you are welcome to redistribute it under
+2013.06.12 11:47:19 677 INFO    1 =  certain conditions; Again, see license.txt for details or read the GNU
+```
+
+После запуска становится доступной WEB-консоль SMPPsim по адресу: http://127.0.0.1:88/
+
