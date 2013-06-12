@@ -16,4 +16,17 @@ Twitter Cloudhopper - это набор библиотек для работы �
 
 Создадим простой SMPP-клиент, который будет уметь создавать подключение к SMPP-сервера и отправлять одно сообщение с помощью пакета SUBMIT_SM.
 
-Репозиторий проекта расположен по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_1 (ветка pres_0_9_1)
+Репозиторий проекта расположен по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_1 (ветка pres_0_9_1) на основе базового приложения для Cloud hopper.
+
+Для начала создадим основной класс приложения.
+
+```App.java
+package com.a1systems;
+
+public class App {
+	public static void main(String[] args) {
+		
+	}
+}
+```
+
