@@ -150,3 +150,146 @@ session.destroy();
 
 client.destroy();
 ```
+
+Теперь добавим вывод сообщений на консоль об операциях.
+
+Результирующий `App.java` будет выглядеть так:
+```java
+package com.a1systems;
+
+import com.cloudhopper.commons.charset.CharsetUtil;
+import com.cloudhopper.smpp.SmppBindType;
+import com.cloudhopper.smpp.SmppSession;
+import com.cloudhopper.smpp.SmppSessionConfiguration;
+import com.cloudhopper.smpp.impl.DefaultSmppClient;
+import com.cloudhopper.smpp.pdu.SubmitSm;
+import com.cloudhopper.smpp.type.Address;
+import com.cloudhopper.smpp.type.RecoverablePduException;
+import com.cloudhopper.smpp.type.SmppBindException;
+import com.cloudhopper.smpp.type.SmppChannelException;
+import com.cloudhopper.smpp.type.SmppInvalidArgumentException;
+import com.cloudhopper.smpp.type.SmppTimeoutException;
+import com.cloudhopper.smpp.type.UnrecoverablePduException;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class App {
+	public static void main(String[] args) {
+		DefaultSmppClient client = new DefaultSmppClient();
+
+		SmppSessionConfiguration sessionConfig = new SmppSessionConfiguration();
+
+		sessionConfig.setType(SmppBindType.TRANSCEIVER);
+		sessionConfig.setHost("127.0.0.1");
+		sessionConfig.setPort(2775);
+		sessionConfig.setSystemId("smppclient1");
+		sessionConfig.setPassword("password");
+
+		try {
+			SmppSession session = client.bind(sessionConfig);
+
+			SubmitSm sm = createSubmitSm("Test", "79111234567", "Привет землянин!", "UCS-2");
+
+			System.out.println("Try to send message");
+
+			session.submit(sm, TimeUnit.SECONDS.toMillis(60));
+
+			System.out.println("Message sent");
+
+			System.out.println("Wait 10 seconds");
+
+			TimeUnit.SECONDS.sleep(10);
+
+			System.out.println("Destroy session");
+
+			session.close();
+			session.destroy();
+
+			System.out.println("Destroy client");
+
+			client.destroy();
+
+			System.out.println("Bye!");
+		} catch (SmppTimeoutException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (SmppChannelException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (SmppBindException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (UnrecoverablePduException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (InterruptedException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (RecoverablePduException ex) {
+			Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+		}
+	}
+
+	public static SubmitSm createSubmitSm(String src, String dst, String text, String charset) throws SmppInvalidArgumentException {
+		SubmitSm sm = new SubmitSm();
+
+		// For alpha numeric will use
+		// TON=5
+		// NPI=0
+		sm.setSourceAddress(new Address((byte)5, (byte)0, src));
+
+		// For national numbers will use
+		// TON=1
+		// NPI=1
+		sm.setDestAddress(new Address((byte)1, (byte)1, dst));
+
+		// Set datacoding to UCS-2
+		sm.setDataCoding((byte)8);
+
+		// Encode text
+		sm.setShortMessage(CharsetUtil.encode(text, charset));
+
+		return sm;
+	}
+}
+```
+
+Запустим проект и посмотрим на вывод:
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
+...
+Try to send message
+Message sent
+Wait 10 seconds
+Destroy session
+Destroy client
+Bye!
+...
+```
+
+Данный текст свидетельствует о том, что сообщение было отправлено, на отправку был получен положительный SUBMIT_SM_RESP, сессия была закрыта и smpp-клиент был закрыт успешно.
+
+В консоле SMPPsim можно увидеть следующие строки:
+```
+2013.06.12 13:02:11 244 INFO    14 : Standard SUBMIT_SM:
+2013.06.12 13:02:11 244 INFO    14 Hex dump (80) bytes:
+2013.06.12 13:02:11 244 INFO    14 00000050:00000004:00000000:00000002:
+2013.06.12 13:02:11 245 INFO    14 00050054:65737400:01013739:31313132:
+2013.06.12 13:02:11 245 INFO    14 33343536:37000000:00000000:00080020:
+2013.06.12 13:02:11 245 INFO    14 041F0440:04380432:04350442:00200437:
+2013.06.12 13:02:11 245 INFO    14 0435043C:043B044F:043D0438:043D0021:
+2013.06.12 13:02:11 245 INFO    14 
+2013.06.12 13:02:11 246 INFO    14 cmd_len=80,cmd_id=4,cmd_status=0,seq_no=2,service_type=,source_addr_ton=5
+2013.06.12 13:02:11 246 INFO    14 source_addr_npi=0,source_addr=Test,dest_addr_ton=1,dest_addr_npi=1
+2013.06.12 13:02:11 246 INFO    14 dest_addr=79111234567,esm_class=0,protocol_ID=0,priority_flag=0
+2013.06.12 13:02:11 246 INFO    14 schedule_delivery_time=,validity_period=,registered_delivery_flag=0
+2013.06.12 13:02:11 246 INFO    14 replace_if_present_flag=0,data_coding=8,sm_default_msg_id=0,sm_length=32
+2013.06.12 13:02:11 246 INFO    14 short_message=@825B 75<;O=8=!
+2013.06.12 13:02:11 247 INFO    14  
+2013.06.12 13:02:11 247 INFO    14 Validity period is not set: defaulting to 5 minutes from now
+2013.06.12 13:02:11 247 INFO    14 Generated default validity period=130612130711000+
+2013.06.12 13:02:11 248 INFO    14 :SUBMIT_SM_RESP:
+2013.06.12 13:02:11 248 INFO    21 Assessing state of 1 messages in the OutboundQueue
+2013.06.12 13:02:11 248 INFO    14 Hex dump (18) bytes:
+2013.06.12 13:02:11 248 INFO    14 00000012:80000004:00000000:00000002:
+2013.06.12 13:02:11 248 INFO    14 3300
+2013.06.12 13:02:11 249 INFO    14 cmd_len=0,cmd_id=-2147483644,cmd_status=0,seq_no=2,message_id=3
+```
+
+Что свидетельствует об успешной обработке сообщения SMPPsim'ом.
