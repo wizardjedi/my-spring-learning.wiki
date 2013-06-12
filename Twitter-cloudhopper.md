@@ -99,3 +99,43 @@ try {
 	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
 }
 ```
+
+
+После того как сессия создана можно приступать к отправке сообщения. Для создания объекта сообщения реализуем метод `createSubmitSm`, который будет собирать SubmitSm в соответствии с переданными параметрами.
+
+Тогда отправка сообщения будет иметь вид:
+```java
+SubmitSm sm = createSubmitSm("Test", "79111234567", "Привет землянин!", "UCS-2");
+
+session.submit(sm, TimeUnit.SECONDS.toMillis(60));
+```
+
+`createSubmitSm` создаёт объект типа `SubmitSm`: в качестве имени отправителя используется строка `Test`, в качестве получателя `79111234567`, а текст сообщения (`Привет землянин!`) будет закодирован в кодировке UCS2.
+
+Таймаут на операцию submit установим равным 60 секундам.
+
+Рассмотрим метод `createSubmitSm`.
+
+```java
+public static SubmitSm createSubmitSm(String src, String dst, String text, String charset) throws SmppInvalidArgumentException {
+	SubmitSm sm = new SubmitSm();
+
+	// For alpha numeric will use
+	// TON=5
+	// NPI=0
+	sm.setSourceAddress(new Address((byte)5, (byte)0, src));
+
+	// For national numbers will use
+	// TON=1
+	// NPI=1
+	sm.setDestAddress(new Address((byte)1, (byte)1, dst));
+
+	// Set datacoding to UCS-2
+	sm.setDataCoding((byte)8);
+
+	// Encode text
+	sm.setShortMessage(CharsetUtil.encode(text, charset));
+
+	return sm;
+}
+```
