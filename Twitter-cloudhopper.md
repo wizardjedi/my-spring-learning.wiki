@@ -391,3 +391,56 @@ Bye!
 Из вывода видно, что cloudhopper логирует отправки пакетов, а так же hex dump содержимого пакетов.
 
 Код приложения лежит в ветке pres_0_9_2 по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_2 .
+
+# Обработка поступающих пакетов
+
+Для обработки поступающих пакетов необходимо реализовать специализированный класс, который реализует интерфейс `SmppSessionHandler`.
+
+Для начала переведём всё логирование на slf4jи отключим внутреннее логирование cloudhoper.
+
+Отключим логирование пакетов и логирование hex-дампов пакетов.
+
+```java
+LoggingOptions loggingOptions = new LoggingOptions();
+
+loggingOptions.setLogPdu(false);
+loggingOptions.setLogBytes(false);
+
+sessionConfig.setLoggingOptions(loggingOptions);
+```
+
+Реализуем отображение пришедших пакетов DELIVER_SM. Для этого реализуем собственный обработчик сессии.
+
+App.java
+```java
+...
+SmppSession session = client.bind(sessionConfig, new MySmppSessionHandler());
+...
+```
+
+создадим класс обработчика сессии.
+
+```java
+public class MySmppSessionHandler extends DefaultSmppSessionHandler {
+	public static Logger log = LoggerFactory.getLogger(MySmppSessionHandler.class);
+
+	@Override
+	public PduResponse firePduRequestReceived(PduRequest pduRequest) {
+		if (
+			pduRequest.isRequest()
+			&& pduRequest.getClass() == DeliverSm.class
+		) {
+			log.debug("Got DELIVER_SM");
+
+			DeliverSm dlr = (DeliverSm)pduRequest;
+
+			log.debug("Msg id={}", dlr.getOptionalParameter(SmppConstants.TAG_RECEIPTED_MSG_ID));
+			log.debug("Status={}", dlr.getOptionalParameter(SmppConstants.TAG_MSG_STATE));
+
+			return pduRequest.createResponse();
+		}
+
+		return super.firePduRequestReceived(pduRequest);
+	}
+}
+```
