@@ -387,3 +387,7 @@ Destroy client
 Bye!
 ...
 ```
+
+Из вывода видно, что cloudhopper логирует отправки пакетов, а так же hex dump содержимого пакетов.
+
+Код приложения лежит в ветке pres_0_9_2 по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_2 .
