@@ -444,3 +444,36 @@ public class MySmppSessionHandler extends DefaultSmppSessionHandler {
 	}
 }
 ```
+
+Данный обработчик расширяет стандартный обработчик и переопределяет метод, который вызывается в случае, если  поступил пакет.
+
+Обработчик проверяет тип пакета и, если это DELIVIR_SM, то логирует TLV с ID сообщения и статусом.
+
+Но отчёты о доставки будут отправляться только в том случае, если отчёт о доставке был запрошен. Поэтому добавим в метод `createSubmitSm` запрос на получение отчёта о доставке.
+
+```java
+//We would like to get delivery receipt
+sm.setRegisteredDelivery((byte)1);
+```
+
+После этого можно собрать приложение и посмотреть на вывод.
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
+...
+2013-06-12 14:47:27;W;com.cloudhopper.smpp.impl.DefaultSmppClient;Session configuration did not have a name set - skipping threadRenamer in pipeline
+2013-06-12 14:47:27;D;com.a1systems.App;Try to send message
+2013-06-12 14:47:27;D;com.a1systems.App;Message sent
+2013-06-12 14:47:27;D;com.a1systems.App;Wait 10 seconds
+2013-06-12 14:47:32;D;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-12 14:47:32;D;com.a1systems.MySmppSessionHandler;Msg id=receipted_message_id: 0x001E 0x0003 [313400]
+2013-06-12 14:47:32;D;com.a1systems.MySmppSessionHandler;Status=message_state: 0x0427 0x0001 [02]
+2013-06-12 14:47:37;D;com.a1systems.App;Destroy session
+2013-06-12 14:47:37;I;com.cloudhopper.smpp.impl.DefaultSmppSession;Successfully closed
+2013-06-12 14:47:37;D;com.cloudhopper.smpp.impl.DefaultSmppSession;Unbind/close was requested, ignoring channelClosed event
+2013-06-12 14:47:37;D;com.a1systems.App;Destroy client
+2013-06-12 14:47:37;D;com.a1systems.App;Bye!
+```
+
+Логирование пакетов не производится, но при получении DELIVER_SM после отправки срабатывает наш обработчик, который отвечает успешным DELIVER_SM_RESP'ом и логирует отчёт о доставке.
+
+Изменённое приложение доступно по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_3 ветка pres_0_9_3.
