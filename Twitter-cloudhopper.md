@@ -80,3 +80,22 @@ sessionConfig.setPort(2775);
 sessionConfig.setSystemId("smppclient1");
 sessionConfig.setPassword("password");
 ```
+
+После того как были установлены данные конфигурации можно провести операцию `bind`.
+Метод `bind` может генерировать ряд исключений, которые необходимо обработать. В нашем случае, вся обработка будет сводиться к печати исключения на консоль. В качестве результата, в случае успешной попытки bind'а, smpp-клиент возвращает объект сессии, в рамках которой и можно посылать PDU.
+
+```java
+try {
+	SmppSession session = client.bind(sessionConfig);
+} catch (SmppTimeoutException ex) {
+	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+} catch (SmppChannelException ex) {
+	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+} catch (SmppBindException ex) {
+	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+} catch (UnrecoverablePduException ex) {
+	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+} catch (InterruptedException ex) {
+	Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
+}
+```
