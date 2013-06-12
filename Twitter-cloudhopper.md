@@ -345,27 +345,6 @@ pom.xml
 
 logbacl.xml
 ```xml
-
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
@@ -388,7 +367,7 @@ logbacl.xml
 </configuration>
 ```
 
-перезапустим приложение и посмотри на вывод.
+Перезапустим приложение и посмотри на вывод.
 
 ```
 $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
