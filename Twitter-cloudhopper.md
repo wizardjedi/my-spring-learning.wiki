@@ -139,3 +139,14 @@ public static SubmitSm createSubmitSm(String src, String dst, String text, Strin
 	return sm;
 }
 ```
+
+После отправки сообщения необходимо корректно завершить сессию и закрыть клиент.
+
+```java
+TimeUnit.SECONDS.sleep(10);
+
+session.close();
+session.destroy();
+
+client.destroy();
+```
