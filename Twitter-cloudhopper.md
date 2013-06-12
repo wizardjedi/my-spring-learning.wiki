@@ -5,3 +5,11 @@ Twitter Cloudhopper - это набор библиотек для работы �
  * https://github.com/twitter/cloudhopper-commons-util
  * https://github.com/twitter/cloudhopper-commons-charset
  * https://github.com/twitter/cloudhopper-commons-gsm
+
+Данные библиотеки присутствуют в основном репозитории Maven.
+
+В качестве SMPP-сервера будем использовать SMPPsim от Selenium Software http://www.seleniumsoftware.com/downloads.html
+
+# Создание простейшего SMPP-клиента
+
+Создадим простой SMPP-клиент, который будет уметь создавать подключение к SMPP-сервера и отправлять одно сообщение с помощью пакета SUBMIT_SM.
