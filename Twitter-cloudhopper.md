@@ -293,3 +293,118 @@ Bye!
 ```
 
 Что свидетельствует об успешной обработке сообщения SMPPsim'ом.
+
+# Добавление логирования событий
+
+Cloudhopper уже содержит в себе логирование операций через slf4j, поэтому для включения логирования достаточно добавить в зависимости slf4j и logback.
+
+pom.xml
+```xml
+<properties>
+	<slf4j.version>1.7.5</slf4j.version>
+	<logback.version>1.0.13</logback.version>
+</properties>
+ 
+<dependencies>
+	<!-- logback -->
+	<dependency>
+		<groupId>ch.qos.logback</groupId>
+		<artifactId>logback-core</artifactId>
+		<version>${logback.version}</version>
+	</dependency>
+	<dependency>
+		<groupId>ch.qos.logback</groupId>
+		<artifactId>logback-classic</artifactId>
+		<version>${logback.version}</version>
+	</dependency>
+	<dependency>
+		<groupId>ch.qos.logback</groupId>
+		<artifactId>logback-access</artifactId>
+		<version>${logback.version}</version>
+	</dependency>
+ 
+	<!-- SLF4J -->
+	<dependency>
+		<groupId>org.slf4j</groupId>
+		<artifactId>jcl-over-slf4j</artifactId>
+		<version>${slf4j.version}</version>
+	</dependency>
+	<dependency>
+		<groupId>org.slf4j</groupId>
+		<artifactId>jul-to-slf4j</artifactId>
+		<version>${slf4j.version}</version>
+	</dependency>
+	<dependency>
+		<groupId>org.slf4j</groupId>
+		<artifactId>slf4j-api</artifactId>
+		<version>${slf4j.version}</version>
+		<type>jar</type>
+	</dependency>
+</dependencies>
+```
+
+logbacl.xml
+```xml
+
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<contextListener class="ch.qos.logback.classic.jul.LevelChangePropagator">
+		<resetJUL>true</resetJUL>
+	</contextListener>
+ 
+	<jmxConfigurator />
+ 
+	<appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%.-19date;%.-1level;%logger;%msg%n</pattern>
+		</encoder>
+	</appender>
+ 
+	<logger name="org.springframework" level="info" />
+ 
+	<root level="debug">
+		<appender-ref ref="console" />
+	</root>
+</configuration>
+```
+
+перезапустим приложение и посмотри на вывод.
+
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
+...
+2013-06-12 13:19:02;W;com.cloudhopper.smpp.impl.DefaultSmppClient;Session configuration did not have a name set - skipping threadRenamer in pipeline
+2013-06-12 13:19:02;I;com.cloudhopper.smpp.impl.DefaultSmppSession;sync send PDU: (bind_transceiver: 0x0000002A 0x00000009 0x00000000 0x00000001) (body: systemId [smppclient1] password [password] systemType [] interfaceVersion [0x34] addressRange (0x00 0x00 [])) (opts: )
+2013-06-12 13:19:02;I;com.cloudhopper.smpp.impl.DefaultSmppSession;received PDU: (bind_transceiver_resp: 0x00000018 0x80000009 0x00000000 0x00000001 result: "OK") (body: systemId [SMPPSim]) (opts: )
+Try to send message
+2013-06-12 13:19:02;I;com.cloudhopper.smpp.impl.DefaultSmppSession;sync send PDU: (submit_sm: 0x00000050 0x00000004 0x00000000 0x00000002) (body: (serviceType [] sourceAddr [0x05 0x00 [Test]] destAddr [0x01 0x01 [79111234567]] esmCls [0x00] regDlvry [0x00] dcs [0x08] message [041F04400438043204350442002004370435043C043B044F043D0438043D0021])) (opts: )
+2013-06-12 13:19:02;I;com.cloudhopper.smpp.impl.DefaultSmppSession;received PDU: (submit_sm_resp: 0x00000012 0x80000004 0x00000000 0x00000002 result: "OK") (body: (messageId [4])) (opts: )
+Message sent
+Wait 10 seconds
+Destroy session
+2013-06-12 13:19:12;I;com.cloudhopper.smpp.impl.DefaultSmppSession;Successfully closed
+2013-06-12 13:19:12;D;com.cloudhopper.smpp.impl.DefaultSmppSession;Unbind/close was requested, ignoring channelClosed event
+Destroy client
+Bye!
+...
+```
