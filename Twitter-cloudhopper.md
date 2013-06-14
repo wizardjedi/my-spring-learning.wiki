@@ -477,3 +477,126 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
 Логирование пакетов не производится, но при получении DELIVER_SM после отправки срабатывает наш обработчик, который отвечает успешным DELIVER_SM_RESP'ом и логирует отчёт о доставке.
 
 Изменённое приложение доступно по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_3 ветка pres_0_9_3.
+
+# Отправка сообщений в асинхронном режиме
+
+Рассмотренный способ отправки сообщений в прошлом разделе является блокирующим, то есть пока не будет получен ответ от SMSc или пока не будет достигнут предел по времени ожидания (таймаут) вызывающий поток будет заблокирован. Существует возможность отправлять сообщения не блокируя выызвающий поток. Для этого используется метод `sendRequestPdu()`, который принимает пакет на отправку, таймаут и признак синхронности отправки, а возвращает объект типа `WindowFuture`. Остановимся на каждом параметре подробнее:
+ * пакет на отправку - пакет, который предполагается отправить
+ * таймаут - максимальное время ожидание ответа на запроса
+ * признак синхронности - `true`, если поток желает получить ответ на запрос и обработать его, `false` - если предполагается обработка в `SmppSessionHandler::fireExpectedPduResponseReceived`
+
+Исходя из архитектуры приложения можно выбрать любой из типов отправки.
+
+Рассмотрим на примере. Модифицируем наш предыдущим пример так, чтобы проиллюстрировать все 3 способа отправки сообщений.
+
+```java
+SubmitSm sm = createSubmitSm("Test", "79111234567", "Привет землянин!", "UCS-2");
+
+log.debug("Try to send message 1");
+
+SubmitSmResp ssmr = session.submit(sm, TimeUnit.SECONDS.toMillis(60));
+
+log.debug("Got response 1 {}", ssmr);
+
+log.debug("Try to send message 2");
+
+WindowFuture<Integer, PduRequest, PduResponse> future = session.sendRequestPdu(sm, TimeUnit.SECONDS.toMillis(60), true);
+
+while (!future.isDone()) {
+	log.debug("Not done Succes is {}", future.isSuccess());
+}
+
+log.debug("Got response 2 {}", future.getResponse());
+
+log.debug("Done Succes status is {}", future.isSuccess());
+log.debug("Response time is {}", future.getAcceptToDoneTime());
+
+log.debug("Try to send message 3");
+
+WindowFuture<Integer, PduRequest, PduResponse> future2 = session.sendRequestPdu(sm, TimeUnit.SECONDS.toMillis(60), false);
+
+while (!future2.isDone()) {
+	log.debug("Not done Succes is {}", future2.isSuccess());
+}
+
+log.debug("Got response 3 {}", future2.getResponse());
+
+log.debug("Done Succes status is {}", future2.isSuccess());
+log.debug("Response time is {}", future2.getAcceptToDoneTime());
+
+log.debug("Wait 10 seconds");
+```
+
+Добавим обработку поступления ответа на запрос в `SessionHandler`.
+
+```java
+@Override
+public void fireExpectedPduResponseReceived(PduAsyncResponse pduAsyncResponse) {
+	if (pduAsyncResponse.getResponse().getClass() == SubmitSmResp.class) {
+		SubmitSmResp ssmr = (SubmitSmResp)pduAsyncResponse.getResponse();
+
+		log.debug("Got response with MSG ID={} for seqnum={}", ssmr.getMessageId(), ssmr.getSequenceNumber());
+	}
+}
+```
+
+Запустим приложение и посмотрим на вывод:
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
+...
+2013-06-14 17:36:16;W;com.a1systems.App.main();com.cloudhopper.smpp.impl.DefaultSmppClient;Session configuration did not have a name set - skipping threadRenamer in pipeline
+2013-06-14 17:36:16;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:16;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:16;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:16;D;com.a1systems.App.main();com.a1systems.App;Try to send message 1
+2013-06-14 17:36:21;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:21;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:21;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Got response 1 (submit_sm_resp: 0x00000013 0x80000004 0x00000000 0x00000002 result: "OK") (body: (messageId [20])) (opts: )
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Try to send message 2
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+...
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Got response 2 (submit_sm_resp: 0x00000013 0x80000004 0x00000000 0x00000002 result: "OK") (body: (messageId [21])) (opts: )
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Done Succes status is true
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Response time is 9
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Try to send message 3
+...
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+...
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Not done Succes is false
+2013-06-14 17:36:26;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got response with MSG ID=22 for seqnum=2
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Got response 3 (submit_sm_resp: 0x00000013 0x80000004 0x00000000 0x00000002 result: "OK") (body: (messageId [22])) (opts: )
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Done Succes status is true
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Response time is 11
+2013-06-14 17:36:26;D;com.a1systems.App.main();com.a1systems.App;Wait 10 seconds
+2013-06-14 17:36:27;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:27;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:27;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:36;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got DELIVER_SM
+2013-06-14 17:36:36;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Msg id=null
+2013-06-14 17:36:36;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Status=null
+2013-06-14 17:36:36;D;com.a1systems.App.main();com.a1systems.App;Destroy session
+2013-06-14 17:36:36;I;com.a1systems.App.main();com.cloudhopper.smpp.impl.DefaultSmppSession;Successfully closed
+2013-06-14 17:36:36;D;New I/O  worker #1;com.cloudhopper.smpp.impl.DefaultSmppSession;Unbind/close was requested, ignoring channelClosed event
+2013-06-14 17:36:36;D;com.a1systems.App.main();com.a1systems.App;Destroy client
+2013-06-14 17:36:36;D;com.a1systems.App.main();com.a1systems.App;Bye! 
+```
+
+Часть строк вида `Not done Succes is false` опущена в выводе, но данный вывод хорошо иллюстрирует, что поток был заблокирован только при первом вызове, а для второго и третьего вызова обработка потока продолжалась. Кроме того, видно, что `SessionHandler` работает в потоке `New I/O  worker #1` и в случае с отправкой №3 ответ от SMSc был обработан `SessionHandler`ом в потоке `New I/O  worker #1`.
+
+Репозиторий проекта расположен в ветке pres_0_9_4 по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_4.
