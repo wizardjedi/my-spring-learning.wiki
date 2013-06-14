@@ -24,7 +24,7 @@
   * [[Apache Camel]] (0%)
   * [[Netty]] (0%)
   * [[Grails]] (0%)
-  * [[Twitter cloudhopper]] (5%)
+  * [[Twitter cloudhopper]] (10%)
 * Сборка
   * [[Сборка проекта с разделением по профилям]] (100%)
   * [[Работа с модулями Maven]] (100%)
