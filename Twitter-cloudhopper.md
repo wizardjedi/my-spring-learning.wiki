@@ -600,3 +600,82 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
 Часть строк вида `Not done Succes is false` опущена в выводе, но данный вывод хорошо иллюстрирует, что поток был заблокирован только при первом вызове, а для второго и третьего вызова обработка потока продолжалась. Кроме того, видно, что `SessionHandler` работает в потоке `New I/O  worker #1` и в случае с отправкой №3 ответ от SMSc был обработан `SessionHandler`ом в потоке `New I/O  worker #1`.
 
 Репозиторий проекта расположен в ветке pres_0_9_4 по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_4.
+
+# Создание собственных объектов запроса
+
+Мы научились создавать объекты запроса и отправлять их асинхронно, но как, например, отличить один пакет от другого.
+Для этого в классе `Pdu` предусмотрено поле типа `Object`, которое повзоляет указывать или читать объект ссылки с помощью методов `setReferenceObject()` и `getReferenceObject()`.
+
+Рассмотрим как можно переписать методы, чтобы указывать объект связи.
+
+Добавим метод помощник для логирования.
+```java
+private static void log(WindowFuture<Integer, PduRequest, PduResponse> future) {
+	SubmitSm req = (SubmitSm)future.getRequest();
+	SubmitSmResp resp = (SubmitSmResp)future.getResponse();
+
+	log.debug("Got response with MSG ID={} for APPID={}", resp.getMessageId(), req.getReferenceObject());
+}
+```
+
+и внесём изменения в код отправки:
+```java
+SubmitSm sm1 = createSubmitSm("Test", "79111234567", "Привет землянин!", "UCS-2");
+
+log.debug("Try to send message");
+
+sm1.setReferenceObject("Hello1");
+
+WindowFuture<Integer, PduRequest, PduResponse> future = session.sendRequestPdu(sm1, TimeUnit.SECONDS.toMillis(60), false);
+
+SubmitSm sm2 = createSubmitSm("Test", "79111234567", "Привет землянин!", "UCS-2");
+
+sm2.setReferenceObject("Hello2");
+
+WindowFuture<Integer, PduRequest, PduResponse> future2 = session.sendRequestPdu(sm2, TimeUnit.SECONDS.toMillis(60), false);
+
+while (
+	!future2.isDone()
+	|| !future.isDone()
+) {
+	log.debug("Not done");
+}
+
+log(future);
+log(future2);
+```
+
+и также изменения в `SessionHandler`.
+
+```java
+@Override
+public void fireExpectedPduResponseReceived(PduAsyncResponse pduAsyncResponse) {
+	if (pduAsyncResponse.getResponse().getClass() == SubmitSmResp.class) {
+		SubmitSm req = (SubmitSm)pduAsyncResponse.getRequest();
+		log.debug("Got response for APPID={}", req.getReferenceObject());
+
+		SubmitSmResp ssmr = (SubmitSmResp)pduAsyncResponse.getResponse();
+
+		log.debug("Got response with MSG ID={} for seqnum={}", ssmr.getMessageId(), ssmr.getSequenceNumber());
+	}
+}
+```
+
+Запустим приложение и посмотрим на вывод:
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.App
+...
+2013-06-14 18:07:33;D;com.a1systems.App.main();com.a1systems.App;Try to send message
+2013-06-14 18:07:43;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got response for APPID=Hello1
+2013-06-14 18:07:43;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got response with MSG ID=32 for seqnum=2
+...
+2013-06-14 18:07:43;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got response for APPID=Hello2
+2013-06-14 18:07:43;D;New I/O  worker #1;com.a1systems.MySmppSessionHandler;Got response with MSG ID=33 for seqnum=3
+...
+2013-06-14 18:07:43;D;com.a1systems.App.main();com.a1systems.App;Got response with MSG ID=32 for APPID=Hello1
+2013-06-14 18:07:43;D;com.a1systems.App.main();com.a1systems.App;Got response with MSG ID=33 for APPID=Hello2
+```
+
+Как видно из вывода можно обращаться к объекту связи из любого места и получать соответствующий объект. В нашем случае объектом связи была строка, но в общем случае это может быть любой объект.
+
+Пример приложения доступен в ветке pres_0_9_5 по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_9_5.
