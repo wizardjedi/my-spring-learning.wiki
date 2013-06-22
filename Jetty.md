@@ -438,7 +438,7 @@ web.xml
 ">
 	<mvc:annotation-driven  />
 
-	<context:component-scan base-package="com.a1.jetty" />
+	<context:component-scan base-package="com.a1systems.base_jetty" />
 
 	<bean class="org.springframework.web.servlet.view.UrlBasedViewResolver" id="tilesViewResolver">
 		<property name="viewClass" value="org.springframework.web.servlet.view.tiles3.TilesView" />
