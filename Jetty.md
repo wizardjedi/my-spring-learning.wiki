@@ -567,6 +567,11 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
  * tiles-extras-jsp.tld
  * tiles-jsp.tld
 
+tld файлы необходимо скопировать из соответствующих jar-архивов из директории `META-INF/tld`:
+ * jstl-1.2.jar
+ * spring-webmvc-3.2.3.RELEASE.jar
+ * tiles-jsp-3.0.1.jar
+
 Теперь необходимо переписать директивы подключения taglib на относительные пути:
 ```jsp
 <%@taglib uri="/WEB-INF/tld/c.tld" prefix="c" %>
