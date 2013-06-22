@@ -288,9 +288,13 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 2013-06-22 10:51:57.537 INFO  o.e.j.s.n.NetworkTrafficSelectChannelConnector - Started NetworkTrafficSelectChannelConnector@73520584{HTTP/1.1}{0.0.0.0:9090}
 ```
 
-И перейдём в браузера по адресу http://127.0.0.1:9090/
+И перейдём в браузере по адресу http://127.0.0.1:9090/
 
 ![jetty screenshot](images/jetty/base_jetty_0.png)
+
+То есть web-сервер запущен и работает на порту 9090, но нет контента для отображения.
+
+Репозиторий находится по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_1 ветка pres_0_10_1
 
 # Запуск встроенного Jetty (embedded jetty)
 
