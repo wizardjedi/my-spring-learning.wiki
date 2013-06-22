@@ -347,8 +347,113 @@ server.join();
 ```
 
 Запустим приложение.
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
+...
+java.lang.reflect.InvocationTargetException
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:57)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:601)
+	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:297)
+	at java.lang.Thread.run(Thread.java:722)
+Caused by: java.lang.NullPointerException
+	at com.a1systems.base_jetty.App.main(App.java:25)
+	... 6 more
+```
 
+Исключение говорит о том, что на этапе определения пути к ресурсу произошла ошибка.
+Создадим директорию `src/main/resources/webapp/WEB-INF`, в которой создадим файл `web.xml` и снова запустим приложение.
 
+web.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+</root>
+```
+
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
+...
+2013-06-22 11:23:52.655 INFO  org.eclipse.jetty.server.Server - jetty-9.0.3.v20130506
+2013-06-22 11:23:52.775 INFO  o.e.j.server.handler.ContextHandler - Started o.e.j.w.WebAppContext@35aa1453{/,file:/home/wiz/TRASH/myspringlearning/target/classes/webapp/,AVAILABLE}
+2013-06-22 11:23:52.790 INFO  o.e.j.s.n.NetworkTrafficSelectChannelConnector - Started NetworkTrafficSelectChannelConnector@35d858d9{HTTP/1.1}{0.0.0.0:9090}
+```
+
+web-сервер запустился. Посмотрим результат в браузере.
+
+![jetty screenshot](images/jetty/base_jetty_1.png)
+![jetty screenshot](images/jetty/base_jetty_2.png)
+
+Пока в jetty не настроены Spring MVC сервлет. Для этого необходимо внести изменения в web.xml.
+
+Добавим стандартную конфигурацию Sping MVC.
+
+web.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="3.0" xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
+	<!-- Main servlet -->
+	<servlet>
+		<servlet-name>default</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>default</servlet-name>
+		<url-pattern>/</url-pattern>
+	</servlet-mapping>
+</web-app>
+```
+
+Теперь добавим файл `webapp/WEB-INF/default-servlet.xml` с настройками Spring MVC DispatcherServlet.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:p="http://www.springframework.org/schema/p"
+	   xmlns:c="http://www.springframework.org/schema/c"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xmlns:task="http://www.springframework.org/schema/task"
+	   xmlns:tx="http://www.springframework.org/schema/tx"
+	   xmlns:util="http://www.springframework.org/schema/util"
+	   xmlns:security="http://www.springframework.org/schema/security"
+	   xmlns:mvc="http://www.springframework.org/schema/mvc"
+	   xsi:schemaLocation="http://www.springframework.org/schema/beans
+			http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://www.springframework.org/schema/task
+			http://www.springframework.org/schema/task/spring-task.xsd
+			http://www.springframework.org/schema/tx
+			http://www.springframework.org/schema/tx/spring-tx.xsd
+			http://www.springframework.org/schema/context
+			http://www.springframework.org/schema/context/spring-context.xsd
+			http://www.springframework.org/schema/util
+			http://www.springframework.org/schema/util/spring-util.xsd
+			http://www.springframework.org/schema/security
+			http://www.springframework.org/schema/security/spring-security.xsd
+			http://www.springframework.org/schema/mvc
+			http://www.springframework.org/schema/mvc/spring-mvc.xsd
+">
+	<mvc:annotation-driven  />
+
+	<context:component-scan base-package="com.a1.jetty" />
+
+	<bean class="org.springframework.web.servlet.view.UrlBasedViewResolver" id="tilesViewResolver">
+		<property name="viewClass" value="org.springframework.web.servlet.view.tiles3.TilesView" />
+	</bean>
+
+	<bean class="org.springframework.web.servlet.view.tiles3.TilesConfigurer" id="tilesConfigurer">
+		<property name="definitions">
+			<list>
+				<value>/WEB-INF/layouts.xml</value>
+				<value>/WEB-INF/views/**/views.xml</value>
+			</list>
+		</property>
+	</bean>
+</beans>
+```
 
 # Запуск встроенного Jetty (embedded jetty)
 
