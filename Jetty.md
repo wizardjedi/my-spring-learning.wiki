@@ -248,6 +248,50 @@ pom.xml
 
 Репозиторий находится по адресу https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_0 ветка pres_0_10_0.
 
+# Запуск минимального jetty программно на порту 9090
+
+Теперь запустим jetty программно (без использования Spring). Для запуска jetty необходимо создать объект `Server` и передать ему в качестве параметра коннектор, отвечающий за принятие подключений. В нашем случае это будет `NetworkTrafficSelectChannelConnector`.
+
+```java
+package com.a1systems.base_jetty;
+
+import org.eclipse.jetty.server.Connector;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.nio.NetworkTrafficSelectChannelConnector;
+
+public class App
+{
+    public static void main( String[] args ) throws Exception
+    {
+        Server server = new Server();
+
+		NetworkTrafficSelectChannelConnector connector = new NetworkTrafficSelectChannelConnector(server);
+		connector.setPort(9090);
+		connector.setReuseAddress(true);
+
+		server.setConnectors(new Connector[]{connector});
+
+		server.start();
+		server.join();
+    }
+}
+```
+
+`server.start()` - запускает сервер, а `server.join()` ожидает завершения потока web-сервера.
+
+Соберём проект и посмотрим на вывод в браузере.
+
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
+...
+2013-06-22 10:51:57.505 INFO  org.eclipse.jetty.server.Server - jetty-9.0.3.v20130506
+2013-06-22 10:51:57.537 INFO  o.e.j.s.n.NetworkTrafficSelectChannelConnector - Started NetworkTrafficSelectChannelConnector@73520584{HTTP/1.1}{0.0.0.0:9090}
+```
+
+И перейдём в браузера по адресу http://127.0.0.1:9090/
+
+![jetty screenshot](images/jetty/base_jetty_0.png)
+
 # Запуск встроенного Jetty (embedded jetty)
 
 !TODO!
