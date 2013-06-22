@@ -556,6 +556,68 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 
 Репозиторий находится по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_2 ветка pres_0_10_2
 
+# Добавление возможности запуска jetty из jar-архива и добавление библиотек тэгов
+
+В прошлом примере мы создали пример с поддержкой JSP и tiles, но к сожалению пример работает только при запуске через maven и отказывается работать при запуске через `java -jar`. Необходимо провести ряд работ для того, чтобы заставить работать пример при упаковке в jar-архив.
+
+При запуске из jar директива `<%@taglib uri="..." prefix="..." %>` приводит к исключению, если указан URI в абсолютном формате. Поэтому необходимо создать директорию `WEB-INF/tld`, где разместить все используемые TLD-файлы. В нашем случае это будут:
+ * c.tld
+ * spring-form.tld
+ * spring.tld
+ * tiles-extras-jsp.tld
+ * tiles-jsp.tld
+
+Теперь необходимо переписать директивы подключения taglib на относительные пути:
+```jsp
+<%@taglib uri="/WEB-INF/tld/c.tld" prefix="c" %>
+<%@taglib uri="/WEB-INF/tld/spring.tld" prefix="spring" %>
+<%@taglib uri="/WEB-INF/tld/spring-form.tld" prefix="form" %>
+```
+
+Изменим код JSP-страницы:
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"%>
+
+<%@taglib uri="/WEB-INF/tld/c.tld" prefix="c" %>
+<%@taglib uri="/WEB-INF/tld/spring.tld" prefix="spring" %>
+<%@taglib uri="/WEB-INF/tld/spring-form.tld" prefix="form" %>
+
+Time is ${var1}
+
+<c:if test="${var1 != null }"><div>Test JSTL</div></c:if>
+
+<form:form modelAttribute="item" method="POST">
+	<form:input path="name" /><br />
+	<input type="submit" value="send" />
+</form:form>
+```
+
+Код контроллера:
+```java
+@Controller
+public class MainController {
+
+	public static class Cls {
+		protected  String name;
+
+		public String getName() {
+			return name;
+		}
+
+		public void setName(String name) {
+			this.name = name;
+		}
+	}
+
+	@RequestMapping("/")
+	public String main(@ModelAttribute("item") Cls a, Model ui) {
+		ui.addAttribute("var1", (new Date()).toString()+a.getName());
+
+		return "def/def";
+	}
+}
+```
+
 # Запуск встроенного Jetty (embedded jetty)
 
 !TODO!
