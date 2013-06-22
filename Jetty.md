@@ -622,6 +622,75 @@ public class MainController {
 
 Репозиторий проекта располагается по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_3 ветка pres_0_10_3
 
-# Запуск встроенного Jetty (embedded jetty)
+# Запуск встроенного Jetty (embedded jetty) с помощью Spring context
 
-!TODO!
+Мы научились запускать встроенный jetty программно, теперь добьёмся запуска с помощью Spring application context.
+
+Перенесём код создания jetty в spring context.
+
+application-context.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	   xmlns:context="http://www.springframework.org/schema/context"
+	   xsi:schemaLocation="
+http://www.springframework.org/schema/beans
+http://www.springframework.org/schema/beans/spring-beans.xsd
+http://www.springframework.org/schema/context
+http://www.springframework.org/schema/context/spring-context.xsd"
+>
+	<bean id="server" class="org.eclipse.jetty.server.Server" init-method="start" destroy-method="stop">
+		<property name="connectors">
+			<list>
+				<bean id="connector" class="org.eclipse.jetty.server.nio.NetworkTrafficSelectChannelConnector">
+					<constructor-arg name="server" ref="server" />
+					<property name="port" value="9090" />
+					<property name="idleTimeout" value="1000" />
+				</bean>
+			</list>
+		</property>
+		<property name="handler">
+			<bean id="handlers" class="org.eclipse.jetty.server.handler.HandlerCollection">
+				<property name="handlers">
+					<list>
+						<bean id="contexts" class="org.eclipse.jetty.server.handler.ContextHandlerCollection">
+							<property name="handlers">
+								<list>
+									<bean class="org.eclipse.jetty.webapp.WebAppContext">
+										<property name="contextPath" value="/"/>
+										<property name="resourceBase" value="#{T(java.lang.Thread).currentThread().getContextClassLoader().getResource('webapp').toExternalForm()}"/>
+									</bean>
+								</list>
+							</property>
+						</bean>
+					</list>
+				</property>
+			</bean>
+		</property>
+	</bean>
+</beans>
+```
+
+Единственным сложным моментов является настройка пути к ресурсам с помощью SpEL.
+Выражение `#{T(java.lang.Thread).currentThread().getContextClassLoader().getResource('webapp').toExternalForm()}` соответствует `Thread.currentThread().getContextClassLoader().getResource("webapp").toExternalForm()`.
+
+Добавим получение контекста в `App.java`.
+
+```java
+package com.a1systems.base_jetty;
+
+import org.springframework.context.support.GenericXmlApplicationContext;
+
+public class App
+{
+    public static void main( String[] args ) throws Exception
+    {
+		GenericXmlApplicationContext ctx = new GenericXmlApplicationContext("application-context.xml");
+    }
+}
+```
+
+Если пересобрать приложение, то встроенный сервер запускается через контекст Spring.
+
+Исходники по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_4 ветка pres_0_10_4.
