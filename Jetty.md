@@ -618,6 +618,10 @@ public class MainController {
 }
 ```
 
+Если запустить приложение через `mvn clean compile exec:java` или `java -jar ...`, то веб приложение будет работать в обоих случаях.
+
+Репозиторий проекта располагается по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_3 ветка pres_0_10_3
+
 # Запуск встроенного Jetty (embedded jetty)
 
 !TODO!
