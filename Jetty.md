@@ -455,6 +455,107 @@ web.xml
 </beans>
 ```
 
+Если запустить приложение, то получим ошибку DispatcherServlet'а о том, что не удаётся инициализировать apache tiles.
+
+```
+2013-06-22 11:32:00.900 ERROR o.s.web.servlet.DispatcherServlet - Context initialization failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'tilesConfigurer' defined in ServletContext resource [/WEB-INF/default-servlet.xml]: Invocation of init method failed; nested exception is java.lang.IllegalArgumentException: no URL for ServletContext resource [/WEB-INF/layouts.xml]
+```
+
+Добавим файл `webapp/WEB-INF/layouts.xml`
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+       "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+       "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+	<definition name="default" template="/WEB-INF/views/default.jsp">
+		<put-attribute name="body" value="IT works" />
+	</definition>
+
+	<definition name="*/*" extends="default">
+		<put-attribute name="body" value="/WEB-INF/views/{0}.jsp" />
+	</definition>
+</tiles-definitions>
+```
+
+Создадим директорию `webapp/WEB-INF/views/` и в ней 2 файла JSP-страниц.
+
+webapp/WEB-INF/views/default.jsp
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"%>
+
+<%@taglib uri="http://tiles.apache.org/tags-tiles" prefix="tiles" %>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+    <head>
+		<title></title>
+    </head>
+
+    <body>
+		<tiles:insertAttribute name="body" />
+	</body>
+</html>
+```
+
+Создадим простую jsp-страницу для вывода значения.
+
+webapp/WEB-INF/views/def/def.jsp
+```jsp
+<%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"%>
+
+Time is ${var1}
+```
+
+Теперь создадим простой контроллер для вывода текущей даты в JSP-страницу.
+
+```java
+package com.a1systems.base_jetty;
+
+import java.util.Date;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+public class MainController {
+
+	@RequestMapping("/")
+	public String main(Model ui) {
+		ui.addAttribute("var1", (new Date()).toString());
+
+		return "def/def";
+	}
+}
+```
+
+Запустим приложение:
+
+```
+$ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
+...
+2013-06-22 11:40:42.847 INFO  org.eclipse.jetty.server.Server - jetty-9.0.3.v20130506
+2013-06-22 11:40:43.035 INFO  / - Initializing Spring FrameworkServlet 'default'
+2013-06-22 11:40:43.035 INFO  o.s.web.servlet.DispatcherServlet - FrameworkServlet 'default': initialization started
+2013-06-22 11:40:43.053 INFO  o.s.w.c.s.XmlWebApplicationContext - Refreshing WebApplicationContext for namespace 'default-servlet': startup date [Sat Jun 22 11:40:43 MSK 2013]; root of context hierarchy
+2013-06-22 11:40:43.083 INFO  o.s.b.f.xml.XmlBeanDefinitionReader - Loading XML bean definitions from ServletContext resource [/WEB-INF/default-servlet.xml]
+2013-06-22 11:40:43.299 INFO  o.s.b.f.s.DefaultListableBeanFactory - Pre-instantiating singletons in org.springframework.beans.factory.support.DefaultListableBeanFactory@45b3f6ae: defining beans [mvcContentNegotiationManager,org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping#0,org.springframework.format.support.FormattingConversionServiceFactoryBean#0,org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter#0,org.springframework.web.servlet.handler.MappedInterceptor#0,org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver#0,org.springframework.web.servlet.mvc.annotation.ResponseStatusExceptionResolver#0,org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver#0,org.springframework.web.servlet.handler.BeanNameUrlHandlerMapping,org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter,org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter,mainController,org.springframework.context.annotation.internalConfigurationAnnotationProcessor,org.springframework.context.annotation.internalAutowiredAnnotationProcessor,org.springframework.context.annotation.internalRequiredAnnotationProcessor,org.springframework.context.annotation.internalCommonAnnotationProcessor,tilesViewResolver,tilesConfigurer,org.springframework.context.annotation.ConfigurationClassPostProcessor.importAwareProcessor]; root of factory hierarchy
+2013-06-22 11:40:43.373 INFO  o.s.w.s.m.m.a.RequestMappingHandlerMapping - Mapped "{[/],methods=[],params=[],headers=[],consumes=[],produces=[],custom=[]}" onto public java.lang.String com.a1systems.base_jetty.MainController.main(org.springframework.ui.Model)
+2013-06-22 11:40:43.580 DEBUG org.apache.commons.digester.Digester - register('-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN', 'jar:file:/home/wiz/.m2/repository/org/apache/tiles/tiles-core/3.0.1/tiles-core-3.0.1.jar!/org/apache/tiles/resources/tiles-config_3_0.dtd'
+2013-06-22 11:40:43.588 INFO  org.apache.tiles.access.TilesAccess - Publishing TilesContext for context: org.springframework.web.servlet.view.tiles3.SpringWildcardServletTilesApplicationContext
+2013-06-22 11:40:43.606 INFO  o.s.web.servlet.DispatcherServlet - FrameworkServlet 'default': initialization completed in 571 ms
+2013-06-22 11:40:43.627 INFO  o.e.j.server.handler.ContextHandler - Started o.e.j.w.WebAppContext@c26e9b2{/,file:/home/wiz/TRASH/myspringlearning/target/classes/webapp/,AVAILABLE}
+2013-06-22 11:40:43.643 INFO  o.e.j.s.n.NetworkTrafficSelectChannelConnector - Started NetworkTrafficSelectChannelConnector@4bc020a4{HTTP/1.1}{0.0.0.0:9090}
+```
+
+Перейдём в браузере по адресу: http://127.0.0.1:9090/
+В окне браузера будет напечатано текущее дата и время. При обновлении страницы время будет изменяться.
+
+![jetty screenshot](images/jetty/base_jetty_3.png)
+
+Репозиторий находится по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_2 ветка pres_0_10_2
+
 # Запуск встроенного Jetty (embedded jetty)
 
 !TODO!
