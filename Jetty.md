@@ -296,6 +296,60 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 
 Репозиторий находится по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_1 ветка pres_0_10_1
 
+# Запуск Spring MVC webapp из Jetty
+
+Фактически в предыдущем примере мы запустили минимальный jetty. Теперь необходимо добавить поддержку сервлетов. Чтобы использовать уже знакомые технологии воспользуемся запуском Spring MVC DispatcherServlet в jetty с использованием WebAppContext (фактически jetty будет искать `web.xml` для настройки сервлетов).
+
+Нами будет настроены обработчики для запуска web-приложения в jetty.
+
+За запуск webapp в jetty отвечает `WebAppContext`. Настроим данный класс:
+
+```java
+WebAppContext webAppContext = new WebAppContext();
+webAppContext.setContextPath("/");
+webAppContext.setResourceBase(Thread.currentThread().getContextClassLoader().getResource("webapp").toExternalForm());
+```
+
+В связи с тем, что в качестве базы для загрузки ресурсов jetty принимает URL, необходимо сделать ряд настроек, чтобы jetty мог получать ресурсы из classpath. Дело осложняется тем, что наш пример может быть запущен и из-под maven, так и как отдельный jar, кроме того мы можем не знать имя jar-файла. В зависимости от типа запуска вызов `Thread.currentThread().getContextClassLoader().getResource("webapp").toExternalForm()` будет возвращать разные значения:
+ * `target/classes/webapp` - в случае, если запуск через `mvn exec:java ...`
+ * `jar:jetty-1.0-SNAPSHOT.jar!/webapp` - в случае, если запуск собранного jar-файла
+
+Сам jetty не может определить ресурс, если указать его через `classpath:`.
+
+После настройка `WebAppContext` необходимо обернуть его в ряд обработчиков и установить обработчик в jetty.
+
+```java
+Server server = new Server();
+
+NetworkTrafficSelectChannelConnector connector = new NetworkTrafficSelectChannelConnector(server);
+connector.setPort(9090);
+connector.setReuseAddress(true);
+
+server.setConnectors(new Connector[]{connector});
+
+// setup web app
+WebAppContext webAppContext = new WebAppContext();
+webAppContext.setContextPath("/");
+webAppContext.setResourceBase(Thread.currentThread().getContextClassLoader().getResource("webapp").toExternalForm());
+
+ContextHandlerCollection contextHandlerCollection = new ContextHandlerCollection();
+contextHandlerCollection.addHandler(webAppContext);
+
+HandlerCollection handler = new HandlerCollection();
+
+handler.addHandler(contextHandlerCollection);
+
+server.setHandler(handler);
+
+// Run jetty
+server.start();
+server.join();
+```
+
+Запустим приложение.
+
+
+
 # Запуск встроенного Jetty (embedded jetty)
 
 !TODO!
