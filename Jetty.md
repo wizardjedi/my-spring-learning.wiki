@@ -702,3 +702,4 @@ public class App
 
 # Добавление загрузки ресурсов (JS, CSS, изображений)
 
+Добавим в качестве ресурсов иконку сайта (favicon.ico) и Twitter bootstrap http://twitter.github.io/bootstrap/ .
