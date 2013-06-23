@@ -1,10 +1,10 @@
-Мы уже использовали Jetty в разделе про spring MVC как плагин для Maven. В этом разделе будет рассказано о непосредственно сервере Jetty.
+Мы уже использовали Jetty в разделе про Spring MVC как плагин для Maven, а в этом разделе будет рассказано о непосредственно сервере Jetty.
 
 # Минимальный репозиторий с зависимостями для Jetty
 
 Создадим минимальный проект maven и добавим зависимости, которые будут использоваться в дальнейшем.
 
-Добавляем не только базовые зависимости, а зависимости, который будут использованы позднее. Например, чтобы использовать знакомый стек технологий для Web-application добавим зависимость jetty-webapp. Однако, для действительно минимально приложения это и не требуется.
+Добавляем не только базовые зависимости, но зависимости, которые будут использованы позднее. Например, чтобы использовать знакомый стек технологий для Web-application, добавим зависимость jetty-webapp. Однако, для действительно минимального приложения это не требуется.
 
 Добавим следующие зависимости:
  * jetty
@@ -296,13 +296,11 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 
 Репозиторий находится по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_1 ветка pres_0_10_1
 
-# Запуск Spring MVC webapp из Jetty
+# Запуск Spring MVC Webapp из Jetty
 
-Фактически в предыдущем примере мы запустили минимальный jetty. Теперь необходимо добавить поддержку сервлетов. Чтобы использовать уже знакомые технологии воспользуемся запуском Spring MVC DispatcherServlet в jetty с использованием WebAppContext (фактически jetty будет искать `web.xml` для настройки сервлетов).
+Фактически в предыдущем примере мы запустили минимальный jetty. Теперь необходимо добавить поддержку сервлетов. Чтобы использовать уже знакомые технологии, воспользуемся запуском Spring MVC DispatcherServlet в jetty с использованием WebAppContext (фактически jetty будет искать `web.xml` для настройки сервлетов).
 
-Нами будет настроены обработчики для запуска web-приложения в jetty.
-
-За запуск webapp в jetty отвечает `WebAppContext`. Настроим данный класс:
+За запуск webapp в jetty отвечает `WebAppContext`. Настроим объект контекста данного класса:
 
 ```java
 WebAppContext webAppContext = new WebAppContext();
@@ -316,7 +314,7 @@ webAppContext.setResourceBase(Thread.currentThread().getContextClassLoader().get
 
 Сам jetty не может определить ресурс, если указать его через `classpath:`.
 
-После настройка `WebAppContext` необходимо обернуть его в ряд обработчиков и установить обработчик в jetty.
+После настройки `WebAppContext` необходимо обернуть его в ряд обработчиков и установить обработчик в jetty.
 
 ```java
 Server server = new Server();
@@ -380,12 +378,12 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 2013-06-22 11:23:52.790 INFO  o.e.j.s.n.NetworkTrafficSelectChannelConnector - Started NetworkTrafficSelectChannelConnector@35d858d9{HTTP/1.1}{0.0.0.0:9090}
 ```
 
-web-сервер запустился. Посмотрим результат в браузере.
+Web-сервер запустился. Посмотрим результат в браузере.
 
 ![jetty screenshot](images/jetty/base_jetty_1.png)
 ![jetty screenshot](images/jetty/base_jetty_2.png)
 
-Пока в jetty не настроены Spring MVC сервлет. Для этого необходимо внести изменения в web.xml.
+Пока в jetty не настроен Spring MVC `DispatcherServlet`, для этого необходимо внести изменения в `web.xml`.
 
 Добавим стандартную конфигурацию Sping MVC.
 
@@ -406,7 +404,7 @@ web.xml
 </web-app>
 ```
 
-Теперь добавим файл `webapp/WEB-INF/default-servlet.xml` с настройками Spring MVC DispatcherServlet.
+Теперь добавим файл `webapp/WEB-INF/default-servlet.xml` с настройками Spring MVC `DispatcherServlet`.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -455,7 +453,7 @@ web.xml
 </beans>
 ```
 
-Если запустить приложение, то получим ошибку DispatcherServlet'а о том, что не удаётся инициализировать apache tiles.
+Если запустить приложение, то получим ошибку DispatcherServlet'а о том, что не удаётся инициализировать Apache Tiles.
 
 ```
 2013-06-22 11:32:00.900 ERROR o.s.web.servlet.DispatcherServlet - Context initialization failed
@@ -560,7 +558,7 @@ $ mvn clean compile exec:java -Dexec.mainClass=com.a1systems.base_jetty.App
 
 В прошлом примере мы создали пример с поддержкой JSP и tiles, но к сожалению пример работает только при запуске через maven и отказывается работать при запуске через `java -jar`. Необходимо провести ряд работ для того, чтобы заставить работать пример при упаковке в jar-архив.
 
-При запуске из jar директива `<%@taglib uri="..." prefix="..." %>` приводит к исключению, если указан URI в абсолютном формате. Поэтому необходимо создать директорию `WEB-INF/tld`, где разместить все используемые TLD-файлы. В нашем случае это будут:
+При запуске из jar директива `<%@taglib uri="..." prefix="..." %>` в jsp-файлах приводит к исключению, если указан URI в абсолютном формате. Поэтому необходимо создать директорию `WEB-INF/tld`, где разместить все используемые TLD-файлы. В нашем случае это будут:
  * c.tld
  * spring-form.tld
  * spring.tld
@@ -701,3 +699,6 @@ public class App
 Однако доступа к бинам объявленным в `applciation-context.xml` из контроллеров нет.
 
 Исходники по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_4 ветка pres_0_10_4.
+
+# Добавление загрузки ресурсов (JS, CSS, изображений)
+
