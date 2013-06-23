@@ -698,4 +698,6 @@ public class App
 
 Если пересобрать приложение, то встроенный сервер запускается через контекст Spring.
 
+Однако доступа к бинам объявленным в `applciation-context.xml` из контроллеров нет.
+
 Исходники по адресу: https://github.com/wizardjedi/my-spring-learning/tree/pres_0_10_4 ветка pres_0_10_4.
