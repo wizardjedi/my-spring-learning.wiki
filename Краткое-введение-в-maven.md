@@ -155,3 +155,27 @@ $ mvn -Dtest=testClass#test*Method test
 ```
 $ mvn site
 ```
+
+# Создание документации в формате PDF
+
+```
+$ mvn pdf:pdf
+```
+
+# Help
+
+```
+$ mvn help:help
+```
+
+# Описание плагина (краткое)
+
+```
+$ mvn help:describe -Dplugin=compiler
+```
+
+# Описание плагина (полное)
+
+``` 
+$ mvn help:describe -Dplugin=compiler -Dfull -Ddetail=true
+```
