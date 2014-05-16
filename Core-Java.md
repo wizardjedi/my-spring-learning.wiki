@@ -202,3 +202,40 @@ $ java -Xloggc:log/gc.log -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps
 ```
 
 Задаёт вывод информации о GC в файл `log/gc.log`. Выводиться полная информация о GC. Указываются даты и время GC. Файлы ротируются. Максимальное количество файлов 5, максимальный размер файла 128 Kb.
+
+# Вызвать GC из консоли
+
+Существует проект консольной утилиты для JMX. jmxterm https://github.com/jiaqi/jmxterm.git http://wiki.cyclopsgroup.org/jmxterm
+
+```
+$ wget http://downloads.sourceforge.net/cyclops-group/jmxterm-1.0-alpha-4-uber.jar
+$ java -jar jmxterm-1.0-alpha-4-uber.jar 
+Welcome to JMX terminal. Type "help" for available commands.
+$>jvms
+31453    ( ) - jmxterm-1.0-alpha-4-uber.jar
+12582    ( ) - app1-1.1.jar
+17522    ( ) - app2.jar
+$>open 12582
+#Connection to 12582 is opened
+$>bean java.lang:type=Memory
+#bean is set to java.lang:type=Memory
+$>run gc
+#calling operation gc of mbean java.lang:type=Memory
+#operation returns: 
+null
+$>quit
+#bye
+```
+
+Однострочная команда
+```
+run -b java.lang:type=Memory gc | java -jar jmxterm-1.0-alpha-4-uber.jar -n -l host:port
+```
+
+Кроме того в состав JDK входит утилита JCMD:
+
+```
+jcmd <pid> GC.run
+```
+
+Взято с: http://stackoverflow.com/questions/3523837/how-do-you-force-garbage-collection-from-the-shell
