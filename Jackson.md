@@ -9,6 +9,10 @@ public class JsonViews {
 ```
 
 ```java
+ObjectMapper mapper = originalMapper.copy();
+
+mapper.configure(MapperFeature.DEFAULT_VIEW_INCLUSION, false);
+
 ObjectWriter writerWithView = mapper.writerWithView(JsonViews.Public.class);
 
 return writerWithView.writeValueAsString(object);
