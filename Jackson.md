@@ -8,7 +8,7 @@ public class JsonViews {
 }
 ```
 
-```
+```java
 ObjectWriter writerWithView = mapper.writerWithView(JsonViews.Public.class);
 
 return writerWithView.writeValueAsString(object);
