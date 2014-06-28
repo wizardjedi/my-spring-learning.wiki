@@ -26,6 +26,7 @@
   * [[Netty]] (0%)
   * [[Grails]] (0%)
   * [[Twitter cloudhopper]] (10%)
+  * [[Jackson]] (10%)
   * [[Jetty]] (30%)
   * [[Akka]] (0%)
 * Сборка 
