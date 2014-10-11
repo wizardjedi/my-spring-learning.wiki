@@ -22,3 +22,121 @@ Mailbox - очередь (может быть как приоритизиров�
 В качестве конфигурации в Akka можно передавать DSL, который конфигурирует кластер, настройки акторов и т.д. и даже дерево акторов. Кроме того, в Akka есть возможность задавать в декларативном стиле особые виды акторов. Например, для увеличения производительности можно создать акторы-роутеры, в задаи которых входит балансировка сообщений между другими акторами (workers).
 
 # Примитивный пример actor system
+
+Создадим пример actor system. Branch pres_0_11_0 ([https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_0](https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_0))
+
+Для начала создадим пустой проект maven.
+
+Добавим зависимости в `pom.xml` и настроим сборку.
+
+```xml
+    <dependencies>
+        <dependency>
+            <groupId>com.typesafe.akka</groupId>
+            <artifactId>akka-actor_2.11</artifactId>
+            <version>2.3.6</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.typesafe.akka</groupId>
+            <artifactId>akka-remote_2.11</artifactId>
+            <version>2.3.6</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.typesafe.akka</groupId>
+            <artifactId>akka-cluster_2.11</artifactId>
+            <version>2.3.6</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <addMavenDescriptor>false</addMavenDescriptor>
+                        <compress>true</compress>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>libs/</classpathPrefix>
+                            <mainClass>learn.akka.App</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+                <version>2.4</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/libs</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+                <version>2.5.1</version>
+            </plugin>
+        </plugins>
+    </build>
+```
+
+Реально для работы нам понадобится только `akka-actor`, но cluster и remote добавлены на будущее.
+
+Теперь необходмо реализовать класс простейшего актора. Необходимо пронаследовать класс `akka.actor.UntypedActor`.
+
+Наш актор будет получать сообщение и выводить его на консоль. Для обработки сообщений необходимо переопределить метод получения сообщения (`onReceive`).
+
+Наш актор будут выводить на консоль данные о том, кто прислал сообщение и где собственно актор находится, а также присланное сообщение.
+
+SimpleActor.java
+```java
+package learn.akka;
+
+import akka.actor.UntypedActor;
+
+public class SimpleActor extends UntypedActor {
+    @Override
+    public void onReceive(Object o) throws Exception {
+        System.out.println("I'm actor "+self()+" from "+self().path());
+		
+        System.out.println("I've got message "+o);
+    }
+
+}
+```
+
+Для взаимодействия с акторами есть специализированный класс `ActorRef`. который реализует ссылку на актор (как на локальной машине, так и в кластере).
+
+Теперь рассмотрим пример инициализации actor system.
+
+App.java
+```java
+public static void main(String[] args) {
+    ActorSystem system = ActorSystem.create("system");
+    ActorRef actor = system.actorOf(Props.create(SimpleActor.class));
+		
+    actor.tell("Hello", ActorRef.noSender());
+		
+    system.shutdown();
+}
+```
+
+Сборка проекта и запуск
+```
+$ mvn clean install
+$ java -jar target/pres_0_11_0-1.0-SNAPSHOT.jar
+```
+
+```
+I'm actor Actor[akka://system/user/$a#1803303174] from akka://system/user/$a
+I've got message Hello
+```
