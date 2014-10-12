@@ -171,6 +171,8 @@ system.shutdown();
 
 # Жизненный цикл акторов
 
+Ветка pres_0_11_1. [https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_1](https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_1)
+
 Акторы не существуют сами по себе. У акторов есть жизненный цикл.
 
 ![Actor lifecycle](http://doc.akka.io/docs/akka/snapshot/_images/actor_lifecycle1.png)
@@ -238,4 +240,20 @@ public static void main(String[] args) throws InterruptedException {
 
     system.shutdown();
 }
+```
+
+Соберём и запустим приложение.
+
+```
+$ mvn clean install
+$ java -jar target/pres_0_11_1-1.0-SNAPSHOT.jar 
+Actor system create
+Actor system created
+Actor created
+Wait 2 seconds
+Starting Actor[akka://system/user/$a#-702176811]
+I'm actor Actor[akka://system/user/$a#-702176811] from akka://system/user/$a
+I've got message Hello
+Shutting down
+Stopping Actor[akka://system/user/$a#-702176811]
 ```
