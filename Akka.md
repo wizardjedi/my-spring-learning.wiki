@@ -174,3 +174,68 @@ system.shutdown();
 Акторы не существуют сами по себе. У акторов есть жизненный цикл.
 
 ![Actor lifecycle](http://doc.akka.io/docs/akka/snapshot/_images/actor_lifecycle1.png)
+
+Внесём изменение в приложения таким образом, чтобы увидеть стадии создания и остановка акторов.
+
+Для начала реализуем следующие методы в `SimpleActor`:
+ * `preRestart` - обработчик, вызываемый перед перезапуском актора
+ * `postStop` - обработчик, вызываемый после остановки актора
+ * `preStart` - обработчик, вызываемый перед стартом актора
+
+```java
+public class SimpleActor extends UntypedActor {
+    @Override
+    public void preRestart(Throwable reason, Option<Object> message) throws Exception {
+        System.out.println("Restarting "+self());
+
+        super.preRestart(reason, message);
+    }
+
+    @Override
+    public void postStop() throws Exception {
+        System.out.println("Stopping "+self());
+
+        super.postStop();
+    }
+
+    @Override
+    public void preStart() throws Exception {
+        System.out.println("Starting "+self());
+
+        super.preStart();
+    }
+
+    @Override
+    public void onReceive(Object o) throws Exception {
+        System.out.println("I'm actor "+self()+" from "+self().path());
+
+	System.out.println("I've got message "+o);
+    }
+}
+```
+
+Теперь внесём изменения в основной класс для отслеживания стадий работы приложения.
+
+```java
+public static void main(String[] args) throws InterruptedException {
+    System.out.println("Actor system create");
+
+    ActorSystem system = ActorSystem.create("system");
+
+    System.out.println("Actor system created");
+
+    ActorRef actor = system.actorOf(Props.create(SimpleActor.class));
+
+    System.out.println("Actor created");
+
+    actor.tell("Hello", ActorRef.noSender());
+
+    System.out.println("Wait 2 seconds");
+
+    TimeUnit.SECONDS.sleep(2);
+
+    System.out.println("Shutting down");
+
+    system.shutdown();
+}
+```
