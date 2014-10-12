@@ -168,3 +168,9 @@ actor.tell("Hello", ActorRef.noSender());
 ```java
 system.shutdown();
 ```
+
+# Жизненный цикл акторов
+
+Акторы не существуют сами по себе. У акторов есть жизненный цикл.
+
+![Actor lifecycle](http://doc.akka.io/docs/akka/snapshot/_images/actor_lifecycle1.png)
