@@ -140,3 +140,21 @@ $ java -jar target/pres_0_11_0-1.0-SNAPSHOT.jar
 I'm actor Actor[akka://system/user/$a#1803303174] from akka://system/user/$a
 I've got message Hello
 ```
+
+Разберём код более подробно.
+
+Для начала создадим нашу систему акторов с наименованием system. Данное название будет фигурировать в путях поиска акторов.
+
+```java
+ActorSystem system = ActorSystem.create("system");
+```
+
+Теперь в созданной системе акторов создадим актор, который реализуется классом `SimpleActor`.
+
+```java
+ActorRef actor = system.actorOf(Props.create(SimpleActor.class));
+```
+
+Метод `actorOf` создаёт актора и возвращает ссылку на актора в виде объекта класса `ActorRef`.
+
+Теперь отправим актору сообщение. Отправка сообщений реализуется с помощью метода `tell`. Если мы не хотим указывать отправителя собщения, то можем воспользоваться методом `ActorRef.noSender()`, который возвращает "пустого отправителя".
