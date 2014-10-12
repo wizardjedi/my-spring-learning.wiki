@@ -257,3 +257,34 @@ I've got message Hello
 Shutting down
 Stopping Actor[akka://system/user/$a#-702176811]
 ```
+
+# Остановка актора
+
+Ветка pres_0_11_2. [https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_2](https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_2)
+
+В предыдущем примере актор останавливался в ответ на завершение всей системы, однако можно послать актору специализированное сообщение, которое приводит к остановке актора после обработки (`PoisonPill`).
+
+Внесём следующие изменения, добавив следующий код:
+```java
+System.out.println("Send poison pill");
+
+actor.tell(PoisonPill.getInstance(), ActorRef.noSender());
+```
+
+```
+$ mvn clean install
+$ $ java -jar target/pres_0_11_2-1.0-SNAPSHOT.jar 
+Actor system create
+Actor system created
+Actor created
+Send poison pill
+Starting Actor[akka://system/user/$a#1284879155]
+I'm actor Actor[akka://system/user/$a#1284879155] from akka://system/user/$a
+I've got message Hello
+Wait 2 seconds
+Stopping Actor[akka://system/user/$a#1284879155]
+... delay for 2 seconds ...
+Shutting down
+```
+
+По выводу программы видно, что сначала происходит остановка актора, а уже потом остановка всей системы.
