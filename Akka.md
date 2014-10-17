@@ -288,3 +288,155 @@ Shutting down
 ```
 
 По выводу программы видно, что сначала происходит остановка актора, а уже потом остановка всей системы.
+
+# Создание дочерних акторов и связывание акторов
+
+Ветка pres_0_11_3 [https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_3](https://github.com/wizardjedi/my-spring-learning/tree/pres_0_11_3)
+
+Наиболее часто встречающейся задачей является создание акторов. Попробуем создать дочерний актор в нашем акторе и реализуем код, который будет "пробрасывать" сообщения дочернему актору.
+
+В Akka есть возможность следить за жизненным циклом акторов, в частности получать события от актора в виде сообщений.
+
+Для того, чтобы следить за жизненным циклом актора есть метод `watch`.
+
+Например, создадим дочерний актор и подпишемся на события о его жизненном цикле
+```java
+final ActorSystem system = context().system();
+childActor = system.actorOf(Props.create(SanpleActor.class), "childActor");
+getContext().watch(childActor);
+```
+
+Если актор останавливается, то родительский актор получает сообщение `Terminated` с причиной остановки актора.
+
+Посмотрим на пример создания акторов, проброски сообщений и подписки на события.
+
+Изменим основной метод таким образом:
+```java
+public static void main(String[] args) throws InterruptedException {
+    System.out.println("Actor system create");
+
+    ActorSystem system = ActorSystem.create("system");
+
+    System.out.println("Actor system created");
+
+    ActorRef actor = system.actorOf(Props.create(SimpleActor.class));
+
+    System.out.println("Actor created");
+
+    System.out.println("Wait 2 seconds");
+
+    TimeUnit.SECONDS.sleep(2);
+
+    System.out.println("Born child");
+
+    actor.tell("Born", ActorRef.noSender());
+
+    System.out.println("Wait 2 seconds");
+
+    TimeUnit.SECONDS.sleep(2);
+
+    System.out.println("Kill child");
+
+    actor.tell("Kill", ActorRef.noSender());
+
+    System.out.println("Wait 2 seconds");
+
+    TimeUnit.SECONDS.sleep(2);
+
+    System.out.println("Send poison pill");
+
+    actor.tell(PoisonPill.getInstance(), ActorRef.noSender());
+
+    TimeUnit.SECONDS.sleep(2);
+
+    System.out.println("Shutting down");
+
+    system.shutdown();
+}
+```
+
+Рассмотрим код самого актора.
+
+```java
+public class SimpleActor extends UntypedActor {
+    protected ActorRef childActor;
+
+    @Override
+    public void preRestart(Throwable reason, Option<Object> message) throws Exception {
+        System.out.println("Restarting " + self());
+
+        super.preRestart(reason, message);
+    }
+
+    @Override
+    public void postStop() throws Exception {
+        System.out.println("Stopping " + self());
+
+        super.postStop();
+    }
+
+    @Override
+    public void preStart() throws Exception {
+        System.out.println("Starting " + self());
+
+        super.preStart();
+    }
+
+    @Override
+    public void onReceive(Object o) throws Exception {
+        if ("Born".equals(o)) {
+            final ActorSystem system = context().system();
+
+            childActor = system.actorOf(Props.create(SimpleActor.class), "child");
+
+            getContext().watch(childActor);
+
+            System.out.println("Child created");
+        } else if ("Kill".equals(o)) {
+            System.out.println("Kill child");
+
+            childActor.tell(PoisonPill.getInstance(), self());
+        } else if (o instanceof Terminated) {
+            Terminated t = (Terminated)o;
+
+            System.out.println("Child "+t.actor()+" was killed. And I've got message");
+        } else {
+            System.out.println("Got message "+o);
+        }
+    }
+}
+```
+
+Если актор получает сообщение `Born`, то создаётся дочерний актор и ссылка на него сохраняется в акторе. Дочерний актор в этом случае следит за дочерним актором. Если поступает сообщение `Kill`, то родительский актор убивает дочерний актор, отправляя `PoisonPill`. Это необходимо для того, чтобы получить сообщение о завершении актора.
+
+Соберём проект и посмотрим на вывод.
+
+```
+$ mvn clean install
+$ $ java -jar target/pres_0_11_3-1.0-SNAPSHOT.jar 
+Actor system create
+Actor system created
+Actor created
+
+Wait 2 seconds
+
+Starting Actor[akka://system/user/$a#727676505]
+Born child
+
+Wait 2 seconds
+
+Starting Actor[akka://system/user/child#-360878496]
+Child created
+Kill child
+
+Wait 2 seconds
+
+Kill child
+Stopping Actor[akka://system/user/child#-360878496]
+Child Actor[akka://system/user/child#-360878496] was killed. And I've got message
+Send poison pill
+Stopping Actor[akka://system/user/$a#727676505]
+Shutting down
+```
+
+Из вывода видно, что был создан актор `akka://system/user/$a#727676505` и его дочерний актор `akka://system/user/child#-360878496`. После чего родительский актор "убил" дочерний актор и получил сообщение об этом.
