@@ -24,6 +24,7 @@
   * [[Apache commons]] (0%)
   * [[Apache Camel]] (0%)
   * [[Netty]] (0%)
+  * [[Smack]] (0%)
   * [[Grails]] (0%)
   * [[Twitter cloudhopper]] (10%)
   * [[Jackson]] (10%)
