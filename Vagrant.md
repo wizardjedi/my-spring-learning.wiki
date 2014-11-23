@@ -21,43 +21,42 @@ Vagrant фактически является удобным менеджеро�
 
 Единственное, что вам нужно при работе с Vagrant — это указать образ операционной системы, настройки виртуалки (если нужно) и параметры развёртывания (опять же если нужно).
 
-Всё остальное Vagrant сделает за вас. Больше не нужно запускать виртуальную машину, устанавливать и настраивать ОС, ставить SSH, настраивать расшаренные каталоги и форвардинг портов и т. д. Для всего этого уже есть шаблоны.
+Всё остальное Vagrant сделает за вас. Больше не нужно запускать виртуальную машину, устанавливать и настраивать ОС, ставить SSH, настраивать расшаренные каталоги и форвардинг портов и т.д. Для всего этого уже есть шаблоны.
 
 Для начала Vagrant надо поставить:
-
+```
 $ sudo apt-get update
 $ sudo apt-get install vagrant
 $ vagrant -v
 Vagrant 1.4.3
-
-
+```
 Vagrant установлен.
 
 Теперь создадим директорию для тестов и развернём первую машину.
-
+```
 $ mkdir vagranttest && cd vagranttest
 $ vagrant init
-
+```
 
 После выполнения vagrant init в директории появляется файл Vagrantfile, который отвечает за развёртывание виртуальной машины. Если откроем его в редакторе, то увидим там много комментариев и параметров. Пока это всё не нужно заменим содержимое Vagrantfile на:
-
+```
 VAGRANTFILE_API_VERSION = "2"
-
-
 
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
 
-config.vm.box = "debian77"
+     config.vm.box = "debian77"
 
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
+     config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
 
 end
+```
 
 Пара комментариев и пойдём дальше:
-config.vm.box = "debian77" - задаёт название для box'а
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box" — задаёт URL, с которого будет скачан образ для Virtualbox
+```config.vm.box``` = "debian77" - задаёт название для box'а
+```config.vm.box_url``` = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box" — задаёт URL, с которого будет скачан образ для Virtualbox
 
 Теперь просто выполняем команду:
+```
 $ vagrant up
 Bringing machine 'default' up with 'virtualbox' provider...
 [default] Box 'debian77' was not found. Fetching box from specified URL for
@@ -66,9 +65,9 @@ a box for this provider, you should interrupt Vagrant now and add
 the box yourself. Otherwise Vagrant will attempt to download the
 full box prior to discovering this error.
 Downloading box from URL: https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box
-
+```
 Начинается загрузка и разворачивание образа. После загрузки видим следующее:
-
+```
 Extracting box...te: 2401k/s, Estimated time remaining: --:--:--)
 Successfully added box 'debian77' with provider 'virtualbox'!
 [default] Importing base box 'debian77'...
@@ -84,11 +83,11 @@ Successfully added box 'debian77' with provider 'virtualbox'!
 [default] Machine booted and ready!
 [default] Mounting shared folders...
 [default] -- /vagrant
-
+```
 Вот собственно и всё. Образ скачан и развёрнут в Virtualbox.
 
 Чтобы попасть в виртуалку достаточно выполнить комнаду:
-
+```
 $ vagrant ssh
 Linux debian-7 3.2.0-4-amd64 #1 SMP Debian 3.2.63-2+deb7u1 x86_64
 
@@ -102,18 +101,18 @@ Last login: Mon Nov 3 20:34:38 2014 from 10.0.2.2
 
 vagrant@debian-7:~$ uname -a
 Linux debian-7 3.2.0-4-amd64 #1 SMP Debian 3.2.63-2+deb7u1 x86_64 GNU/Linux
-
+```
 ну или можно сделать так:
-
+```
 $ vagrant ssh -c 'uname -a'
 Linux debian-7 3.2.0-4-amd64 #1 SMP Debian 3.2.63-2+deb7u1 x86_64 GNU/Linux
 Connection to 127.0.0.1 closed.
-
+```
 Для того, чтобы выключить машину достаточно выполнить:
-
+```
 $ vagrant halt
 [default] Attempting graceful shutdown of VM...
-
+```
 Забегая вперёд скажу, что таким образом Vagrant может запускать не одну машину, а сразу несколько машин. Одну, две, 10, 15 ( https://docs.vagrantup.com/v2/multi-machine/index.html ). Всё это описывается в Vagrantfile, который можно положить в Git-репозиторий проекта и у всех заинтересованных лиц (разрабы, QA, админы) будет возможность быстро развернуть виртуалку или набор виртуалок.
 
 Идём дальше.
@@ -123,35 +122,23 @@ $ vagrant halt
 Для начала попробуем сделать что-то очень простое, например, установить пакет puppet в виртуальную машину.
 
 Открываем Vagrantfile и добавляем следующие строки (выделено жирным):
-
+```
 VAGRANTFILE_API_VERSION = "2"
-
-
 
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
 
-config.vm.box = "debian77"
+    config.vm.box = "debian77"
+    config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
 
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
-
-
-
-config.vm.provision "shell", :inline => <<-SHELL
-
-apt-get update
-
-apt-get install -y puppet
-
-SHELL
-
-
-
+    config.vm.provision "shell", :inline => <<-SHELL
+        apt-get update
+        apt-get install -y puppet
+    SHELL
 end
-
-
+```
 
 Пробуем запустить машину. Скачивания образа уже не происходит, а машина просто запускается.
-
+```
 $ vagrant up
 Bringing machine 'default' up with 'virtualbox' provider...
 [default] Clearing any previously set forwarded ports...
@@ -168,13 +155,13 @@ Bringing machine 'default' up with 'virtualbox' provider...
 $ vagrant ssh -c 'puppet -v'
 bash: puppet: command not found
 Connection to 127.0.0.1 closed.
-
+```
 Команда puppet не установлена, хотя об этом Vagrant нас и предупреждал.
 
-Для того, чтобы запустить provisioning необходимо запускать машину как vagrant up --provision или выполнить vagrant provision .
+Для того, чтобы запустить `provisioning` необходимо запускать машину как `vagrant up --provision` или выполнить `vagrant provision`.
 
 Попробуем:
-
+```
 $ vagrant provision
 [default] Running provisioner: shell...
 [default] Running: inline script
@@ -274,7 +261,7 @@ Setting up debconf-utils (1.5.49) ...
 $ vagrant ssh -c 'puppet -V'
 2.7.23
 Connection to 127.0.0.1 closed.
-
+```
 Как видим на этот раз puppet был установлен.
 
 Вообще, таким же образом можно задавать любые собственные скрипты для развёртывания окружения, но более правильным и простым является использование puppet'а для развёртывания окружения.
@@ -282,22 +269,17 @@ Connection to 127.0.0.1 closed.
 Воспользуемся этим инструментом и установим какие-нибудь пакеты.
 
 Создаём директорию для манифеста puppet'а.
-
+```
 $ mkdir manifests
-
 $ touch manifests/default.pp
+```
 
-
-В manifests/default.pp
-добавим следующий текст. Это стандартный puppet'овский манифест для установки пакетов: git, htop, curl, mc, vim.
-
+В `manifests/default.pp` добавим следующий текст. Это стандартный puppet'овский манифест для установки пакетов: git, htop, curl, mc, vim.
+```
 package { ["git","htop","curl","mc","vim"]:
-
-ensure => "installed"
-
+    ensure => "installed"
 }
-
-
+```
 После этого добавим раздел puppet для provisioning'а в Vagrantfile.
 
 VAGRANTFILE_API_VERSION = "2"
