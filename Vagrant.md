@@ -278,48 +278,30 @@ package { ["git","htop","curl","mc","vim"]:
 }
 ```
 После этого добавим раздел puppet для provisioning'а в Vagrantfile.
-
+```
 VAGRANTFILE_API_VERSION = "2"
 
-
-
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+    config.vm.box = "debian77"
+    config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
 
-config.vm.box = "debian77"
+    config.vm.provision "shell", :inline => <<-SHELL
+        apt-get update
+        apt-get install -y puppet
+    SHELL
 
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
-
-
-
-config.vm.provision "shell", :inline => <<-SHELL
-
-apt-get update
-
-apt-get install -y puppet
-
-SHELL
-
-
-
-config.vm.provision "puppet" do |puppet|
-
-puppet.manifests_path = "manifests"
-
-puppet.manifest_file = "default.pp"
-
+    config.vm.provision "puppet" do |puppet|
+        puppet.manifests_path = "manifests"
+        puppet.manifest_file = "default.pp"
+    end
 end
-
-
-
-end
-
-
+```
 Мы поменяли способ provisioning'а, соответственно виртуалку надо перезапустить.
-
+```
 $ vagrant reload
-
+```
 И выполним команду.
-
+```
 $ vagrant provision
 [default] Running provisioner: shell...
 [default] Running: inline script
@@ -356,338 +338,174 @@ notice: /Stage[main]//Package[htop]/ensure: ensure changed 'purged' to 'present'
 notice: /Stage[main]//Package[mc]/ensure: ensure changed 'purged' to 'present'
 notice: /Stage[main]//Package[vim]/ensure: ensure changed 'purged' to 'present'
 notice: Finished catalog run in 59.75 seconds
-
-
+```
 А теперь попробуем обратиться к Git'у.
-
+```
 $ vagrant ssh -c 'git version'
-
 git version 1.7.10.4
-
 Connection to 127.0.0.1 closed.
-
-
+```
 Всё установлено и на это мы потратили 2-3 минуты, но теперь вы не забудете какие пакеты ставили в системе.
 
 Давайте сделаем что-нибудь посложнее. Например, изменим timezone, а то сейчас время не совсем правильное.
-
+```
 $ date && vagrant ssh -c 'date'
-
 Сб. нояб. 15 20:05:21 MSK 2014
-
 Sat Nov 15 17:05:21 UTC 2014
-
 Connection to 127.0.0.1 closed.
-
-
+```
 Для этого добавим в default.pp следующий код.
-
+```
 package { 'tzdata':
-
-ensure => "installed"
-
+    ensure => "installed"
 }
-
-
 
 file { '/etc/timezone':
-
-ensure => present,
-
-content => "Europe/Moscow\n",
-
+    ensure => present,
+    content => "Europe/Moscow\n",
 }
-
-
 
 exec { 'reconfigure-tzdata':
-
-user => root,
-
-group => root,
-
-command => '/usr/sbin/dpkg-reconfigure --frontend noninteractive tzdata',
-
+    user => root,
+    group => root,
+    command => '/usr/sbin/dpkg-reconfigure --frontend noninteractive tzdata',
 }
 
-
-
 File['/etc/timezone'] -> Exec['reconfigure-tzdata']
-
-
+```
 И развернём по новой.
-
+```
 $ vagrant provision
-
 [default] Running provisioner: shell...
-
 [default] Running: inline script
-
 stdin: is not a tty
-
 ...
 [default] Running provisioner: puppet...
-
 Running Puppet with default.pp...
-
 stdin: is not a tty
-
 notice: /Stage[main]//File[/etc/timezone]/content: content changed '{md5}ae1d80ba85332ae2d9fbbd491b17c043' to '{md5}fa68dd8e32fd0b0c7e6e776736260abd'
-
 notice: /Stage[main]//Exec[reconfigure-tzdata]/returns: executed successfully
-
 notice: Finished catalog run in 0.33 seconds
-
 $ date && vagrant ssh -c 'date'
-
 Сб. нояб. 15 20:07:34 MSK 2014
-
 Sat Nov 15 20:07:34 MSK 2014
-
 Connection to 127.0.0.1 closed.
-
-
+```
 Стало намного лучше.
 
 Но что если нам необходимо поставить софт, которого нет в репозиториях операционной системы. Например, Oracle Java 8 из webupd8.
 
-Создадим файл install_java.sh в директории с Vagrantfile. Vagrant по умолчанию добавляет эту директорию (как synced shared folder) в виртуалку по адресу /vagrant, то есть вы всегда можете достучаться до файлов на хост машине из виртуалки.
+Создадим файл `install_java.sh` в директории с `Vagrantfile`. Vagrant по умолчанию добавляет эту директорию (как synced shared folder) в виртуалку по адресу `/vagrant`, то есть вы всегда можете достучаться до файлов на хост машине из виртуалки.
 
-Содержимое install_java.sh
-
+Содержимое `install_java.sh`
+```bash
 #!/bin/bash
 
-
-
 if [ ! -f /etc/apt/sources.list.d/webupd8team-java.list ]; then
-
-echo "deb http://ppa.launchpad.net/webupd8team/java/ubuntu trusty main" | tee /etc/apt/sources.list.d/webupd8team-java.list
-
-echo "deb-src http://ppa.launchpad.net/webupd8team/java/ubuntu trusty main" | tee -a /etc/apt/sources.list.d/webupd8team-java.list
-
-apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys EEA14886
-
-apt-get update
-
-echo debconf shared/accepted-oracle-license-v1-1 select true | sudo debconf-set-selections
-
-echo debconf shared/accepted-oracle-license-v1-1 seen true | sudo debconf-set-selections
-
-apt-get install -q -y oracle-java8-installer
-
+    echo "deb http://ppa.launchpad.net/webupd8team/java/ubuntu trusty main" | tee /etc/apt/sources.list.d/webupd8team-java.list
+    echo "deb-src http://ppa.launchpad.net/webupd8team/java/ubuntu trusty main" | tee -a /etc/apt/sources.list.d/webupd8team-java.list
+    apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys EEA14886
+    apt-get update
+    echo debconf shared/accepted-oracle-license-v1-1 select true | sudo debconf-set-selections
+    echo debconf shared/accepted-oracle-license-v1-1 seen true | sudo debconf-set-selections
+    apt-get install -q -y oracle-java8-installer
 fi
-
-
-Этот скрипт добавляет нужные ключи, ссылки на репозитории и устанаваливает JDK8, соглашаясь с лицензиями (строчки с debconf shared/accepted-oracle-license-v1-1 seen true).
+```
+Этот скрипт добавляет нужные ключи, ссылки на репозитории и устанаваливает JDK8, соглашаясь с лицензиями (строчки с `debconf shared/accepted-oracle-license-v1-1 seen true`).
 
 Теперь добавим вызов этого скрипта. Сразу предупрежу, что это не самый лучший способ и лучше делать это через puppet, но для иллюстрации сойдёт.
-
+```
 VAGRANTFILE_API_VERSION = "2"
 
-
-
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+    config.vm.box = "debian77"
+    config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
 
-config.vm.box = "debian77"
+    config.vm.provision "shell", :inline => <<-SHELL
+        apt-get update
+        apt-get install -y puppet
+    SHELL
 
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
-
-
-
-config.vm.provision "shell", :inline => <<-SHELL
-
-apt-get update
-
-apt-get install -y puppet
-
-SHELL
-
-
-
-config.vm.provision "shell", path: "install_java.sh"
-
-
-
-config.vm.provision "puppet" do |puppet|
-
-puppet.manifests_path = "manifests"
-
-puppet.manifest_file = "default.pp"
-
+    config.vm.provision "shell", path: "install_java.sh"
+    
+    config.vm.provision "puppet" do |puppet|
+        puppet.manifests_path = "manifests"
+        puppet.manifest_file = "default.pp"
+    end
 end
-
-
-
-end
-
-
+```
 Пробуем.
-
+```
 $ vagrant provision
-
 [default] Running provisioner: shell...
-
 ...
 gpg: requesting key EEA14886 from hkp server keyserver.ubuntu.com
-
 gpg: key EEA14886: public key "Launchpad VLC" imported
-
 gpg: Total number processed: 1
-
 gpg: imported: 1 (RSA: 1)
-
 ...
 Connecting to download.oracle.com (download.oracle.com)|88.221.133.31|:80... connected.
-
 HTTP request sent, awaiting response... 200 OK
-
 Length: 160872482 (153M) [application/x-gzip]
-
 Saving to: `jdk-8u25-linux-x64.tar.gz'
-
-
-
 0K ........ ........ ........ ........ ........ ........ 1% 3.94M 38s
-
 ...
 156672K ...... 100% 5.83M=38s
-
-
-
 2014-11-15 20:16:32 (4.02 MB/s) - `jdk-8u25-linux-x64.tar.gz' saved [160872482/160872482]
-
-
-
 Download done.
-
 Removing outdated cached downloads...
-
 update-alternatives: error: no alternatives for java
-
 ...
 Oracle JDK 8 installed
-
 update-alternatives: using /usr/lib/jvm/java-8-oracle/jre/lib/amd64/libnpjp2.so to provide /usr/lib/mozilla/plugins/libjavaplugin.so (mozilla-javaplugin.so) in auto mode
-
-…
-
+...
 $ vagrant ssh -c 'java -version'
-
 java version "1.8.0_25"
-
 Java(TM) SE Runtime Environment (build 1.8.0_25-b17)
-
 Java HotSpot(TM) 64-Bit Server VM (build 25.25-b02, mixed mode)
-
 Connection to 127.0.0.1 closed.
-
-
+```
 Java установлена.
 
 Давайте установим Cassandra'у.
 
-Создаём скрипт install_cassandra.sh
-
+Создаём скрипт `install_cassandra.sh`
+```bash
 #!/bin/bash
 
-
-
 if [ ! -f /etc/apt/sources.list.d/cassandra.sources.list ]; then
-
-echo "deb http://debian.datastax.com/community stable main" | sudo tee -a /etc/apt/sources.list.d/cassandra.sources.list
-
-curl -L http://debian.datastax.com/debian/repo_key | sudo apt-key add -
-
-sudo apt-get update
-
-sudo apt-get install -q -y dsc21
-
-sudo apt-get install -q -y cassandra-tools
-
+    echo "deb http://debian.datastax.com/community stable main" | sudo tee -a /etc/apt/sources.list.d/cassandra.sources.list
+    curl -L http://debian.datastax.com/debian/repo_key | sudo apt-key add -
+    sudo apt-get update
+    sudo apt-get install -q -y dsc21
+    sudo apt-get install -q -y cassandra-tools
 fi
-
+```
 
 И добавляем вызов после установки Java в Vagrantfile.
-
+```
 config.vm.provision "shell", path: "install_cassandra.sh"
-
+```
 Пробуем.
-
+```
 $ vagrant provision
 $ vagrant ssh -c 'cqlsh -h'
-
 Usage: cqlsh [options] [host [port]]
-
-
-
 CQL Shell for Apache Cassandra
-
-
-
 Options:
-
---version show program's version number and exit
-
--h, --help show this help message and exit
-
--C, --color Always use color output
-
---no-color Never use color output
-
---ssl Use SSL
-
--u USERNAME, --username=USERNAME
-
-Authenticate as user.
-
--p PASSWORD, --password=PASSWORD
-
-Authenticate using password.
-
--k KEYSPACE, --keyspace=KEYSPACE
-
-Authenticate to the given keyspace.
-
--f FILE, --file=FILE Execute commands from FILE, then exit
-
---debug Show additional debugging information
-
---cqlshrc=CQLSHRC Specify an alternative cqlshrc file location.
-
---cqlversion=CQLVERSION
-
-Specify a particular CQL version (default: 3.2.0).
-
-Examples: "3.0.3", "3.1.0"
-
--e EXECUTE, --execute=EXECUTE
-
-Execute the statement and quit.
-
-
-
-Connects to 127.0.0.1:9042 by default. These defaults can be changed by
-
-setting $CQLSH_HOST and/or $CQLSH_PORT. When a host (and optional port number)
-
-are given on the command line, they take precedence over any defaults.
-
+    --version show program's version number and exit
+    -h, --help show this help message and exit
+    -C, --color Always use color output
+...
 Connection to 127.0.0.1 closed.
-
 $ vagrant ssh -c 'ps -uxa | grep cassandra'
-
 warning: bad ps syntax, perhaps a bogus '-'?
-
 See http://gitorious.org/procps/procps/blobs/master/Documentation/FAQ
-
-106 6872 9.4 68.0 2232184 698812 ? SLl 20:23 0:09 java -ea -javaagent:/usr/share/cassandra/lib/jamm-0.2.8.jar -XX:+CMSClassUnloadingEnabled -XX:+UseThreadPriorities -XX:ThreadPriorityPolicy=42 -Xms501M -Xmx501M -Xmn125M -XX:+HeapDumpOnOutOfMemoryError -Xss256k -XX:StringTableSize=1000003 -XX:+UseParNewGC -XX:+UseConcMarkSweepGC -XX:+CMSParallelRemarkEnabled -XX:SurvivorRatio=8 -XX:MaxTenuringThreshold=1 -XX:CMSInitiatingOccupancyFraction=75 -XX:+UseCMSInitiatingOccupancyOnly -XX:+UseTLAB -XX:CompileCommandFile=/hotspot_compiler -XX:CMSWaitDuration=10000 -XX:+UseCondCardMark -Djava.net.preferIPv4Stack=true -Dcom.sun.management.jmxremote.port=7199 -Dcom.sun.management.jmxremote.rmi.port=7199 -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.authenticate=false -ea -javaagent:/usr/share/cassandra/lib/jamm-0.2.8.jar -XX:+CMSClassUnloadingEnabled -XX:+UseThreadPriorities -XX:ThreadPriorityPolicy=42 -Xms501M -Xmx501M -Xmn125M -XX:+HeapDumpOnOutOfMemoryError -Xss256k -XX:StringTableSize=1000003 -XX:+UseParNewGC -XX:+UseConcMarkSweepGC -XX:+CMSParallelRemarkEnabled -XX:SurvivorRatio=8 -XX:MaxTenuringThreshold=1 -XX:CMSInitiatingOccupancyFraction=75 -XX:+UseCMSInitiatingOccupancyOnly -XX:+UseTLAB -XX:CompileCommandFile=/etc/cassandra/hotspot_compiler -XX:CMSWaitDuration=10000 -XX:+UseCondCardMark -Djava.net.preferIPv4Stack=true -Dcom.sun.management.jmxremote.port=7199 -Dcom.sun.management.jmxremote.rmi.port=7199 -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.authenticate=false -Dlogback.configurationFile=logback.xml -Dcassandra.logdir=/var/log/cassandra -Dcassandra.storagedir= -Dcassandra-pidfile=/var/run/cassandra/cassandra.pid -cp /etc/cassandra:/usr/share/cassandra/lib/airline-0.6.jar:/usr/share/cassandra/lib/antlr-runtime-3.5.2.jar:/usr/share/cassandra/lib/commons-cli-1.1.jar:/usr/share/cassandra/lib/commons-codec-1.2.jar:/usr/share/cassandra/lib/commons-lang3-3.1.jar:/usr/share/cassandra/lib/commons-math3-3.2.jar:/usr/share/cassandra/lib/compress-lzf-0.8.4.jar:/usr/share/cassandra/lib/concurrentlinkedhashmap-lru-1.4.jar:/usr/share/cassandra/lib/disruptor-3.0.1.jar:/usr/share/cassandra/lib/guava-16.0.jar:/usr/share/cassandra/lib/high-scale-lib-1.0.6.jar:/usr/share/cassandra/lib/jackson-core-asl-1.9.2.jar:/usr/share/cassandra/lib/jackson-mapper-asl-1.9.2.jar:/usr/share/cassandra/lib/jamm-0.2.8.jar:/usr/share/cassandra/lib/javax.inject.jar:/usr/share/cassandra/lib/jbcrypt-0.3m.jar:/usr/share/cassandra/lib/jline-1.0.jar:/usr/share/cassandra/lib/jna-4.0.0.jar:/usr/share/cassandra/lib/json-simple-1.1.jar:/usr/share/cassandra/lib/libthrift-0.9.1.jar:/usr/share/cassandra/lib/logback-classic-1.1.2.jar:/usr/ share/cass andra/lib/logback-core-1.1.2.jar:/usr/share/cassandra/lib/lz4-1.2.0.jar:/usr/share/cassandra/lib/metrics-core-2.2.0.jar:/usr/share/cassandra/lib/netty-all-4.0.23.Final.jar:/usr/share/cassandra/lib/reporter-config-2.1.0.jar:/usr/share/cassandra/lib/slf4j-api-1.7.2.jar:/usr/share/cassandra/lib/snakeyaml-1.11.jar:/usr/share/cassandra/lib/snappy-java-1.0.5.2.jar:/usr/share/cassandra/lib/stream-2.5.2.jar:/usr/share/cassandra/lib/stringtemplate-4.0.2.jar:/usr/share/cassandra/lib/super-csv-2.1.0.jar:/usr/share/cassandra/lib/thrift-server-0.3.7.jar:/usr/share/cassandra/apache-cassandra-2.1.2.jar:/usr/share/cassandra/apache-cassandra-thrift-2.1.2.jar:/usr/share/cassandra/apache-cassandra.jar:/usr/share/cassandra/cassandra-driver-core-2.0.5.jar:/usr/share/cassandra/netty-3.9.0.Final.jar:/usr/share/cassandra/stress.jar: -XX:HeapDumpPath=/var/lib/cassandra/java_1416072202.hprof -XX:ErrorFile=/var/lib/cassandra/hs_err_1416072202.log org.apache.cassandra.service.CassandraDaemon
-
+106 6872 9.4 68.0 2232184 698812 ? SLl 20:23 0:09 java -ea -javaagent:/usr/s...org.apache.cassandra.service.CassandraDaemon
 vagrant 7182 0.0 0.1 10768 1468 pts/0 Ss+ 20:25 0:00 bash -l -c ps -uxa | grep cassandra
-
 vagrant 7186 0.0 0.0 7836 884 pts/0 S+ 20:25 0:00 grep cassandra
-
 Connection to 127.0.0.1 closed.
-
+```
 
 Cassandra установлена и даже запущена.
 Реализовывать скрипты для каждого приложения крайне утомительно и хотелось бы иметь средство для установки прямо из puppet'а. Собственно, в puppet уже об этом позаботились и реализовали огромное количество модулей для установки разнообразного софта.
@@ -695,161 +513,85 @@ Cassandra установлена и даже запущена.
 Давайте установим postgresql и настроим основные параметры. Для этого воспользуемся модулем puppet-postgresql ( https://forge.puppetlabs.com/puppetlabs/postgresql )
 
 Для начала данный модуль надо установить. Поэтому добавим следующие строки в Vagrantfile (добавим немного оптимизаций для ускорения процесса повторного provisioning'а).
-
+```
 VAGRANTFILE_API_VERSION = "2"
 
-
-
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+    config.vm.box = "debian77"
+    config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
 
-config.vm.box = "debian77"
+    config.vm.provision "shell", :inline => <<-SHELL
+        if [ ! -d /etc/puppet/ ]; then
+            apt-get update
+            apt-get install -y puppet
+        fi
+        if [ ! -d /etc/puppet/modules/postgresql ]; then
+            puppet module install puppetlabs/postgresql
+        fi
+    SHELL
 
-config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
+    config.vm.provision "shell", path: "install_java.sh"
+    config.vm.provision "shell", path: "install_cassandra.sh"
 
-
-
-config.vm.provision "shell", :inline => <<-SHELL
-
-if [ ! -d /etc/puppet/ ]; then
-
-apt-get update
-
-apt-get install -y puppet
-
-fi
-
-if [ ! -d /etc/puppet/modules/postgresql ]; then
-
-puppet module install puppetlabs/postgresql
-
-fi
-
-SHELL
-
-
-
-config.vm.provision "shell", path: "install_java.sh"
-
-config.vm.provision "shell", path: "install_cassandra.sh"
-
-
-
-config.vm.provision "puppet" do |puppet|
-
-puppet.manifests_path = "manifests"
-
-puppet.manifest_file = "default.pp"
-
+    config.vm.provision "puppet" do |puppet|
+        puppet.manifests_path = "manifests"
+        puppet.manifest_file = "default.pp"
+    end
 end
-
-
-
-end
-
-
-Теперь добавим следующие строки в default.pp.
-
+```
+Теперь добавим следующие строки в `default.pp`.
+```
 # global PostgreSQL settings
-
 # see: http://www.rozumim.cz/it/2014/10/21/run-your-own-postgresql-server-using-vagrant-and-puppet.html
-
 class { 'postgresql::globals':
-
-encoding => 'UTF8',
-
+    encoding => 'UTF8',
 }
-
-
 
 class { 'postgresql::server':
-
-listen_addresses => '*',
-
-postgres_password => 'postgrespassword',
-
-
-# https://docs.puppetlabs.com/puppet/latest/reference/lang_relationships.html
-
-require => Class['postgresql::globals'],
-
+    listen_addresses => '*',
+    postgres_password => 'postgrespassword',
+    # https://docs.puppetlabs.com/puppet/latest/reference/lang_relationships.html
+    require => Class['postgresql::globals'],
 }
-
-
 
 # create db + user
-
 postgresql::server::db { 'testdb':
-
-user => 'testuser',
-
-password => postgresql_password('testuser', 'testpassword'),
-
+    user => 'testuser',
+    password => postgresql_password('testuser', 'testpassword'),
 }
-
-
 
 # rule for remote connections
-
 postgresql::server::pg_hba_rule { 'allow remote connections with password':
-
-type => 'host',
-
-database => 'all',
-
-user => 'all',
-
-address => 'all',
-
-auth_method => 'md5',
-
+    type => 'host',
+    database => 'all',
+    user => 'all',
+    address => 'all',
+    auth_method => 'md5',
 }
-
-
 
 # PostgreSQL password
-
 file {'.pgpass-vagrant':
-
-path => '/home/vagrant/.pgpass',
-
-ensure => present,
-
-mode => 0600,
-
-content => "localhost:5432:testdb:testuser:testpassword",
-
-owner => "vagrant",
-
-group => "vagrant",
-
+    path => '/home/vagrant/.pgpass',
+    ensure => present,
+    mode => 0600,
+    content => "localhost:5432:testdb:testuser:testpassword",
+    owner => "vagrant",
+    group => "vagrant",
 }
 
-
-
 # initialize the content of your new database
-
 #exec { "populate_postgresql":
-
 # command => "/usr/bin/psql -d testdb -U testuser -h localhost -p 5432 --no-password < /vagrant/psql-db/psql-dump.sql",
-
 # path => "/usr/vagrant/", # there is .pgpass file
-
 # user => 'vagrant',
-
 # logoutput => true,
-
 #
-
 #
-
 # require => [ File['.pgpass-vagrant'],
-
 # Postgresql::Server::Db['testdb'],
-
 # Postgresql::Server::Pg_hba_rule['allow remote connections with password'] ]
-
 #}
-
+```
 
 Пробуем.
 
