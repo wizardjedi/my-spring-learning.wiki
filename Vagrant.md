@@ -43,17 +43,14 @@ $ vagrant init
 VAGRANTFILE_API_VERSION = "2"
 
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
-
      config.vm.box = "debian77"
-
      config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"
-
 end
 ```
 
 Пара комментариев и пойдём дальше:
-```config.vm.box``` = "debian77" - задаёт название для box'а
-```config.vm.box_url``` = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box" — задаёт URL, с которого будет скачан образ для Virtualbox
+ * `config.vm.box = "debian77"` - задаёт название для box'а
+ * `config.vm.box_url = "https://s3.eu-central-1.amazonaws.com/ffuenf-vagrantboxes/debian/debian-7.7.0-amd64_virtualbox.box"` — задаёт URL, с которого будет скачан образ для Virtualbox
 
 Теперь просто выполняем команду:
 ```
