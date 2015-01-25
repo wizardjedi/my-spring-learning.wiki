@@ -40,3 +40,4 @@ apt-get clean && apt-get purge && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /
 * https://intercityup.com/blog/downsizing-docker-containers/
 * http://www.centurylinklabs.com/optimizing-docker-images/
 * http://container-solutions.com/2014/11/6-dockerfile-tips-official-images/
+* http://docs.docker.com/articles/dockerfile_best-practices/
