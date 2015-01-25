@@ -27,6 +27,11 @@ $ sudo gpasswd -a `whoami` docker
 # Создание собственных образов
 
 # Оптимизация образов
+
+```
+apt-get clean && apt-get purge && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/doc-base/* /usr/share/zoneinfo/* /usr/share/locale/* /usr/share/man/*
+```
+
 ## Ссылки по теме
 
 * http://jonathan.bergknoff.com/journal/building-good-docker-images
