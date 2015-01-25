@@ -33,3 +33,4 @@ $ sudo gpasswd -a `whoami` docker
 * http://blog.tutum.co/2014/10/22/how-to-optimize-your-dockerfile/
 * http://www.youtube.com/watch?v=c5GZC3KYtLQ
 * https://intercityup.com/blog/downsizing-docker-containers/
+* http://www.centurylinklabs.com/optimizing-docker-images/
