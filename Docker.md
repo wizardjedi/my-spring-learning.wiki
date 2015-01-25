@@ -1,6 +1,18 @@
-Docker - система управления легковесными контейнерами на основе LXC ( https://ru.wikipedia.org/wiki/LXC ).
+[Docker](https://www.docker.com/) - система управления легковесными контейнерами на основе LXC ( https://ru.wikipedia.org/wiki/LXC ).
+
+# Установка docker
+
+Для установки докера можно воспользоваться сайтом проекта или установить из репозитория.
+
+Пример установки докера в Ubuntu/debian
+
+```
+$ sudo apt-get install lxc docker.io
+```
 
 # Базовый пример использования Docker'а
+
+
 
 # Построение образов на основе Dockerfile
 
