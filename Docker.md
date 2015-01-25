@@ -10,6 +10,12 @@
 $ sudo apt-get install lxc docker.io
 ```
 
+Чтобы каждый раз не использовать `sudo` для запуска докера, можно добавить текущего пользователя к группе docker.
+
+```
+$ sudo gpasswd -a `whoami` docker
+```
+
 # Базовый пример использования Docker'а
 
 
