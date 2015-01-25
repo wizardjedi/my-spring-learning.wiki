@@ -1,4 +1,4 @@
-Docker - система управления легковесными контейнеерами на основе LXC ( https://ru.wikipedia.org/wiki/LXC ).
+Docker - система управления легковесными контейнерами на основе LXC ( https://ru.wikipedia.org/wiki/LXC ).
 
 # Базовый пример использования Docker'а
 
