@@ -321,6 +321,55 @@ password=root
 ![4.png](images/supervisor/4.png)
 ... есть даже возможность видеть лог в реальном времени с обновлением. Для это есть ссылка `tail -f`
 
+# Пример создания deb-пакета с регистрацией приложения
+Создадим простой deb-пакет, который будет добавлять конфиг с приложением и запускать приложение в supervisord.
+
+Я буду создавать пакет в `/root/`. После команд вызова редактора `vim` располагается содержимое редактируемых файлов для наглядности.
+```shell
+# mkdir package
+# cd package
+# mkdir -p DEBIAN
+# mkdir -p etc/supervisor/conf.d/
+# cp /etc/supervisor/conf.d/cmd1.conf etc/supervisor/conf.d/cmd2.conf
+# vim etc/supervisor/conf.d/cmd2.conf
+[program:prg3]
+command=/root/cmd1.sh
+# vim DEBIAN/control
+Package: tmp
+Version: 0.2
+Maintainer: Some Person <yourname@email.com>
+Architecture: all
+Depends: supervisor
+Description: Source simple package
+# vim DEBIAN/postinst
+#!/bin/bash
+
+supervisorctl reread
+supervisorctl add prg3
+# cd ..
+# chmod +x package/DEBIAN/postinst
+# dpkg -b package
+dpkg-deb: building package `tmp' in `package.deb'.
+```
+
+А теперь установим пакет, чтобы посмотреть как зарегистрируется и запуститься приложение
+
+```shell
+# dpkg -i package.deb 
+Selecting previously unselected package tmp.
+(Reading database ... 9616 files and directories currently installed.)
+Unpacking tmp (from package.deb) ...
+Setting up tmp (0.2) ...
+prg3: available
+prg3: added process group
+root@274fa2d2a1af:~# supervisorctl status
+prg1                             RUNNING    pid 7475, uptime 0:40:48
+prg2                             RUNNING    pid 6590, uptime 0:44:37
+prg3                             RUNNING    pid 17254, uptime 0:00:08
+```
+
+Содержимое файла `cmd2.conf`
+
 # Ссылки по теме
  * [http://supervisord.org/index.html](http://supervisord.org/index.html)
  * [https://www.digitalocean.com/community/tutorials/how-to-install-and-manage-supervisor-on-ubuntu-and-debian-vps](https://www.digitalocean.com/community/tutorials/how-to-install-and-manage-supervisor-on-ubuntu-and-debian-vps)
