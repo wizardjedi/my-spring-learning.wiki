@@ -323,4 +323,5 @@ password=root
 
 # Ссылки по теме
  * [http://supervisord.org/index.html](http://supervisord.org/index.html)
- 
+ * [https://www.digitalocean.com/community/tutorials/how-to-install-and-manage-supervisor-on-ubuntu-and-debian-vps](https://www.digitalocean.com/community/tutorials/how-to-install-and-manage-supervisor-on-ubuntu-and-debian-vps)
+ * 
