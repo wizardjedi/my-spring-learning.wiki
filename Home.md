@@ -44,3 +44,4 @@
 * [[Core Java]] (5%)
 * [[Vagrant]] (50%)
 * [[Docker]] (0%)
+* [[Supervisord]] (0%)
