@@ -352,7 +352,7 @@ supervisorctl add prg3
 dpkg-deb: building package `tmp' in `package.deb'.
 ```
 
-А теперь установим пакет, чтобы посмотреть как зарегистрируется и запуститься приложение
+А теперь установим пакет, чтобы посмотреть как зарегистрируется и запустится приложение
 
 ```shell
 # dpkg -i package.deb 
@@ -362,13 +362,13 @@ Unpacking tmp (from package.deb) ...
 Setting up tmp (0.2) ...
 prg3: available
 prg3: added process group
-root@274fa2d2a1af:~# supervisorctl status
+# supervisorctl status
 prg1                             RUNNING    pid 7475, uptime 0:40:48
 prg2                             RUNNING    pid 6590, uptime 0:44:37
 prg3                             RUNNING    pid 17254, uptime 0:00:08
 ```
 
-Содержимое файла `cmd2.conf`
+Как видим приложение запустилось.
 
 # Ссылки по теме
  * [http://supervisord.org/index.html](http://supervisord.org/index.html)
