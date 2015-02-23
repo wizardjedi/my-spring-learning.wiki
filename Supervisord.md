@@ -309,3 +309,7 @@ password=root
 Перейдём в браузере по адресу: http://127.0.0.1:9001
 
 и увидим такое окно:
+![1.png](images/supervisor/1.png)
+![2.png](images/supervisor/2.png)
+![3.png](images/supervisor/3.png)
+![4.png](images/supervisor/4.png)
