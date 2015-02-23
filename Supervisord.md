@@ -169,4 +169,38 @@ Mon Feb 23 19:34:40 UTC 2015
 Mon Feb 23 19:34:41 UTC 2015
 ```
 
-# Интерактивная консоль
+# Интерактивная консоль supervisorctl
+
+На самом деле это не просто интерактивная консоль, а панель управления supervisor. С интерактивным и неинтерактивным режимом.
+
+Запустим консоль и посмотрим команды
+```shell
+$ sudo supervisorctl
+prg1                             RUNNING    pid 2452, uptime 0:08:57
+supervisor> help
+
+default commands (type help <topic>):
+=====================================
+add    clear  fg        open  quit    remove  restart   start   stop  update 
+avail  exit   maintail  pid   reload  reread  shutdown  status  tail  version
+
+supervisor> help tail
+tail [-f] <name> [stdout|stderr] (default stdout)
+Ex:
+tail -f <name>		Continuous tail of named process stdout
+			Ctrl-C to exit.
+tail -100 <name>	last 100 *bytes* of process stdout
+tail <name> stderr	last 1600 *bytes* of process stderr
+```
+
+А вот пример использования консоли в неинтерактивном режиме.
+
+```shell
+$ sudo supervisorctl tail -100 prg1
+:18 UTC 2015
+Mon Feb 23 19:41:19 UTC 2015
+Mon Feb 23 19:41:20 UTC 2015
+Mon Feb 23 19:41:21 UTC 2015
+```
+
+Мы получили последние 100 байт из потока STDOUT приложения prg1.
