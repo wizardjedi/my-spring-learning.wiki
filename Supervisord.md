@@ -204,3 +204,92 @@ Mon Feb 23 19:41:21 UTC 2015
 ```
 
 Мы получили последние 100 байт из потока STDOUT приложения prg1.
+
+Изменим файл конфигурации и перезапустим приложение из консоли.
+```
+[program:prg1]
+command=/root/cmd1.sh
+
+[program:prg2]
+command=/root/cmd1.sh
+```
+
+Описание процесса:
+```shell
+$ ps -uxa
+...
+root      2452  0.0  0.0  17720  2692 ?        S    19:29   0:00 /bin/bash /root/cmd1.sh
+...
+```
+
+```
+$ sudo supervisorctl 
+prg1                             RUNNING    pid 2452, uptime 0:15:33
+supervisor> help
+
+default commands (type help <topic>):
+=====================================
+add    clear  fg        open  quit    remove  restart   start   stop  update 
+avail  exit   maintail  pid   reload  reread  shutdown  status  tail  version
+
+supervisor> avail
+prg1                             in use    auto      999:999
+supervisor> help reread
+reread 			Reload the daemon's configuration files
+supervisor> reread
+prg2: available
+supervisor> avail
+prg1                             in use    auto      999:999
+prg2                             avail     auto      999:999
+```
+
+Мы перечитали конфиграцию, воспользовавшись командой `reread`. В списке доступных программ появилась `prg2`, а список посмотрели командой `avail`.
+
+Запустим наше второе приложение:
+```shell
+supervisor> help add
+add <name> [...]	Activates any updates in config for process/group
+supervisor> add prg2
+prg2: added process group
+supervisor> avail
+prg1                             in use    auto      999:999
+prg2                             in use    auto      999:999
+supervisor> status
+prg1                             RUNNING    pid 2452, uptime 0:18:24
+prg2                             RUNNING    pid 4663, uptime 0:00:13
+^D
+$ ps -uxa 
+root      2452  0.0  0.0  17732  2704 ?        S    19:29   0:00 /bin/bash /root/cmd1.sh
+root      4663  0.0  0.0  17664  2792 ?        S    19:47   0:00 /bin/bash /root/cmd1.sh
+```
+
+У нас теперь запущено 2 процесса, а первый процесс не изменил своего PID'а, то есть не был перезапущен.
+
+Попробуем остановить процесс.
+```shell
+$ sudo supervisorctl 
+prg1                             RUNNING    pid 2452, uptime 0:19:40
+prg2                             RUNNING    pid 4663, uptime 0:01:29
+supervisor> help stop
+stop <name>		Stop a process
+stop <gname>:*		Stop all processes in a group
+stop <name> <name>	Stop multiple processes or groups
+stop all		Stop all processes
+supervisor> stop prg1
+prg1: stopped
+supervisor> status
+prg1                             STOPPED    Feb 23 07:49 PM
+prg2                             RUNNING    pid 4663, uptime 0:01:55
+^D
+$ ps -uxa 
+root      4663  0.0  0.0  17672  2800 ?        S    19:47   0:00 /bin/bash /root/cmd1.sh
+```
+
+Запуск остановленного процесса осуществляется командой `start`
+```shell
+supervisor> start prg1
+prg1: started
+^D
+```
+
+А можно ещё перезапустить процесс, но уже командой `restart`.
