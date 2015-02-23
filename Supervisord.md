@@ -310,6 +310,10 @@ password=root
 
 и увидим такое окно:
 ![1.png](images/supervisor/1.png)
+Процесс можно остановить, нажав на `stop`
+
 ![2.png](images/supervisor/2.png)
+...запустить, нажав на `start`
+
 ![3.png](images/supervisor/3.png)
 ![4.png](images/supervisor/4.png)
