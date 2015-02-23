@@ -72,4 +72,101 @@ files = /etc/supervisor/conf.d/*.conf
 То есть, файлы с расширением `*.conf` из `/etc/supervisor/conf.d/` тоже используются в конфигурации, а это означает что наш конфиг нужно просто положить в директорию, чтобы он "подцепился" после перезапуска. Очень удобно для наведения порядка в конфигах или, например, в случае, если мы создаём deb-пакет с информацией для supervisor.
 
 # Файл конфигурации
-Создадим простой файл.
+Для начала создадим простой долгоживущий процесс, который будет выводить в STDOUT текущее время.
+
+В моём случае это будет `/root/cmd1.sh`
+```shell
+#!/bin/bash
+
+while sleep 1; do
+    date
+done
+```
+
+Теперь создадим файл конфигурации для запуска процесса `/etc/supervisor/conf.d/cmd1.conf`.
+```
+[program:prg1]
+command=/root/cmd1.sh
+```
+
+Файл конфигурации очень похож на INI-файл Windows.
+ * Секция `program` описывает программу для старта
+ * Секция описывается как `[program:<Имя программы>]`
+ * Имя программы - это значащее для нас имя, так как это имя будет отображаться в списке процессов, участвовать в имени логов и т.д.
+ * `command=` - это команда для запуска
+
+Теперь перезапустим supervisor и посмотрим, что получилось.
+
+```shell
+$ sudo /etc/init.d/supervisor restart
+$ ps -uxa        
+...
+root      1290  0.0  0.0  17688  2744 ?        S    19:19   0:00 /bin/bash /root/cmd1.sh
+root      2066  0.0  0.0   4112   452 ?        S    19:25   0:00 sleep 1
+...
+```
+
+Вот процессы, который нас интересуют. Попробуем убить процесс.
+```shell
+$ sudo kill -9 1290
+$ ps -uxa 
+...
+root      2192  0.0  0.0  17664  2616 ?        S    19:26   0:00 /bin/bash /root/cmd1.sh
+root      2193  0.0  0.0   4112   480 ?        S    19:26   0:00 sleep 1
+...
+```
+
+Как видим процесс перезапустился и об этом свидетельствует новый PID процесса.
+
+Supervisor реагирует на коды завершения, соответственно, логика перезапуска зависит кодов и настроек, если код равен 0, то перезапуск не будет произведён.
+
+Посмотрим на логи, которые пишет supervisor и как он перехватывает потоки приложения.
+Логи по умолчанию расположены тут: `/var/log/supervisor/`
+
+`/var/log/supervisor/supervisord.log`
+```
+2015-02-23 19:19:25,910 CRIT Supervisor running as root (no user in config file)
+2015-02-23 19:19:25,910 WARN Included extra file "/etc/supervisor/conf.d/cmd1.conf" during parsing
+2015-02-23 19:19:25,937 INFO RPC interface 'supervisor' initialized
+2015-02-23 19:19:25,937 WARN cElementTree not installed, using slower XML parser for XML-RPC
+2015-02-23 19:19:25,937 CRIT Server 'unix_http_server' running without any HTTP authentication checking
+2015-02-23 19:19:25,937 INFO daemonizing the supervisord process
+2015-02-23 19:19:25,937 INFO supervisord started with pid 1289
+2015-02-23 19:19:26,940 INFO spawned: 'prg1' with pid 1290
+2015-02-23 19:19:27,941 INFO success: prg1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2015-02-23 19:26:52,797 INFO exited: prg1 (terminated by SIGKILL; not expected)
+2015-02-23 19:26:53,800 INFO spawned: 'prg1' with pid 2192
+2015-02-23 19:26:54,802 INFO success: prg1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2015-02-23 19:28:29,507 INFO exited: prg1 (terminated by SIGTERM; not expected)
+2015-02-23 19:28:30,509 INFO spawned: 'prg1' with pid 2385
+2015-02-23 19:28:31,511 INFO success: prg1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2015-02-23 19:29:01,036 INFO exited: prg1 (terminated by SIGTERM; not expected)
+2015-02-23 19:29:02,039 INFO spawned: 'prg1' with pid 2452
+2015-02-23 19:29:03,040 INFO success: prg1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+```
+
+Файлы с потоками от приложений расположены там же:
+```shell
+$ sudo ls -lah /var/log/supervisor/prg1-std*
+-rw------- 1 root root   0 Feb 23 19:19 /var/log/supervisor/prg1-stderr---supervisor-TA58AK.log
+-rw------- 1 root root 23K Feb 23 19:33 /var/log/supervisor/prg1-stdout---supervisor-iKQUvY.log
+```
+
+Мы назвали наше приложение как prg1, соответственно и файлы потоками названы как `prg1-stdout...` и `prg1-stderr...`. 
+
+Можно убедиться, что в файлы содержится вывод приложения:
+```shell
+$ sudo tail /var/log/supervisor/prg1-stdout---supervisor-iKQUvY.log 
+Mon Feb 23 19:34:32 UTC 2015
+Mon Feb 23 19:34:33 UTC 2015
+Mon Feb 23 19:34:34 UTC 2015
+Mon Feb 23 19:34:35 UTC 2015
+Mon Feb 23 19:34:36 UTC 2015
+Mon Feb 23 19:34:37 UTC 2015
+Mon Feb 23 19:34:38 UTC 2015
+Mon Feb 23 19:34:39 UTC 2015
+Mon Feb 23 19:34:40 UTC 2015
+Mon Feb 23 19:34:41 UTC 2015
+```
+
+# Интерактивная консоль
