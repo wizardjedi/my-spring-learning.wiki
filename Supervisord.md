@@ -320,3 +320,7 @@ password=root
 
 ![4.png](images/supervisor/4.png)
 ... есть даже возможность видеть лог в реальном времени с обновлением. Для это есть ссылка `tail -f`
+
+# Ссылки по теме
+ * [http://supervisord.org/index.html](http://supervisord.org/index.html)
+ 
