@@ -34,6 +34,12 @@ public String toString() {
 }
 ```
 
+## equals()
+
+todo!
+
+# hashCode()
+
 todo!
 
 # Ограничение частоты вызовов
