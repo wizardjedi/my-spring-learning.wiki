@@ -16,6 +16,24 @@ todo!
 todo!
 # Объекты
 
+# Helper'ы для стандартных методов
+
+## toString()
+
+Часто встречающийся метод `toString()`, который приходиться писать руками или генерировать с помощью IDE. Но в составе Guava есть helper'ы для безопасного создания строки представляющей объект.
+
+```
+@Override
+public String toString() {
+    return
+        MoreObjects
+            .toStringHelper(this)
+            .add("field1", getField1())
+            .add("field2", getField())
+            .toString();
+}
+```
+
 todo!
 
 # Ограничение частоты вызовов
