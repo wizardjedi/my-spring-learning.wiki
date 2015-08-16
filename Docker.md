@@ -43,3 +43,4 @@ apt-get clean && apt-get purge && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /
 * http://docs.docker.com/articles/dockerfile_best-practices/
 * http://jasonwilder.com/blog/2014/08/19/squashing-docker-images/
 * https://github.com/jwilder/docker-squash
+* http://www.hokstad.com/docker/patterns
