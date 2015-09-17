@@ -648,4 +648,276 @@ public class ClientConnection {
 }
 ```
 
-Как видно поля отсортированы по типу квалицикаторов доступа.
+Как видно поля отсортированы по типу квалификаторов доступа.
+
+# Вывод массивов
+
+ST позволяет выводить массивы значений с указанием раздлителя.
+
+Например, добавим в класс набор целоцисленных констант.
+
+Шаблон `tpl.stg`.
+```
+classDefinition(name, fields, values) ::=<<
+...
+    public static int[] CONSTANTS = new int[]{<values; separator=", ">};
+```
+
+Добавим изменения в класс `Main`.
+
+```java
+tpl
+    .add(
+        "values",
+        new int[] {
+            1,5,8,7,4,5,8,7,5,6,9,5,4,1,
+            2,5,4,7,8,5,4,1,2,54,21,5,46,
+            4,64,6,4,6,87,3,2,1,1,4,5,7,23,
+            4,4,6,7,8,4,2,2,5,6,8,9,0,6,7,2,4,
+            5,5,8,5,2,6,5,54,4,8,61,9,8,54,5,5,
+            49,1
+        }
+    );
+```
+
+Вывод в данном случае будет не очень красивым.
+
+```
+...
+    public static int[] CONSTANTS = new int[]{ 1, 5, 8, 7, 4, 5, 8, 7, 5, 6, 9, 5, 4, 1, 2, 5, 4, 7, 8, 5, 4, 1, 2, 54, 21, 5, 46, 4, 64, 6, 4, 6, 87, 3, 2, 1, 1, 4, 5, 7, 23, 4, 4, 6, 7, 8, 4, 2, 2, 5, 6, 8, 9, 0, 6, 7, 2, 4, 5, 5, 8, 5, 2, 6, 5, 54, 4, 8, 61, 9, 8, 54, 5, 5, 49, 1 };
+...
+```
+
+Все значения выведены в одну строку.
+
+Допустим мы генерируем файл с максимальной длиной строки в 80 символов, тогда необходимо указать данную настройку при рендеринге.
+
+```
+System.out.println(tpl.render(80));
+```
+
+Если указать длину строки, то можно воспользоваться опцией `wrap`, которая позволяет переносить текст на новую строку.
+
+```
+...
+public static int[] CONSTANTS = new int[]{ <values; wrap, separator=", " > };
+...
+```
+
+Вывод будет выглядеть так:
+
+```
+...
+    public static int[] CONSTANTS = new int[]{ 1, 5, 8, 7, 4, 5, 8, 7, 5, 6, 9, 
+5, 4, 1, 2, 5, 4, 7, 8, 5, 4, 1, 2, 54, 21, 5, 46, 4, 64, 6, 4, 6, 87, 3, 2, 1, 
+1, 4, 5, 7, 23, 4, 4, 6, 7, 8, 4, 2, 2, 5, 6, 8, 9, 0, 6, 7, 2, 4, 5, 5, 8, 5, 2, 
+6, 5, 54, 4, 8, 61, 9, 8, 54, 5, 5, 49, 1 };
+...
+```
+
+Данный вывод уже лучше, но хотелось бы сделать вывод на уровне открывающейся фигурной скобки. Для этого есть опция `anchor`, которая позволяет выводить значения с учётом отступов.
+
+```
+...
+public static int[] CONSTANTS = new int[]{ 
+                                    <values; wrap, anchor, separator=", " > 
+                                };
+...
+```
+
+Вывод в данном случае будет таким:
+
+```
+...
+    public static int[] CONSTANTS = new int[]{ 
+                                        1, 5, 8, 7, 4, 5, 8, 7, 5, 6, 9, 5, 4, 1, 
+                                        2, 5, 4, 7, 8, 5, 4, 1, 2, 54, 21, 5, 46, 
+                                        4, 64, 6, 4, 6, 87, 3, 2, 1, 1, 4, 5, 7, 
+                                        23, 4, 4, 6, 7, 8, 4, 2, 2, 5, 6, 8, 9, 
+                                        0, 6, 7, 2, 4, 5, 5, 8, 5, 2, 6, 5, 54, 
+                                        4, 8, 61, 9, 8, 54, 5, 5, 49, 1 
+                                    };
+...
+```
+
+Полный код шаблона:
+```
+classDefinition(name, fields, values) ::=<<
+public class <name> {
+    public static int[] CONSTANTS = new int[]{ 
+                                        <values; wrap, anchor, separator=", " > 
+                                    };
+
+    <fields:{field | <if(field.public)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+    <fields:{field | <if(field.protected)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+    <fields:{field | <if(field.private)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+
+    <fields:{field | <setter(field.type, field.name)>}>
+    <fields:{field | <getter(field.type, field.name)>}>
+}
+>>
+
+fieldDeclaration(type, name, qualifier="protected") ::= <<
+<qualifier> <type> <name>;
+
+>>
+
+setter(type, name) ::= <<
+public void set<name; format="cap">(<type> <name>) {
+        this.<name> = <name>;
+}
+
+>>
+
+getter(type, name) ::= <<
+public <type> get<name; format="cap">() {
+        return this.<name>;
+}
+
+>>
+```
+
+Полный код класса (`Main.java`):
+```java
+package stringtemplate.learn;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.antlr.runtime.Token;
+import org.stringtemplate.v4.ST;
+import org.stringtemplate.v4.STGroupFile;
+import org.stringtemplate.v4.StringRenderer;
+
+public class Main {
+    public static void main(String[] args) {
+        STGroupFile st = new STGroupFile("src/main/resources/tpl.stg");
+        
+        st.registerRenderer(String.class, new StringRenderer());
+        
+        ST tpl = st.getInstanceOf("classDefinition");
+        
+        List<Field> fields = new ArrayList<>();
+        
+        fields.add(new Field("connection", "SmppServerConnection"));
+        fields.add(new Field("size", "long", "public"));
+        fields.add(new Field("timeout", "long"));
+        
+        tpl.add("fields", fields);
+        tpl.add("name", "ClientConnection");
+        tpl
+            .add(
+                "values",
+                new int[] {
+                    1,5,8,7,4,5,8,7,5,6,9,5,4,1,
+                    2,5,4,7,8,5,4,1,2,54,21,5,46,
+                    4,64,6,4,6,87,3,2,1,1,4,5,7,23,
+                    4,4,6,7,8,4,2,2,5,6,8,9,0,6,7,2,4,
+                    5,5,8,5,2,6,5,54,4,8,61,9,8,54,5,5,
+                    49,1
+                }
+            );
+        
+        System.out.println(tpl.render(80));
+    }
+    
+    public static class Field {
+        protected String name;
+        protected String type;
+        protected String qualifier = "protected";
+        
+        public Field() {
+        }
+        
+        public Field(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        public Field(String name, String type, String qualifier) {
+            this.name = name;
+            this.type = type;
+            this.qualifier = qualifier;
+        }
+
+        public boolean isPublic() {
+            return "public".equals(getQualifier());
+        }
+        
+        public boolean isProtected() {
+            return "protected".equals(getQualifier());
+        }
+        
+        public boolean isPrivate() {
+            return "private".equals(getQualifier());
+        }
+        
+        public String getQualifier() {
+            return qualifier;
+        }
+
+        public void setQualifier(String qualifier) {
+            this.qualifier = qualifier;
+        }
+        
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
+        }
+    }
+}
+```
+
+Вывод приложения.
+
+```
+$ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
+...
+public class ClientConnection {
+    public static int[] CONSTANTS = new int[]{ 
+                                        1, 5, 8, 7, 4, 5, 8, 7, 5, 6, 9, 5, 4, 1, 
+                                        2, 5, 4, 7, 8, 5, 4, 1, 2, 54, 21, 5, 46, 
+                                        4, 64, 6, 4, 6, 87, 3, 2, 1, 1, 4, 5, 7, 
+                                        23, 4, 4, 6, 7, 8, 4, 2, 2, 5, 6, 8, 9, 
+                                        0, 6, 7, 2, 4, 5, 5, 8, 5, 2, 6, 5, 54, 
+                                        4, 8, 61, 9, 8, 54, 5, 5, 49, 1 
+                                    };
+
+    public long size;
+
+    protected SmppServerConnection connection;
+    protected long timeout;
+
+
+    public void setConnection(SmppServerConnection connection) {
+            this.connection = connection;
+    }
+    public void setSize(long size) {
+            this.size = size;
+    }
+    public void setTimeout(long timeout) {
+            this.timeout = timeout;
+    }
+
+    public SmppServerConnection getConnection() {
+            return this.connection;
+    }
+    public long getSize() {
+            return this.size;
+    }
+    public long getTimeout() {
+            return this.timeout;
+    }
+}
+```

@@ -40,7 +40,7 @@
   * [[Введение в ANTLR]] (10%)
   * [[Создание парсеров в ANTLR]] (0%)
   * [[Обработка AST]] (0%)
-  * [[StringTemplate]] (0%)
+  * [[StringTemplate]] (90%)
 * [[NetBeans]] (5%)
 * [[Core Java]] (5%)
 * [[Vagrant]] (50%)
