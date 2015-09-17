@@ -351,4 +351,151 @@ $ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
 
 Как видно вывод остался прежним, хотя шаблоны берутся не из строки, а из файла с шаблонами.
 
-#
+# Работа с объектами и списками
+
+ST умеет извлекать атрибуты из объектов. Например, чтобы обратиться к атрибуту `atr` в объекте `obj` необходимо написать.
+
+```
+<obj.atr>
+```
+
+Кроме того, ST позволяет применять шаблоны итеративно с помощью следующего синтаксиса:
+```
+<АТРИБУТ_СО_СПИСКОМ:{ НАЗВАНИЕ_НОВОГО_АТРИБУТА | ПРИМЕНЯЕМЫЙ_ШАБЛОН }>
+```
+
+Изменим наш шаблон таким образом, чтобы генерировать класс с полями и методами.
+
+Файл шаблонов `tpl.stg`
+```
+classDefinition(name, fields) ::=<<
+public class <name> {
+    <fields:{field | <fieldDeclaration(field.type, field.name)>}>
+
+    <fields:{field | <setter(field.type, field.name)>}>
+    <fields:{field | <getter(field.type, field.name)>}>
+}
+>>
+
+fieldDeclaration(type, name) ::= <<
+protected <type> <name>;
+
+>>
+
+setter(type, name) ::= <<
+public void set<name; format="cap">(<type> <name>) {
+        this.<name> = <name>;
+}
+
+>>
+
+getter(type, name) ::= <<
+public <type> get<name; format="cap">() {
+        return this.<name>;
+}
+
+>>
+```
+
+Перевод строки (и пустая строка) обязательны, чтобы выводы располагались на разных строках.
+
+Изменим основной класс.
+
+```java
+package stringtemplate.learn;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.stringtemplate.v4.ST;
+import org.stringtemplate.v4.STGroupFile;
+import org.stringtemplate.v4.StringRenderer;
+
+public class Main {
+    public static void main(String[] args) {
+        STGroupFile st = new STGroupFile("src/main/resources/tpl.stg");
+        
+        st.registerRenderer(String.class, new StringRenderer());
+        
+        ST tpl = st.getInstanceOf("classDefinition");
+        
+        List<Field> fields = new ArrayList<>();
+        
+        fields.add(new Field("connection", "SmppServerConnection"));
+        fields.add(new Field("size", "long"));
+        fields.add(new Field("timeout", "long"));
+        
+        tpl.add("fields", fields);
+        tpl.add("name", "ClientConnection");
+        
+        System.out.println(tpl.render());
+    }
+    
+    public static class Field {
+        protected String name;
+        protected String type;
+
+        public Field() {
+        }
+        
+        public Field(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+        
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
+        }        
+    }
+}
+
+```
+
+В данном классе создаётся список описаний полей и передаётся в шаблон, а также название класса. На выходе мы должны получить описание класса с полями, геттерами и сеттерами.
+
+Запустим изменённое приложение.
+
+```
+$ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
+...
+public class ClientConnection {
+    protected SmppServerConnection connection;
+    protected long size;
+    protected long timeout;
+
+
+    public void setConnection(SmppServerConnection connection) {
+            this.connection = connection;
+    }
+    public void setSize(long size) {
+            this.size = size;
+    }
+    public void setTimeout(long timeout) {
+            this.timeout = timeout;
+    }
+
+    public SmppServerConnection getConnection() {
+            return this.connection;
+    }
+    public long getSize() {
+            return this.size;
+    }
+    public long getTimeout() {
+            return this.timeout;
+    }
+
+}
+```
+
+То есть на выходе получаем полностью созданный класс.
