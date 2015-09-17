@@ -499,3 +499,153 @@ public class ClientConnection {
 ```
 
 То есть на выходе получаем полностью созданный класс.
+
+# Параметры поумолчанию
+
+ST позволяет объявлять параметры поумолчанию для шаблонов путём указания значения для формального параметра.
+
+Пример,
+
+```
+template(param1, param2 = "someValue") ::= <<
+	param1 = param2;
+>>
+```
+
+В нашем случае добавим указание квалификатора доступа в качестве параметра поумолчанию.
+
+```
+fieldDeclaration(type, name, qualifier="protected") ::= <<
+<qualifier> <type> <name>;
+
+>>
+```
+
+# Условные конструкции
+
+ST позволяет использовать в коде условные конструкции. Добавим к шаблону группировку полей по типу квалификаторов доступа.
+
+Для начала расширим класс поля (`Field`), добавив поле `qualifier`. Кроме того, условная логика в ST требует, чтобы выражения в условных блоках были булевыми и состояли только из обращений к атрибутам и методам (это необходимо для соблюдения принципа разделения обработки и отображения), поэтому нам потребутеся реализовать 3 метода (`isPublic`, `isProtected`, `isPrivate`). 
+
+```java
+public static class Field {
+        protected String name;
+        protected String type;
+        protected String qualifier = "protected";
+        
+        public Field() {
+        }
+        
+        public Field(String name, String type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        public Field(String name, String type, String qualifier) {
+            this.name = name;
+            this.type = type;
+            this.qualifier = qualifier;
+        }
+
+        public boolean isPublic() {
+            return "public".equals(getQualifier());
+        }
+        
+        public boolean isProtected() {
+            return "protected".equals(getQualifier());
+        }
+        
+        public boolean isPrivate() {
+            return "private".equals(getQualifier());
+        }
+	...
+}
+```
+
+Сделаем поле `size` публичным.
+
+```java
+fields.add(new Field("connection", "SmppServerConnection"));
+fields.add(new Field("size", "long", "public"));
+fields.add(new Field("timeout", "long"));
+```
+
+Добавим условные рендеринг в шаблон.
+
+Пример.
+```
+<fields:{field | <if(field.public)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+```
+
+Условная конструкция заключена между тэгами `<if()>` и `<endif>`.
+
+Полный код шаблона.
+
+```
+classDefinition(name, fields) ::=<<
+public class <name> {
+    <fields:{field | <if(field.public)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+    <fields:{field | <if(field.protected)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+    <fields:{field | <if(field.private)><fieldDeclaration(field.type, field.name, field.qualifier)><endif>}>
+
+    <fields:{field | <setter(field.type, field.name)>}>
+    <fields:{field | <getter(field.type, field.name)>}>
+}
+>>
+
+fieldDeclaration(type, name, qualifier="protected") ::= <<
+<qualifier> <type> <name>;
+
+>>
+
+setter(type, name) ::= <<
+public void set<name; format="cap">(<type> <name>) {
+        this.<name> = <name>;
+}
+
+>>
+
+getter(type, name) ::= <<
+public <type> get<name; format="cap">() {
+        return this.<name>;
+}
+
+>>
+```
+
+Запустим приложение.
+
+```
+$ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
+...
+public class ClientConnection {
+    public long size;
+
+    protected SmppServerConnection connection;
+    protected long timeout;
+
+
+    public void setConnection(SmppServerConnection connection) {
+            this.connection = connection;
+    }
+    public void setSize(long size) {
+            this.size = size;
+    }
+    public void setTimeout(long timeout) {
+            this.timeout = timeout;
+    }
+
+    public SmppServerConnection getConnection() {
+            return this.connection;
+    }
+    public long getSize() {
+            return this.size;
+    }
+    public long getTimeout() {
+            return this.timeout;
+    }
+
+}
+```
+
+Как видно поля отсортированы по типу квалицикаторов доступа.
