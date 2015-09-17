@@ -285,3 +285,70 @@ $ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
 ```
 
 Теперь названия геттеров и сеттеров соответствуют правилам именования для java beans.
+
+# Подгрузка шаблонов из фалов
+
+ST поддерживает возможность получения шаблонов из файлов, а не в виде строки, как было показано ранее.
+
+Создадим файл `tpl.stg` в директории `src/main/resources` следующего содержания
+```
+fieldDeclaration(type, name) ::= <<
+        protected <type> <name>;
+        <setter(type, name)>
+        <getter(type, name)>
+>>
+
+setter(type, name) ::= <<
+public void set<name; format="cap">(<type> <name>) {
+        this.<name> = <name>;
+}
+>>
+
+getter(type, name) ::= <<
+public <type> get<name; format="cap">() {
+        return this.<name>;
+}
+>>
+```
+
+Изменим код основного класса на загрузку из файла.
+
+```java
+package stringtemplate.learn;
+
+import org.stringtemplate.v4.ST;
+import org.stringtemplate.v4.STGroupFile;
+import org.stringtemplate.v4.StringRenderer;
+
+public class Main {
+    public static void main(String[] args) {
+        STGroupFile st = new STGroupFile("src/main/resources/tpl.stg");
+        
+        st.registerRenderer(String.class, new StringRenderer());
+        
+        ST tpl = st.getInstanceOf("fieldDeclaration");
+        
+        tpl.add("type", "DefaultSmppSession");
+        tpl.add("name", "smppSession");
+        
+        System.out.println(tpl.render());
+    }
+}
+```
+
+Запустим проект для проверки.
+```
+$ mvn clean compile exec:java -D'exec.mainClass=stringtemplate.learn.Main'
+...
+        protected DefaultSmppSession smppSession;
+        public void setSmppSession(DefaultSmppSession smppSession) {
+                this.smppSession = smppSession;
+        }
+        public DefaultSmppSession getSmppSession() {
+                return this.smppSession;
+        }
+```
+
+Как видно вывод остался прежним, хотя шаблоны берутся не из строки, а из файла с шаблонами.
+
+#
