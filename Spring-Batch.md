@@ -41,6 +41,8 @@ SB не умеет:
 
 Кроме того, в состав SB уже входят скрипты создания соответствующих таблиц в БД для основных поставщиков баз данных.
 
+![model](http://docs.spring.io/spring-batch/trunk/reference/html/images/spring-batch-reference-model.png)
+
 TODO:
  * ExecutionListener
  * JobExecutionListener
