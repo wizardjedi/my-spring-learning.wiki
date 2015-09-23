@@ -1,4 +1,8 @@
 TODO:
+ * ExecutionListener
+ * JobExecutionListener
+ * StepExecutionListener
+ * abstract parent job
  * ExecutionContextPromotionListener 
  * TaskLet
  * Quartz as scheduler
