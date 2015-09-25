@@ -163,6 +163,23 @@ public class App {
     }
 }
 ```
+
+Теперь добавим зависимость непосредственно от spring batch.
+
+```xml
+    <properties>
+        <spring.batch.version>3.0.5.RELEASE</spring.batch.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.batch</groupId>
+            <artifactId>spring-batch-core</artifactId>
+            <version>${spring.batch.version}</version>
+        </dependency>
+    </dependencies>
+```
+
 TODO:
  * ExecutionListener
  * JobExecutionListener
