@@ -13,3 +13,11 @@ Fluentd написан на ruby и имеет множество плагино
 
 Структурно можно представить Fluentd так:
 ![Fluent structure](http://www.fluentd.org/assets/img/architecture/pluggable.png)
+
+Fluent представляет данные как записи с набором полей, основными из которых являются:
+ * tag - тэг записи для группировки
+ * time - дата время
+ * message - сообщение
+
+Внутри fluentd использует message pack ( [http://msgpack.org/](http://msgpack.org/) ), но вывод осуществляется в JSON. Таким образом, набор полей в записи может быть любым.
+
