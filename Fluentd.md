@@ -90,3 +90,36 @@ Fluentd будет установлен в директорию `/opt/td-agent`.
 ```
 
 Как видно записи из HTTP и из файла попадают в файл `/tmp/myapp.20160116.b52975f223f0805c7`.
+
+
+```
+<source>
+  @type http
+  port 8888
+</source>
+
+<source>
+  @type tail
+  path /var/log/mylog.log
+  format none
+  tag myapp.error
+</source>
+
+<match **>
+  @type router
+  router_state_file /tmp/router_state.json
+  inactivity_timeout 1000
+
+  <config>
+    type file
+    path /tmp/<%=key[0]%>_<%=key[1]%>
+
+    time_slice_format %Y%m%d%H%M
+    time_slice_wait 10m
+    time_format %Y%m%dT%H%M%S%z
+
+    host_param "#{Socket.gethostname}"
+    format json
+  </config>
+</match>
+```
