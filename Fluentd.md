@@ -33,5 +33,7 @@ $ docker run --rm -it debian /bin/bash
 # apt-get install wget curl vim
 # wget 'http://packages.treasuredata.com.s3.amazonaws.com/2/debian/jessie/pool/contrib/t/td-agent/td-agent_2.3.0-0_amd64.deb'
 # dpkg -i td-agent_2.3.0-0_amd64.deb
-
 ```
+
+Fluentd будет установлен в директорию `/opt/td-agent`.
+
