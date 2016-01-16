@@ -32,5 +32,6 @@ $ docker run --rm -it debian /bin/bash
 # apt-get update
 # apt-get install wget
 # wget 'http://packages.treasuredata.com.s3.amazonaws.com/2/debian/jessie/pool/contrib/t/td-agent/td-agent_2.3.0-0_amd64.deb'
+# dpkg -i td-agent_2.3.0-0_amd64.deb
 
 ```
