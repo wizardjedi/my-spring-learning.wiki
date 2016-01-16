@@ -27,3 +27,9 @@ Fluent представляет данные как записи с наборо
 
 Установим fluentd на машину и напишем простой конфиг для обработки логов. Пример установки будет описан в Docker'е.
 
+```
+$ docker run --rm -it debian /bin/bash
+$ apt-get update
+$ apt-get install wget
+
+```
