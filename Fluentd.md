@@ -35,5 +35,5 @@ $ docker run --rm -it debian /bin/bash
 # dpkg -i td-agent_2.3.0-0_amd64.deb
 ```
 
-Fluentd будет установлен в директорию `/opt/td-agent`.
+Fluentd будет установлен в директорию `/opt/td-agent`. Init.d-скрипт будет находиться в `/etc/init.d/td-agent`, а конфиг по адресу: `/etc/td-agent/td-agent.conf`.
 
