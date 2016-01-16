@@ -50,7 +50,7 @@ Fluentd будет установлен в директорию `/opt/td-agent`.
 
 # Приёмник из файла
 <source>
-  @type tail # тип источника - tail -F
+  @type tail                      # тип источника - tail -F
   path /var/log/mylog.log         # путь к файлу для слежения
   format none                     # тип формата - строка целиком без форматирования
   tag log                         # тэг для записи
