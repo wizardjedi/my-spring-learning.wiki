@@ -43,9 +43,11 @@
   * [[StringTemplate]] (100%)
 * [[NetBeans]] (5%)
 * [[Core Java]] (5%)
-* [[Vagrant]] (50%)
-* [[Docker]] (0%)
-* [[Supervisord]] (80%)
+* Сторонние технологии
+  * [[Vagrant]] (50%)
+  * [[Docker]] (0%)
+  * [[Supervisord]] (80%)
+  * [[Fluentd]] (1%)
 * Workflow
   * [[Техническая документация]] (30%)
 * R & D - проекты, создаваемые из академического интереса
