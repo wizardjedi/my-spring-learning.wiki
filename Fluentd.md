@@ -43,25 +43,27 @@ Fluentd будет установлен в директорию `/opt/td-agent`.
 ```
 # Http приёмник
 <source>
-  @type http # тип источника - HTTP
-  port 8888 # порт
+  @type http                      # тип источника - HTTP
+  port 8888                       # порт
 </source>
+
 
 # Приёмник из файла
 <source>
   @type tail # тип источника - tail -F
-  path /var/log/mylog.log # путь к файлу для слежения
-  format none # тип формата - строка целиком без форматирования
-  tag log # тэг для записи
+  path /var/log/mylog.log         # путь к файлу для слежения
+  format none                     # тип формата - строка целиком без форматирования
+  tag log                         # тэг для записи
 </source>
+
 
 # обработчик. ** -- обрабатывать все тэги
 <match **>
-  @type file # тип вывода в файл
-  path /tmp/myapp  # путь к файлу
+  @type file                      # тип вывода в файл
+  path /tmp/myapp                 # путь к файлу
 
-  time_slice_format %Y%m%d # формат даты в имени файла
-  time_slice_wait 10m  # время ожидания после закрытия файла
-  time_format %Y%m%dT%H%M%S%z # формат даты для вывода в файле
+  time_slice_format %Y%m%d        # формат даты в имени файла
+  time_slice_wait 10m             # время ожидания после закрытия файла
+  time_format %Y%m%dT%H%M%S%z     # формат даты для вывода в файле
 </match>
 ```
