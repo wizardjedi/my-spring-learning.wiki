@@ -67,3 +67,24 @@ Fluentd будет установлен в директорию `/opt/td-agent`.
   time_format %Y%m%dT%H%M%S%z     # формат даты для вывода в файле
 </match>
 ```
+
+перезапутим fluentd и попробуем что-то записать в приёмники и посмотрим результат.
+
+```
+# /etc/init.d/td-agent restart
+[ ok rting td-agent: [....] td-agent.
+
+# curl -X POST -d 'json={"action":"login","user":2}' http://localhost:8888/test.tag.here
+# curl -X POST -d 'json={"key1":"value 1"}' http://localhost:8888/log          
+
+# echo "test test" >> /var/log/mylog.log 
+# date >> /var/log/mylog.log 
+# date >> /var/log/mylog.log 
+
+# cat /tmp/myapp.20160116.b52975f223f0805c7 
+20160116T162353+0000	test.tag.here	{"action":"login","user":2}
+20160116T162407+0000	log	{"key1":"value 1"}
+20160116T162419+0000	log	{"message":"test test"}
+20160116T162425+0000	log	{"message":"Sat Jan 16 16:24:25 UTC 2016"}
+20160116T162425+0000	log	{"message":"Sat Jan 16 16:24:25 UTC 2016"}
+```
