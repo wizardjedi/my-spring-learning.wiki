@@ -30,7 +30,7 @@ Fluent представляет данные как записи с наборо
 ```
 $ docker run --rm -it debian /bin/bash
 # apt-get update
-# apt-get install wget
+# apt-get install wget curl vim
 # wget 'http://packages.treasuredata.com.s3.amazonaws.com/2/debian/jessie/pool/contrib/t/td-agent/td-agent_2.3.0-0_amd64.deb'
 # dpkg -i td-agent_2.3.0-0_amd64.deb
 
