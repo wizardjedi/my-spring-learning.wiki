@@ -376,6 +376,7 @@ prg3                             RUNNING    pid 17254, uptime 0:00:08
  * autorestart
  * autostart
  * priority
+ * directory
 
 # Ссылки по теме
  * [http://supervisord.org/index.html](http://supervisord.org/index.html)
