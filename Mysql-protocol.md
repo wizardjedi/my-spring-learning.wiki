@@ -1,5 +1,92 @@
 # Цель №1: Создать простейший сервер на Netty
 
+Для начала необходимо реализовать простой сервер, который просто принимает подключения и выводит информацию о подключении в лог. Просто возьмём простейший сервер из документации Netty ( http://netty.io/wiki/user-guide-for-4.x.html ).
+
+Основной класс. App.java
+
+```java
+public class App {
+
+    public static final Logger logger = LoggerFactory.getLogger(App.class);
+
+    public static int port = 1234;
+
+    public static void main(String[] args) {
+        logger.info("Application start");
+
+        EventLoopGroup bossGroup = new NioEventLoopGroup();
+        EventLoopGroup workerGroup = new NioEventLoopGroup();
+        try {
+            ServerBootstrap b = new ServerBootstrap();
+            b.group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class)
+                .childHandler(new ChannelInitializer<SocketChannel>() {
+                    @Override
+                    public void initChannel(SocketChannel ch) throws Exception {
+                        logger.info("Client connected from:{}", ch.remoteAddress()); // Вывод информации о клиента
+
+                        ByteBuf greetingBuffer = ch.alloc().buffer();
+
+                        greetingBuffer.writeBytes("Greeting".getBytes()); // Выводим Greeting при подключении клиента
+
+                        ch.writeAndFlush(greetingBuffer);
+
+                        ch.pipeline().addLast(new DiscardServerHandler());
+                    }
+                })
+                .option(ChannelOption.SO_BACKLOG, 128)
+                .childOption(ChannelOption.SO_KEEPALIVE, true);
+
+            ChannelFuture f = b.bind(port).sync();
+
+            f.channel().closeFuture().sync();
+        } catch (InterruptedException e) {
+            logger.error("Error on create bootstrap", e);
+        } finally {
+            workerGroup.shutdownGracefully();
+            bossGroup.shutdownGracefully();
+        }
+
+        logger.info("Application shutted down");
+    }
+}
+```
+
+Код DiscardServerHandler.
+```java
+public class DiscardServerHandler extends ChannelInboundHandlerAdapter {
+
+    public static final Logger logger = LoggerFactory.getLogger(DiscardServerHandler.class);
+
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) {
+        logger.debug("channel read");
+
+        ByteBuf byteBuf = (ByteBuf)msg;
+
+        if (logger.isTraceEnabled()) {
+            logger.trace("\n{}", ByteBufUtil.prettyHexDump(byteBuf));
+        }
+
+        ByteBuf buffer = ctx.alloc().buffer();
+
+        buffer.writeBytes("Hello\n".getBytes());
+
+        ctx.writeAndFlush(buffer);
+        
+        ((ByteBuf) msg).release();
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        logger.debug("Exception", cause);
+        
+        cause.printStackTrace();
+        ctx.close();
+    }
+}
+```
+
 # Цель №2: Создать сервер, который возвращает greeting записанный с реального сервера
 
 # Цель №3: Создать сервер, который позволяет проходить handshake
