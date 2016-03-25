@@ -26,9 +26,9 @@
  * Command phase - ффаза непосредственного выполнения команд.
 
 * Типы данных: https://dev.mysql.com/doc/internals/en/basic-types.html
-** Целочисленные типы: https://dev.mysql.com/doc/internals/en/integer.html
-** Строки: https://dev.mysql.com/doc/internals/en/string.html
-** Типы данных для результатов: https://dev.mysql.com/doc/internals/en/binary-protocol-value.html
+ * Целочисленные типы: https://dev.mysql.com/doc/internals/en/integer.html
+ * Строки: https://dev.mysql.com/doc/internals/en/string.html
+ * Типы данных для результатов: https://dev.mysql.com/doc/internals/en/binary-protocol-value.html
 
 Пакет состоит из 2-х частей ( https://dev.mysql.com/doc/internals/en/mysql-packet.html ):
  * Заголовка
