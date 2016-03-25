@@ -215,6 +215,96 @@ ERROR 2013 (HY000): Lost connection to MySQL server at 'reading initial communic
 5b0000000a352e362e32382d307562756e7475302e31352e30342e31000b0000006527315e686e716b00fff70802007f80150000000000000000000048633c406a783d635d29513e006d7973716c5f6e61746976655f70617373776f726400
 ```
 
+Для начала реализуем простой класс преобразования hex-строки в массив байт.
+
+```java
+public final class HexUtils {
+    public static final short charToShort(char c) {
+        if (c >= 0x30 && c <= 0x39) {
+            return (short) (c - 0x30);
+        } else {
+            if (c >= 'a' && c<='f') {
+                return (short) (c - 'a'+10);
+            } else {
+                if (c>='A' && c<='F') {
+                    return (short) (c - 'A'+10);
+                } else {
+                    throw new RuntimeException("Conversion exception");
+                }
+            }
+        }
+    }
+
+    public static final byte[] hexToByte(String hex) {
+        byte[] result = new byte[hex.length() / 2];
+
+        short tmp;
+        int j=0;
+        for (int i=0;i<hex.length();i+=2) {
+            tmp = (short) (charToShort(hex.charAt(i)) << 4);
+            tmp |= charToShort(hex.charAt(i + 1));
+
+            result[j] = (byte) tmp;
+
+            j++;
+        }
+
+        return result;
+    }
+}
+```
+
+Тест для этого класса.
+
+```java
+import junit.framework.Assert;
+import org.junit.Test;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+
+public class HexUtilsTest {
+    @Test
+    public void test() {
+        assertEquals(0, HexUtils.charToShort('0'));
+        assertEquals(1, HexUtils.charToShort('1'));
+        assertEquals(2, HexUtils.charToShort('2'));
+        assertEquals(3, HexUtils.charToShort('3'));
+        assertEquals(4, HexUtils.charToShort('4'));
+        assertEquals(5, HexUtils.charToShort('5'));
+        assertEquals(6, HexUtils.charToShort('6'));
+        assertEquals(7, HexUtils.charToShort('7'));
+        assertEquals(8, HexUtils.charToShort('8'));
+        assertEquals(9, HexUtils.charToShort('9'));
+        assertEquals(10, HexUtils.charToShort('a'));
+        assertEquals(10, HexUtils.charToShort('A'));
+        assertEquals(11, HexUtils.charToShort('b'));
+        assertEquals(11, HexUtils.charToShort('B'));
+        assertEquals(12, HexUtils.charToShort('c'));
+        assertEquals(12, HexUtils.charToShort('C'));
+        assertEquals(13, HexUtils.charToShort('d'));
+        assertEquals(13, HexUtils.charToShort('D'));
+        assertEquals(14, HexUtils.charToShort('e'));
+        assertEquals(14, HexUtils.charToShort('E'));
+        assertEquals(15, HexUtils.charToShort('f'));
+        assertEquals(15, HexUtils.charToShort('F'));
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void test2() {
+        HexUtils.charToShort('_');
+    }
+
+    @Test
+    public void convert0() {
+        assertArrayEquals(new byte[]{0x01}, HexUtils.hexToByte("01"));
+        assertArrayEquals(new byte[]{0x23, 0x45}, HexUtils.hexToByte("2345"));
+        assertArrayEquals(new byte[]{0x23, 0x45, (byte)0xab,(byte)0xcd,(byte)0xef}, HexUtils.hexToByte("2345aBcDeF"));
+        assertArrayEquals(new byte[]{0x23, 0x45, (byte)0xab,(byte)0xcd,(byte)0xef}, HexUtils.hexToByte("2345AbCdEf"));
+    }
+}
+```
+
 # Цель №3: Создать сервер, который позволяет проходить handshake
 
 # Цель №4: Создать сервер, который принимает комманды COM_QUERY
