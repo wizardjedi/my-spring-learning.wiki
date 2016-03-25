@@ -35,6 +35,14 @@
   * Greetings от сервера: https://dev.mysql.com/doc/internals/en/connection-phase-packets.html#packet-Protocol::Handshake
   * Запрос на аутентификацию (на самом деле Handshake response) https://dev.mysql.com/doc/internals/en/connection-phase-packets.html#packet-Protocol::HandshakeResponse
   * Результат аутентификации: https://dev.mysql.com/doc/internals/en/successful-authentication.html
+  * Флаги свойств: https://dev.mysql.com/doc/internals/en/capability-flags.html
+  * Кодировки: https://dev.mysql.com/doc/internals/en/character-set.html#packet-Protocol::CharacterSet
+  * Флаги статуса: https://dev.mysql.com/doc/internals/en/status-flags.html#packet-Protocol::StatusFlags
+* Выполнени запроса: https://dev.mysql.com/doc/internals/en/com-query.html
+  * Результат запроса: https://dev.mysql.com/doc/internals/en/com-query-response.html
+    * ResultSet: https://dev.mysql.com/doc/internals/en/com-query-response.html#packet-ProtocolText::Resultset
+      * Column definition: https://dev.mysql.com/doc/internals/en/com-query-response.html#packet-Protocol::ColumnDefinition
+      * ResultSetRow: https://dev.mysql.com/doc/internals/en/com-query-response.html#packet-ProtocolText::ResultsetRow
 
 Пакет состоит из 2-х частей ( https://dev.mysql.com/doc/internals/en/mysql-packet.html ):
  * Заголовка
