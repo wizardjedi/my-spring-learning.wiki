@@ -29,6 +29,12 @@
  * Целочисленные типы: https://dev.mysql.com/doc/internals/en/integer.html
  * Строки: https://dev.mysql.com/doc/internals/en/string.html
  * Типы данных для результатов: https://dev.mysql.com/doc/internals/en/binary-protocol-value.html
+* Список пакетов: https://dev.mysql.com/doc/internals/en/text-protocol.html
+* Connection phase: https://dev.mysql.com/doc/internals/en/connection-phase.html
+  * Простая аутентификация: https://dev.mysql.com/doc/internals/en/plain-handshake.html
+  * Greetings от сервера: https://dev.mysql.com/doc/internals/en/connection-phase-packets.html#packet-Protocol::Handshake
+  * Запрос на аутентификацию (на самом деле Handshake response) https://dev.mysql.com/doc/internals/en/connection-phase-packets.html#packet-Protocol::HandshakeResponse
+  * Результат аутентификации: https://dev.mysql.com/doc/internals/en/successful-authentication.html
 
 Пакет состоит из 2-х частей ( https://dev.mysql.com/doc/internals/en/mysql-packet.html ):
  * Заголовка
