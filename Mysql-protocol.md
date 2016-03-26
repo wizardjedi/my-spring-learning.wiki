@@ -585,6 +585,90 @@ public class DiscardServerHandler extends ChannelInboundHandlerAdapter {
 
 ### Цель №3: Создать сервер, который позволяет проходить handshake
 
+На данном этапе необходимо реализовать 2 класса, которые будут представлять команды initial handshake и ok, а также класс encoder'а который будет кодировать пакеты в соответствующие байты.
+
+Для начала реализуем интерфейс всех пакетов.
+
+Packet.java
+```java
+/**
+ * Base interface for all packets
+ */
+public interface Packet {
+    /**
+     * Read body from byte buffer
+     * @param bb 
+     */
+    void readBody(ByteBuf bb) throws Exception;
+    
+    /**
+     * Write body to byte buffer
+     * @param bb 
+     */
+    void writeBody(ByteBuf bb) throws Exception;
+    
+    /**
+     * Calculate and return body size in bytes
+     * @return 
+     */
+    int calculateBodyLength();
+    
+    /**
+     * Calculate and set field with body length
+     */
+    void calculateAndSetBodyLength();
+    
+    /**
+     * Get body length from field
+     * @return 
+     */
+    int getBodyLength();
+
+    /**
+     * Get sequence number field value
+     * @return 
+     */
+    int getSequenceNumber();
+    
+    /**
+     * Set sequence number field value
+     * @param sequenceNumber 
+     */
+    void setSequenceNumber(int sequenceNumber);    
+}
+```
+
+Базовый класс для всех пакетов
+BasePacket.java
+```java
+/**
+ * Base class for all packets
+ */
+public abstract class BasePacket implements Packet {
+    protected int bodyLength = 0;
+    protected int sequenceNumber = 0;
+    
+    @Override
+    public void calculateAndSetBodyLength() {
+        this.bodyLength = calculateBodyLength();
+    }
+
+    @Override
+    public int getBodyLength() {
+        return bodyLength;
+    }
+
+    @Override
+    public int getSequenceNumber() {
+        return sequenceNumber;
+    }
+
+    @Override
+    public void setSequenceNumber(int sequenceNumber) {
+        this.sequenceNumber = sequenceNumber;
+    }
+}
+```
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
 
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
