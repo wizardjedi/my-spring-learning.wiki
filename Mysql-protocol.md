@@ -1149,7 +1149,65 @@ public class ServerStatus {
 }
 ```
 
-### Цель №4: Создать сервер, который принимает комманды COM_QUERY
+Класс TranscoderContext.
+```java
+public class TranscoderContext {
+    protected Capabilities capabilities;
+
+    protected ServerStatus serverStatus;
+    
+    public Capabilities getCapabilities() {
+        return capabilities;
+    }
+
+    public void setCapabilities(Capabilities capabilities) {
+        this.capabilities = capabilities;
+    }
+
+    public ServerStatus getServerStatus() {
+        return serverStatus;
+    }
+
+    public void setServerStatus(ServerStatus serverStatus) {
+        this.serverStatus = serverStatus;
+    }   
+}
+```
+
+Кроме того, необходимо внести изменения в transcoder, базовый класс для пакетов и интерфейс.
+Приведём изменения только transcoder'а.
+```java
+public class MysqlTranscoder {
+    
+    protected TranscoderContext context;
+
+    public TranscoderContext getContext() {
+        return context;
+    }
+
+    public void setContext(TranscoderContext context) {
+        this.context = context;
+    }
+    
+    /**
+     * @see https://dev.mysql.com/doc/internals/en/mysql-packet.html
+     * @param packet
+     * @param bb
+     * @throws Exception 
+     */
+    public void encode(Packet packet, ByteBuf bb) throws Exception {
+        if (packet != null && bb != null && bb.isWritable()) {
+            packet.calculateAndSetBodyLength(context);
+
+            MysqlByteBufUtil.writeInt3(bb, packet.getBodyLength());
+            MysqlByteBufUtil.writeInt1(bb, packet.getSequenceNumber());
+        
+            packet.writeBody(bb, context);
+        }
+    }
+}
+```
+### Цель №4: Создать сервер, который принимает команды COM_QUERY
 
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
