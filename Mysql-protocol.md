@@ -282,7 +282,30 @@ ERROR 2013 (HY000): Lost connection to MySQL server at 'reading initial communic
 Для начала реализуем простой класс преобразования hex-строки в массив байт.
 
 ```java
-public final class HexUtils {
+public class HexUtils {
+    public static byte[] hexToByte(String hex) throws Exception {
+        if (hex == null || "".equals(hex)) {
+            return new byte[]{};
+        } else {
+            checkHexString(hex);
+            
+            byte[] result = new byte[hex.length() / 2];
+
+            short tmp;
+            int j=0;
+            for (int i=0;i<hex.length();i+=2) {
+                tmp = (short) (charToShort(hex.charAt(i)) << 4);
+                tmp |= charToShort(hex.charAt(i + 1));
+
+                result[j] = (byte) tmp;
+
+                j++;
+            }
+
+            return result;
+        }
+    }
+    
     public static final short charToShort(char c) {
         if (c >= 0x30 && c <= 0x39) {
             return (short) (c - 0x30);
@@ -298,22 +321,17 @@ public final class HexUtils {
             }
         }
     }
-
-    public static final byte[] hexToByte(String hex) {
-        byte[] result = new byte[hex.length() / 2];
-
-        short tmp;
-        int j=0;
-        for (int i=0;i<hex.length();i+=2) {
-            tmp = (short) (charToShort(hex.charAt(i)) << 4);
-            tmp |= charToShort(hex.charAt(i + 1));
-
-            result[j] = (byte) tmp;
-
-            j++;
+    
+    public static void checkHexString(String hex) throws Exception {
+        if (hex != null) {
+            if ( (hex.length() % 2) != 0 ) {
+                throw new Exception("Invalid length");
+            }
+        
+            if (!"".equals(hex) && !hex.matches("^[0-9a-fA-F]+$")) {
+                throw new Exception("Invalid string");
+            }
         }
-
-        return result;
     }
 }
 ```
@@ -321,15 +339,30 @@ public final class HexUtils {
 Тест для этого класса.
 
 ```java
-import junit.framework.Assert;
+import com.lrn.nettymysqlprotocol.HexUtils;
 import org.junit.Test;
-
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 public class HexUtilsTest {
     @Test
-    public void test() {
+    public void testValid() throws Exception {
+        HexUtils.checkHexString(null);
+        HexUtils.checkHexString("");
+        HexUtils.checkHexString("0123456789AbCdEf");
+    }
+    
+    @Test(expected = Exception.class)
+    public void testInvalidLength() throws Exception {
+        HexUtils.checkHexString("012");
+    }
+    
+    @Test(expected = Exception.class)
+    public void testInvalidStringSymbols() throws Exception {
+        HexUtils.checkHexString(" FakeString");
+    }
+    
+    @Test
+    public void testCharToShort() {
         assertEquals(0, HexUtils.charToShort('0'));
         assertEquals(1, HexUtils.charToShort('1'));
         assertEquals(2, HexUtils.charToShort('2'));
@@ -355,12 +388,12 @@ public class HexUtilsTest {
     }
 
     @Test(expected = RuntimeException.class)
-    public void test2() {
+    public void testInvalidCharInCharToShort() {
         HexUtils.charToShort('_');
     }
 
     @Test
-    public void convert0() {
+    public void testValidConversion() throws Exception {
         assertArrayEquals(new byte[]{0x01}, HexUtils.hexToByte("01"));
         assertArrayEquals(new byte[]{0x23, 0x45}, HexUtils.hexToByte("2345"));
         assertArrayEquals(new byte[]{0x23, 0x45, (byte)0xab,(byte)0xcd,(byte)0xef}, HexUtils.hexToByte("2345aBcDeF"));
