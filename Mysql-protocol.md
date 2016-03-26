@@ -1118,7 +1118,7 @@ public class Capabilities {
     }
     
     public boolean isClientLongPassword(){
-        return (capabilities & MysqlConstants.CapabilitiesConstants.CLIENT_LONG_PASSWORD ) == 1;
+        return (capabilities & MysqlConstants.CapabilitiesConstants.CLIENT_LONG_PASSWORD ) != 0;
     }
     public void setClientLongPassword(){
         capabilities = capabilities | MysqlConstants.CapabilitiesConstants.CLIENT_LONG_PASSWORD ;
@@ -1140,7 +1140,7 @@ public class ServerStatus {
     }
 
     public boolean isServerStatusInTrans(){
-        return (status & MysqlConstants.StatusConstants.SERVER_STATUS_IN_TRANS) == 1;
+        return (status & MysqlConstants.StatusConstants.SERVER_STATUS_IN_TRANS) != 0;
     }
     public void setServerStatusInTrans(){
         status = status | MysqlConstants.StatusConstants.SERVER_STATUS_IN_TRANS;
