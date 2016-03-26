@@ -432,7 +432,156 @@ try {
 ctx.writeAndFlush(buffer);
 ```
 
+Запустим приложение и попробуем подключиться с помощью mysql cli client.
 
+```
+$ mysql -h 127.0.0.1 --port=1234
+Your MySQL connection id is 11
+Server version: 5.6.28-0ubuntu0.15.04.1
+
+mysql> 
+```
+Таким образом, mysql cli client решил, что прошёл авторизацию на сервере и отобразил приглашение для ввода.
+
+Логи приложения.
+```
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 INFO com.lrn.nettymysqlprotocol.App Client connected from:/127.0.0.1:34522
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG io.netty.buffer.AbstractByteBuf -Dio.netty.buffer.bytebuf.checkAccessible: true
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG io.netty.util.ResourceLeakDetector -Dio.netty.leakDetection.level: simple
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG io.netty.util.ResourceLeakDetector -Dio.netty.leakDetection.maxRecords: 4
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG io.netty.util.Recycler -Dio.netty.recycler.maxCapacity.default: 262144
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG io.netty.util.internal.Cleaner0 java.nio.ByteBuffer.cleaner(): available
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG com.lrn.nettymysqlprotocol.DiscardServerHandler channel read
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 TRACE com.lrn.nettymysqlprotocol.DiscardServerHandler 
+         +-------------------------------------------------+
+         |  0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f |
++--------+-------------------------------------------------+----------------+
+|00000000| ac 00 00 01 05 a6 7f 00 00 00 00 01 21 00 00 00 |............!...|
+|00000010| 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+|00000020| 00 00 00 00 77 69 7a 00 00 6d 79 73 71 6c 5f 6e |....wiz..mysql_n|
+|00000030| 61 74 69 76 65 5f 70 61 73 73 77 6f 72 64 00 70 |ative_password.p|
+|00000040| 03 5f 6f 73 10 64 65 62 69 61 6e 2d 6c 69 6e 75 |._os.debian-linu|
+|00000050| 78 2d 67 6e 75 0c 5f 63 6c 69 65 6e 74 5f 6e 61 |x-gnu._client_na|
+|00000060| 6d 65 08 6c 69 62 6d 79 73 71 6c 04 5f 70 69 64 |me.libmysql._pid|
+|00000070| 04 35 32 31 36 0f 5f 63 6c 69 65 6e 74 5f 76 65 |.5216._client_ve|
+|00000080| 72 73 69 6f 6e 06 35 2e 36 2e 32 38 09 5f 70 6c |rsion.5.6.28._pl|
+|00000090| 61 74 66 6f 72 6d 06 78 38 36 5f 36 34 0c 70 72 |atform.x86_64.pr|
+|000000a0| 6f 67 72 61 6d 5f 6e 61 6d 65 05 6d 79 73 71 6c |ogram_name.mysql|
++--------+-------------------------------------------------+----------------+
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 DEBUG com.lrn.nettymysqlprotocol.DiscardServerHandler channel read
+2016-03-26 09:32:13 nioEventLoopGroup-3-1 TRACE com.lrn.nettymysqlprotocol.DiscardServerHandler 
+         +-------------------------------------------------+
+         |  0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f |
++--------+-------------------------------------------------+----------------+
+|00000000| 21 00 00 00 03 73 65 6c 65 63 74 20 40 40 76 65 |!....select @@ve|
+|00000010| 72 73 69 6f 6e 5f 63 6f 6d 6d 65 6e 74 20 6c 69 |rsion_comment li|
+|00000020| 6d 69 74 20 31                                  |mit 1           |
++--------+-------------------------------------------------+----------------+
+```
+
+Кроме того, видно что mysql cli client после подключения пытается выполнить запрос `select @@version_comment limit 1`.
+
+Полный код App.java
+```java
+public class App {
+
+    public static final Logger logger = LoggerFactory.getLogger(App.class);
+
+    public static int port = 1234;
+
+    public static void main(String[] args) {
+        logger.info("Application start");
+
+        EventLoopGroup bossGroup = new NioEventLoopGroup();
+        EventLoopGroup workerGroup = new NioEventLoopGroup();
+        try {
+            ServerBootstrap b = new ServerBootstrap();
+            b.group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class)
+                .childHandler(new ChannelInitializer<SocketChannel>() {
+                    @Override
+                    public void initChannel(SocketChannel ch) throws Exception {
+                        logger.info("Client connected from:{}", ch.remoteAddress());
+
+                        ByteBuf greetingBuffer = ch.alloc().buffer();
+
+                        String greetString = "5b0000000a352e362e32382d307562"
+                                + "756e7475302e31352e30342e31000b0000006527"
+                                + "315e686e716b00fff70802007f80150000000000"
+                                + "000000000048633c406a783d635d29513e006d79"
+                                + "73716c5f6e61746976655f70617373776f726400";
+                        
+                        greetingBuffer
+                            .writeBytes(
+                                HexUtils
+                                    .hexToByte(greetString)
+                            );
+
+                        ch.writeAndFlush(greetingBuffer);
+
+                        ch.pipeline().addLast(new DiscardServerHandler());
+                    }
+
+                })
+                .option(ChannelOption.SO_BACKLOG, 128)
+                .childOption(ChannelOption.SO_KEEPALIVE, true);
+
+            ChannelFuture f = b.bind(port).sync();
+            
+            f.channel().closeFuture().sync();
+        } catch (InterruptedException e) {
+            logger.error("Error on create bootstrap", e);
+        } finally {
+            workerGroup.shutdownGracefully();
+            bossGroup.shutdownGracefully();
+        }
+
+        logger.info("Application shutted down");
+    }
+}
+```
+
+Полный код `DiscardServerHandler`
+
+```java
+public class DiscardServerHandler extends ChannelInboundHandlerAdapter {
+
+    public static final Logger logger = LoggerFactory.getLogger(DiscardServerHandler.class);
+
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) {
+        logger.debug("channel read");
+
+        ByteBuf byteBuf = (ByteBuf)msg;
+
+        if (logger.isTraceEnabled()) {
+            logger.trace("\n{}", ByteBufUtil.prettyHexDump(byteBuf));
+        }
+
+        ByteBuf buffer = ctx.alloc().buffer();
+
+        try {
+            buffer.writeBytes(HexUtils.hexToByte("0700000200000002000000"));
+        } catch (Exception ex) {
+            logger.error("Error on conversion");
+        }
+
+        ctx.writeAndFlush(buffer);
+        
+        ((ByteBuf) msg).release();
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        logger.debug("Exception", cause);
+
+        cause.printStackTrace();
+        ctx.close();
+    }
+}
+```
+
+Полный код доступен в ветке pres_0_14_01 [https://github.com/wizardjedi/my-spring-learning/tree/pres_0_14_01](https://github.com/wizardjedi/my-spring-learning/tree/pres_0_14_01) .
 
 ### Цель №3: Создать сервер, который позволяет проходить handshake
 
