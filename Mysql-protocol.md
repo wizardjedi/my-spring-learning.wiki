@@ -1014,6 +1014,29 @@ public class MysqlByteBufUtil {
     }
 }
 ```
+
+Создадим простой класс для конвертации пакетов в byte buffer.
+
+```java
+public class MysqlTranscoder {
+    /**
+     * @see https://dev.mysql.com/doc/internals/en/mysql-packet.html
+     * @param packet
+     * @param bb
+     * @throws Exception 
+     */
+    public void encode(Packet packet, ByteBuf bb) throws Exception {
+        if (packet != null && bb != null && bb.isWritable()) {
+            packet.calculateAndSetBodyLength();
+
+            MysqlByteBufUtil.writeInt3(bb, packet.getBodyLength());
+            MysqlByteBufUtil.writeInt1(bb, packet.getSequenceNumber());
+        
+            packet.writeBody(bb);
+        }
+    }
+}
+```
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
 
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
