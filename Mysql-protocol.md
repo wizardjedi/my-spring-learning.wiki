@@ -1103,6 +1103,52 @@ if capabilities & CLIENT_SESSION_TRACK {
 }
 ```
 
+Необходимо реализовать 2 класса: Capabilities и ServerStatus, которые будут хранить capability и текущий статус. Данные классы будут использоваться в классе TranscoderContext, который будет хранить контекст Transcoder'а для правильного кодирования/декодирования.
+
+```java
+public class Capabilities {
+    protected long capabilities;
+
+    public long getCapabilities() {
+        return capabilities;
+    }
+
+    public void setCapabilities(long capabilities) {
+        this.capabilities = capabilities;
+    }
+    
+    public boolean isClientLongPassword(){
+        return (capabilities & MysqlConstants.CapabilitiesConstants.CLIENT_LONG_PASSWORD ) == 1;
+    }
+    public void setClientLongPassword(){
+        capabilities = capabilities | MysqlConstants.CapabilitiesConstants.CLIENT_LONG_PASSWORD ;
+    }
+. . .
+}
+```
+
+```java
+public class ServerStatus {
+    protected long status;
+
+    public long getStatus() {
+        return status;
+    }
+
+    public void setStatus(long status) {
+        this.status = status;
+    }
+
+    public boolean isServerStatusInTrans(){
+        return (status & MysqlConstants.StatusConstants.SERVER_STATUS_IN_TRANS) == 1;
+    }
+    public void setServerStatusInTrans(){
+        status = status | MysqlConstants.StatusConstants.SERVER_STATUS_IN_TRANS;
+    }
+. . .
+}
+```
+
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
 
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
