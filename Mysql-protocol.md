@@ -402,6 +402,38 @@ public class HexUtilsTest {
 }
 ```
 
+Добавим возврат записанного initial handshake пакета и возврат пакета OK после handshake response.
+
+```java
+String greetString = "5b0000000a352e362e32382d307562"
+    + "756e7475302e31352e30342e31000b0000006527"
+    + "315e686e716b00fff70802007f80150000000000"
+    + "000000000048633c406a783d635d29513e006d79"
+    + "73716c5f6e61746976655f70617373776f726400";
+                        
+greetingBuffer
+    .writeBytes(
+        HexUtils
+            .hexToByte(greetString)
+        );
+
+ch.writeAndFlush(greetingBuffer);
+```
+
+```java
+ByteBuf buffer = ctx.alloc().buffer();
+
+try {
+    buffer.writeBytes(HexUtils.hexToByte("0700000200000002000000"));
+} catch (Exception ex) {
+    logger.error("Error on conversion");
+}
+
+ctx.writeAndFlush(buffer);
+```
+
+
+
 ### Цель №3: Создать сервер, который позволяет проходить handshake
 
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
