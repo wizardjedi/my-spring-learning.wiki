@@ -1037,6 +1037,46 @@ public class MysqlTranscoder {
     }
 }
 ```
+
+Напишем простой тест transcoder'а.
+
+```java
+public class MysqlTranscoderTest {
+    protected MysqlTranscoder transcoder = new MysqlTranscoder();
+    
+    @Test
+    public void test() throws Exception {
+        ByteBuf buffer = Unpooled.buffer();
+        
+        transcoder.encode(new EmptyClass(0x12), buffer);
+        
+        assertEquals("0100000012", ByteBufUtil.hexDump(buffer));
+    }
+    
+    public class EmptyClass extends BasePacket {
+        protected int val;
+
+        public EmptyClass(int val) {
+            this.val = val;
+        }
+        
+        @Override
+        public void readBody(ByteBuf bb) throws Exception {
+            this.val = (int)MysqlByteBufUtil.readInt1(bb);
+        }
+
+        @Override
+        public void writeBody(ByteBuf bb) throws Exception {
+            MysqlByteBufUtil.writeInt1(bb, val);
+        }
+
+        @Override
+        public int calculateBodyLength() {
+            return MysqlByteBufUtil.getInt1Length();
+        }
+    }
+}
+```
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
 
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
