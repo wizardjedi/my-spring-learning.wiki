@@ -1,4 +1,4 @@
-Целью данного упражнения является разработка модуля поддержки протокола Mysql в академических целях. Необходимо разобраться с Netty, реализовав подмножество протокола Mysql достаточное для подключения сторонними клиентами и выполнения простых комманд.
+Целью данного упражнения является разработка модуля поддержки протокола Mysql в академических целях. Необходимо разобраться с Netty, реализовав подмножество протокола Mysql достаточное для подключения сторонними клиентами и выполнения простых команд.
 
 # Исходные данные
  * Netty 4.0 http://netty.io/wiki/user-guide-for-4.x.html
@@ -1204,6 +1204,446 @@ public class MysqlTranscoder {
         
             packet.writeBody(bb, context);
         }
+    }
+}
+```
+
+Реализуем пакет Ok и InitialHandshake.
+```java
+/**
+ * @see https://dev.mysql.com/doc/internals/en/packet-OK_Packet.html
+ */
+public class OkPacket extends BasePacket {
+
+    protected long affectedRows = 0;
+    
+    protected long lastInsertId = 0;
+    
+    protected String humanReadableStatus = "";
+
+    protected String sessionStateChanges = "";
+
+    protected long warningCount = 0;
+
+    public long getWarningCount() {
+        return warningCount;
+    }
+
+    public void setWarningCount(long warningCount) {
+        this.warningCount = warningCount;
+    }
+    
+    public String getSessionStateChanges() {
+        return sessionStateChanges;
+    }
+
+    public void setSessionStateChanges(String sessionStateChanges) {
+        this.sessionStateChanges = sessionStateChanges;
+    }
+    
+    public String getHumanReadableStatus() {
+        return humanReadableStatus;
+    }
+
+    public void setHumanReadableStatus(String humanReadableStatus) {
+        this.humanReadableStatus = humanReadableStatus;
+    }
+    
+    public long getAffectedRows() {
+        return affectedRows;
+    }
+
+    public void setAffectedRows(long affectedRows) {
+        this.affectedRows = affectedRows;
+    }
+
+    public long getLastInsertId() {
+        return lastInsertId;
+    }
+
+    public void setLastInsertId(long lastInsertId) {
+        this.lastInsertId = lastInsertId;
+    }
+    
+    @Override
+    public void readBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void writeBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        Capabilities capabilities = context.getCapabilities();
+        ServerStatus status = context.getServerStatus();
+        
+        // int<1>	header	[00] or [fe] the OK packet header
+        MysqlByteBufUtil.writeInt1(bb, 0x00); 
+        //int<lenenc>	affected_rows	affected rows
+        MysqlByteBufUtil.writeLenencInteger(bb, getAffectedRows()); 
+        //int<lenenc>	last_insert_id	last insert-id
+        MysqlByteBufUtil.writeLenencInteger(bb, getLastInsertId()); 
+        
+        if (capabilities.isClientProtocol41()) {  //if capabilities & CLIENT_PROTOCOL_41 {
+            //  int<2>	status_flags	Status Flags
+            MysqlByteBufUtil.writeInt2(bb, status.getStatus()); 
+            //  int<2>	warnings	number of warnings
+            MysqlByteBufUtil.writeInt2(bb, getWarningCount()); 
+        } else {
+            if (capabilities.isClientTransactions()) { //} elseif capabilities & CLIENT_TRANSACTIONS {
+                //  int<2>	status_flags	Status Flags
+                MysqlByteBufUtil.writeInt2(bb, status.getStatus()); 
+            } //}
+        }
+        
+        if (capabilities.isClientSessionTrack()) { //if capabilities & CLIENT_SESSION_TRACK {
+            //  string<lenenc>	info	human readable status information
+            MysqlByteBufUtil.writeLenencString(bb, getHumanReadableStatus().getBytes()); 
+            
+            //  if status_flags & SERVER_SESSION_STATE_CHANGED {
+            if (status.isServerSessionStateChanged()) { 
+                //    string<lenenc>	session_state_changes	session state info
+                MysqlByteBufUtil.writeLenencString(bb, getSessionStateChanges().getBytes()); 
+            }
+        } else {
+            //  string<EOF>	info	human readable status information
+            MysqlByteBufUtil.writeStringEof(bb, getHumanReadableStatus().getBytes()); 
+        }
+    }
+
+    @Override
+    public int calculateBodyLength(TranscoderContext context) {
+        Capabilities capabilities = context.getCapabilities();
+        ServerStatus status = context.getServerStatus();
+        
+        int result = 0;
+        
+        // int<1>	header	[00] or [fe] the OK packet header
+        result += 1; 
+        //int<lenenc>	affected_rows	affected rows
+        result += MysqlByteBufUtil.getLenencIntegerLength(getAffectedRows()); 
+        //int<lenenc>	last_insert_id	last insert-id
+        result += MysqlByteBufUtil.getLenencIntegerLength(getLastInsertId()); 
+        
+        if (capabilities.isClientProtocol41()) {  //if capabilities & CLIENT_PROTOCOL_41 {
+            //  int<2>	status_flags	Status Flags
+            result += 2; 
+            //  int<2>	warnings	number of warnings
+            result += 2; 
+        } else {
+            if (capabilities.isClientTransactions()) { //} elseif capabilities & CLIENT_TRANSACTIONS {
+                //  int<2>	status_flags	Status Flags
+                result += 2; 
+            } //}
+        }
+        
+        if (capabilities.isClientSessionTrack()) { //if capabilities & CLIENT_SESSION_TRACK {
+            //  string<lenenc>	info	human readable status information
+            result += MysqlByteBufUtil.getLenencStringLength(getHumanReadableStatus().getBytes()); 
+            
+            //  if status_flags & SERVER_SESSION_STATE_CHANGED {
+            if (status.isServerSessionStateChanged()) { 
+                //    string<lenenc>	session_state_changes	session state info
+                result += MysqlByteBufUtil.getLenencStringLength(getSessionStateChanges().getBytes()); 
+            }
+        } else {
+            //  string<EOF>	info	human readable status information
+            result += MysqlByteBufUtil.getStringEofLength(getHumanReadableStatus().getBytes()); 
+        }
+
+        return result;
+    }
+}
+```
+
+```java
+public class InitialHandshakePacket extends BasePacket {
+
+    protected int protocolVersion = 0x0a;
+    protected String serverName = "Fake mysql server v1.0";
+    protected long connectionId;
+    protected byte[] scramble;
+    protected Capabilities capabilities = new Capabilities();
+    protected ServerStatus status = new ServerStatus();
+    protected int characterSet = MysqlConstants.CharsetConstants.UTF8_GENERAL_CI;
+    protected String authPluginName;
+
+    public int getProtocolVersion() {
+        return protocolVersion;
+    }
+
+    public void setProtocolVersion(int protocolVersion) {
+        this.protocolVersion = protocolVersion;
+    }
+
+    public String getServerName() {
+        return serverName;
+    }
+
+    public void setServerName(String serverName) {
+        this.serverName = serverName;
+    }
+
+    public long getConnectionId() {
+        return connectionId;
+    }
+
+    public void setConnectionId(long connectionId) {
+        this.connectionId = connectionId;
+    }
+
+    public byte[] getScramble() {
+        return scramble;
+    }
+
+    public void setScramble(byte[] scramble) {
+        this.scramble = scramble;
+    }
+
+    public Capabilities getCapabilities() {
+        return capabilities;
+    }
+
+    public void setCapabilities(Capabilities capabilities) {
+        this.capabilities = capabilities;
+    }
+
+    public ServerStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ServerStatus status) {
+        this.status = status;
+    }
+
+    public int getCharacterSet() {
+        return characterSet;
+    }
+
+    public void setCharacterSet(int characterSet) {
+        this.characterSet = characterSet;
+    }
+
+    public String getAuthPluginName() {
+        return authPluginName;
+    }
+
+    public void setAuthPluginName(String authPluginName) {
+        this.authPluginName = authPluginName;
+    }
+    
+    @Override
+    public void readBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void writeBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        // [0a] protocol version
+        MysqlByteBufUtil.writeInt1(bb, getProtocolVersion());
+        //string[NUL]    server version
+        MysqlByteBufUtil.writeNullTerminatedString(bb, getServerName().getBytes());
+        //4              connection id
+        MysqlByteBufUtil.writeInt4(bb, getConnectionId());
+        //string[8]      auth-plugin-data-part-1
+        MysqlByteBufUtil.writeLengthedString(bb, getScramble(), 8);
+        //1              [00] filler
+        MysqlByteBufUtil.writeInt1(bb, 0x00);
+        //2              capability flags (lower 2 bytes)
+        MysqlByteBufUtil.writeInt2(bb, getCapabilities().getLowWord());
+        
+        //1              character set
+        MysqlByteBufUtil.writeInt1(bb, getCharacterSet());
+        //2              status flags
+        MysqlByteBufUtil.writeInt2(bb, getStatus().getStatus());
+        //2              capability flags (upper 2 bytes)
+        MysqlByteBufUtil.writeInt2(bb, getCapabilities().getHighWord());
+        
+        if (capabilities != null && capabilities.isClientPluginAuth()) {
+            //1              length of auth-plugin-data
+            MysqlByteBufUtil.writeInt1(bb, getAuthPluginName().getBytes().length);
+        } else {
+            //1              [00] filler
+            MysqlByteBufUtil.writeInt1(bb, 0x00);
+        }
+        
+        //string[10]     reserved (all [00])
+        bb.writeZero(10);
+        
+        if (capabilities.isClientSecureConnection()) {
+            // string[$len]   auth-plugin-data-part-2 ($len=MAX(13, length of auth-plugin-data - 8))
+            bb.writeBytes(getScramble(), 8, 12);
+            bb.writeByte(0x00);
+        }
+        
+        if (capabilities.isClientPluginAuth()) {
+            // string[NUL]    auth-plugin name
+            MysqlByteBufUtil.writeNullTerminatedString(bb, getAuthPluginName().getBytes());
+        }
+    }
+
+    @Override
+    public int calculateBodyLength(TranscoderContext context) {
+        int result = 0;
+        
+        // [0a] protocol version
+        result += 1;
+        //string[NUL]    server version
+        result += MysqlByteBufUtil.getNullTerminatedStringLength(getServerName().getBytes());
+        //4              connection id
+        result += 4;
+        //string[8]      auth-plugin-data-part-1
+        result += 8;
+        //1              [00] filler
+        result += 1;
+        //2              capability flags (lower 2 bytes)
+        result += 2;
+        
+        //1              character set
+        result += 1;
+        //2              status flags
+        result += 2;
+        //2              capability flags (upper 2 bytes)
+        result += 2;
+        
+        if (capabilities != null && capabilities.isClientPluginAuth()) {
+            //1              length of auth-plugin-data
+            result += 1;
+        } else {
+            //1              [00] filler
+            result += 1;
+        }
+        
+        //string[10]     reserved (all [00])
+        result += 10;
+        
+        if (capabilities.isClientSecureConnection()) {
+            // string[$len]   auth-plugin-data-part-2 ($len=MAX(13, length of auth-plugin-data - 8))
+            result += 13;
+        }
+        
+        if (capabilities.isClientPluginAuth()) {
+            // string[NUL]    auth-plugin name
+            result += MysqlByteBufUtil.getNullTerminatedStringLength(getAuthPluginName().getBytes());
+        }
+        
+        return result;
+    }    
+}
+```
+
+Соответствующие тесты.
+
+```java
+public class OkPacketTest {
+    
+    protected MysqlTranscoder transcoder;
+    
+    protected TranscoderContext transcoderContext;
+    
+    protected Capabilities capabilities;
+    
+    protected ServerStatus serverStatus;
+    
+    @Before
+    public void before() {
+        transcoder = new MysqlTranscoder();
+        transcoderContext = new TranscoderContext();
+        transcoder.setContext(transcoderContext);
+        
+        capabilities = transcoderContext.getCapabilities();
+        serverStatus = transcoderContext.getServerStatus();
+    }
+    
+    @Test
+    public void testSimpleOk() throws Exception {
+        ByteBuf buffer = Unpooled.buffer();
+        
+        OkPacket okPacket = new OkPacket();
+        okPacket.setSequenceNumber(2);
+        
+        capabilities.setClientProtocol41();
+        serverStatus.setServerStatusAutocommit();
+        
+        transcoder.encode(okPacket, buffer);
+        
+        assertEquals("0700000200000002000000", ByteBufUtil.hexDump(buffer));
+    }
+    
+     @Test
+    public void testSimpleOk2() throws Exception {
+        ByteBuf buffer = Unpooled.buffer();
+        
+        OkPacket okPacket = new OkPacket();
+        okPacket.setSequenceNumber(1);
+        
+        capabilities.setClientProtocol41();
+        serverStatus.setServerStatusAutocommit();
+        
+        okPacket.setAffectedRows(1);
+        okPacket.setLastInsertId(2);
+        
+        transcoder.encode(okPacket, buffer);
+        
+        assertEquals("0700000100010202000000", ByteBufUtil.hexDump(buffer));
+    }
+}
+```
+
+```java
+public class InitialHandshakePacketTest {
+    
+    protected MysqlTranscoder transcoder;
+    
+    protected TranscoderContext transcoderContext;
+    
+    protected Capabilities capabilities;
+    
+    protected ServerStatus serverStatus;
+    
+    public static final String FAKE_MY_SQL_SERVER_VERSION = "5.6.28-0ubuntu0.15.04.1";
+    
+    @Before
+    public void before() {
+        transcoder = new MysqlTranscoder();
+        transcoderContext = new TranscoderContext();
+        transcoder.setContext(transcoderContext);
+        
+        capabilities = transcoderContext.getCapabilities();
+        serverStatus = transcoderContext.getServerStatus();
+    }
+    
+    @Test
+    public void testSimpleOk() throws Exception {
+        InitialHandshakePacket initialHandshake = new InitialHandshakePacket();
+
+        capabilities.setCapabilities(0x807ff7ff);
+        serverStatus.setStatus(0x0002);
+        
+        initialHandshake.setSequenceNumber(0);
+        
+        initialHandshake.setProtocolVersion(10);
+        initialHandshake.setConnectionId(11);
+        initialHandshake.setServerName(FAKE_MY_SQL_SERVER_VERSION);
+        initialHandshake.setAuthPluginName("mysql_native_password");
+        initialHandshake.setScramble("e'1^hnqkHc<@jx=c])Q>".getBytes());
+        initialHandshake.setCharacterSet(MysqlConstants.CharsetConstants.LATIN1_SWEDISH_CI);
+        initialHandshake.setCapabilities(capabilities);
+        initialHandshake.setStatus(serverStatus);
+
+        ByteBuf buffer = Unpooled.buffer();
+
+        transcoder.encode(initialHandshake, buffer);
+
+        String expected =
+             "5b0000000a352e362e32382d30756275"
+            +"6e7475302e31352e30342e31000b0000"
+            +"006527315e686e716b00fff70802007f"
+            +"80150000000000000000000048633c40"
+            +"6a783d635d29513e006d7973716c5f6e"
+            +"61746976655f70617373776f726400";
+
+        String hexBuf = ByteBufUtil.hexDump(buffer);
+        
+        assertEquals(expected.toLowerCase(), hexBuf.toLowerCase());
     }
 }
 ```
