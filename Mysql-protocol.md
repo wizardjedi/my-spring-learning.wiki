@@ -1082,8 +1082,8 @@ public class MysqlTranscoderTest {
 И тут мы сталкиваемся с проблемой, что пакет Ok может быть закодирован по разному. В зависимости от возможностей сервера и/или клиента пакеты могут кодироваться по разному.
 
 Например, пакет OK.
-
-|Type|Name|Description|
+```
+Type    Name    Description
 int<1>	header	[00] or [fe] the OK packet header
 int<lenenc>	affected_rows	affected rows
 int<lenenc>	last_insert_id	last insert-id
@@ -1101,6 +1101,7 @@ if capabilities & CLIENT_SESSION_TRACK {
 } else {
   string<EOF>	info	human readable status information
 }
+```
 
 ### Цель №4: Создать сервер, который принимает комманды COM_QUERY
 
