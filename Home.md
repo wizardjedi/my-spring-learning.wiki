@@ -24,7 +24,7 @@
   * [[Apache commons]] (0%)
   * [[Apache Camel]] (0%)
   * [[Netty]] (0%)
-    * [[Mysql-protocol]] (0%)
+    * [[Mysql-protocol]] (5%)
   * [[Smack]] (0%)
   * [[Grails]] (0%)
   * [[Twitter cloudhopper]] (10%)
