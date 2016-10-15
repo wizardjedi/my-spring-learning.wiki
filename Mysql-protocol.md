@@ -1649,6 +1649,119 @@ public class InitialHandshakePacketTest {
 ```
 ### Цель №4: Создать сервер, который принимает команды COM_QUERY
 
+Команда COM_QUERY - это команда, которая содержит запрос на выполнение. Результат данной команды - это результат выполнения запроса.
+
+Описание команды - https://dev.mysql.com/doc/internals/en/com-query.html.
+
+На данном шаге необходимо реализовать пакет COM_QUERY.
+
+Сам запрос очень просто. Идентификатор пакета и сам запрос.
+
+```
+1              [03] COM_QUERY
+string[EOF]    the query the server shall execute
+```
+
+Реализуем данный пакет.
+
+```java
+public class ComQueryPacket extends BasePacket {
+
+    protected String query;
+
+    public String getQuery() {
+        return query;
+    }
+
+    public void setQuery(String query) {
+        this.query = query;
+    }
+
+    @Override
+    public void readBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        int len = getBodyLength() - 1;
+
+        setQuery(new String(MysqlByteBufUtil.readEofString(bb, len), "UTF-8"));
+    }
+
+    @Override
+    public void writeBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        MysqlByteBufUtil.writeInt1(bb, MysqlConstants.CommandConstants.COM_QUERY);
+        MysqlByteBufUtil.writeStringEof(bb, getQuery().getBytes());
+    }
+
+    @Override
+    public int calculateBodyLength(TranscoderContext context) {
+        int result = 1;
+
+        result+= MysqlByteBufUtil.getStringEofLength(getQuery().getBytes());
+
+        return result;
+    }
+
+    @Override
+    public String toString() {
+        return "ComQueryPacket{" + "query=" + query + '}';
+    }
+}
+```
+
+Реализуем соответствующий тест:
+```java
+public class ComQueryPacketTest {
+
+    protected MysqlTranscoder transcoder;
+
+    protected TranscoderContext transcoderContext;
+
+    protected Capabilities capabilities;
+
+    protected ServerStatus serverStatus;
+
+    @Before
+    public void before() {
+        transcoder = new MysqlTranscoder();
+        transcoderContext = new TranscoderContext();
+
+        transcoderContext.setCommandPhase();
+
+        transcoder.setContext(transcoderContext);
+
+        capabilities = transcoderContext.getCapabilities();
+        serverStatus = transcoderContext.getServerStatus();
+    }
+
+    @Test
+    public void testRead() throws Exception {
+        String queryStr = "210000000373656c65637420404076657273696f6e5f636f6d6d656e74206c696d69742031";
+
+        byte[] byteQuery = HexUtils.hexToByte(queryStr);
+
+        ByteBuf writeByteBuffer = Unpooled.buffer().writeBytes(byteQuery);
+
+        ComQueryPacket cqp = (ComQueryPacket) transcoder.decode(writeByteBuffer);
+
+        Assert.assertEquals("select @@version_comment limit 1", cqp.getQuery());
+    }
+
+    @Test
+    public void testWrite() throws Exception {
+        ComQueryPacket comQueryPacket = new ComQueryPacket();
+        comQueryPacket.setQuery("select @@version_comment limit 1");
+
+        ByteBuf buffer = Unpooled.buffer();
+
+        transcoder.encode(comQueryPacket, buffer);
+
+        String expected = "210000000373656c65637420404076657273696f6e5f636f6d6d656e74206c696d69742031";
+
+        String hexBuf = ByteBufUtil.hexDump(buffer);
+
+        assertEquals(expected.toLowerCase(), hexBuf.toLowerCase());
+    }
+}
+```
+
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
 ### Цель №6: Попробовать зайти на сервер с использованием mysql-cli
