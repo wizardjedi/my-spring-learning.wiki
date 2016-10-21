@@ -2448,6 +2448,87 @@ public class ErrPacketTest {
 }
 ```
 
+EofPacket - это специальный пакет, который используется для завершения последовательности пакетов.
+
+```java
+/**
+ *
+ * @see https://dev.mysql.com/doc/internals/en/packet-EOF_Packet.html
+ */
+public class EofCommand extends BasePacket{
+
+    protected long warnings;
+
+    protected ServerStatus status = new ServerStatus();
+
+    public ServerStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ServerStatus status) {
+        this.status = status;
+    }
+
+    public long getWarnings() {
+        return warnings;
+    }
+
+    public void setWarnings(long warnings) {
+        this.warnings = warnings;
+    }
+
+    @Override
+    public void readBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        setWarnings(MysqlByteBufUtil.readInt2(bb));
+        getStatus().setStatus(MysqlByteBufUtil.readInt2(bb));
+    }
+
+    @Override
+    public void writeBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        bb.writeByte(0xfe);
+
+        MysqlByteBufUtil.writeInt2(bb, getWarnings());
+        MysqlByteBufUtil.writeInt2(bb, context.getServerStatus().getStatus());
+    }
+
+    @Override
+    public int calculateBodyLength(TranscoderContext context) {
+        return
+            1       // header
+            + 2     // warnings
+            + 2;    // status flags
+    }
+}
+```
+
+Тест
+
+```java
+public class EofPacketTest {
+
+    protected MysqlTranscoder transcoder;
+
+    protected TranscoderContext transcoderContext;
+
+    protected Capabilities capabilities;
+
+    protected ServerStatus serverStatus;
+
+    @Before
+    public void before() {
+        transcoder = new MysqlTranscoder();
+        transcoderContext = new TranscoderContext();
+
+        transcoderContext.setCommandPhase();
+
+        transcoder.setContext(transcoderContext);
+
+        capabilities = transcoderContext.getCapabilities();
+        serverStatus = transcoderContext.getServerStatus();
+    }
+}
+```
+
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
 ### Цель №6: Попробовать зайти на сервер с использованием mysql-cli
