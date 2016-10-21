@@ -2322,6 +2322,132 @@ public class ServerObjectException extends RuntimeException implements ServerObj
 }
 ```
 
+ErrPacket - информация об ошибке.
+
+```java
+/**
+ *
+ * @see https://dev.mysql.com/doc/internals/en/packet-ERR_Packet.html
+ */
+public class ErrPacket extends BasePacket {
+    protected long errorCode;
+    protected String sqlState;
+    protected String errorMessage;
+
+    public long getErrorCode() {
+        return errorCode;
+    }
+
+    public void setErrorCode(long errorCode) {
+        this.errorCode = errorCode;
+    }
+
+    public String getSqlState() {
+        return sqlState;
+    }
+
+    public void setSqlState(String sqlState) {
+        this.sqlState = sqlState;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
+    @Override
+    public void readBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public void writeBody(ByteBuf bb, TranscoderContext context) throws Exception {
+        MysqlByteBufUtil.writeInt1(bb, 0xff); // [ff] header of the ERR packet
+        MysqlByteBufUtil.writeInt2(bb, getErrorCode()); // error_code 	error-code
+
+        if (
+            context != null
+            && context.getCapabilities() != null
+            && context.getCapabilities().isClientProtocol41()
+        ) {
+            MysqlByteBufUtil.writeString(bb, "#".getBytes());
+            MysqlByteBufUtil.writeLengthedString(bb, getSqlState().getBytes(), 5);
+        }
+
+        MysqlByteBufUtil.writeStringEof(bb, getErrorMessage().getBytes());
+    }
+
+    @Override
+    public int calculateBodyLength(TranscoderContext context) {
+        int result =
+                1       // header 	[ff] header of the ERR packet
+                + 2;    //error_code 	error-code
+
+        if (
+            context != null
+            && context.getCapabilities() != null
+            && context.getCapabilities().isClientProtocol41()
+        ) {
+            result += 1; // sql_state_marker 	# marker of the SQL State
+            result += 5; // sql_state 	SQL State
+        }
+
+        result += getErrorMessage().getBytes().length;
+
+        return result;
+    }
+}
+```
+
+Тест:
+
+```java
+public class ErrPacketTest {
+
+    protected MysqlTranscoder transcoder;
+
+    protected TranscoderContext transcoderContext;
+
+    protected Capabilities capabilities;
+
+    protected ServerStatus serverStatus;
+
+    @Before
+    public void before() {
+        transcoder = new MysqlTranscoder();
+        transcoderContext = new TranscoderContext();
+
+        transcoderContext.setCommandPhase();
+
+        transcoder.setContext(transcoderContext);
+
+        capabilities = transcoderContext.getCapabilities();
+        serverStatus = transcoderContext.getServerStatus();
+    }
+
+
+    @Test
+    public void testErrPacket() throws Exception {
+        ByteBuf buffer = Unpooled.buffer();
+
+        ErrPacket errPacket = new ErrPacket();
+        errPacket.setErrorCode(0x0448);
+        errPacket.setSqlState("HY000");
+        errPacket.setErrorMessage("No tables used");
+        errPacket.setSequenceNumber(1);
+        
+        capabilities.setClientProtocol41();
+
+        transcoder.encode(errPacket, buffer);
+
+        assertEquals("17000001ff48042348593030304e6f207461626c65732075736564", ByteBufUtil.hexDump(buffer));
+    }
+}
+```
+
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
 ### Цель №6: Попробовать зайти на сервер с использованием mysql-cli
