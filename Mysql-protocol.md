@@ -1767,6 +1767,376 @@ public class ComQueryPacketTest {
 
 ![schema](images/netty-mysql/1.png)
 
+`MysqlServer` - это основной класс, который будет создавать listen-сервер, настраивать сетевые параметры, устанавливать ChannelInitializer и т.д.
+
+`MysqlServerHandler` - это интерфейс обработчика, который будет заниматься обработкой поступивших команд.
+
+`DefaultMysqlServerHandler` - класс обработчика по умолчанию, который только логирует приходящие команды. Может быть использован про написании собственных обработчиков, чтобы не переписывать всю реализацию, а реализовать только несколько методов.
+
+Кроме того, в описании протокола Mysql есть разделение на фазы работы:
+ * Auth Phase - фаза аутентификации
+ * Command Phase - фаза команд
+
+Фаза влияет на декодирование пакетов. Таким образом, данная информация очень важна для декодера пакетов.
+
+Для начала добавим в Transсoder хранения текущей фазы подключения.
+
+```java
+public class TranscoderContext {
+    public static final Logger logger = LoggerFactory.getLogger(TranscoderContext.class);
+    
+    protected Capabilities capabilities = new Capabilities();
+
+    protected ServerStatus serverStatus = new ServerStatus();
+
+    protected Class phase = AuthPhase.class;
+
+    public Capabilities getCapabilities() {
+        return capabilities;
+    }
+
+    public void setCapabilities(Capabilities capabilities) {
+        this.capabilities = capabilities;
+    }
+
+    public ServerStatus getServerStatus() {
+        return serverStatus;
+    }
+
+    public void setServerStatus(ServerStatus serverStatus) {
+        this.serverStatus = serverStatus;
+    }
+
+    public boolean isAuthPhase() {
+        return this.phase == AuthPhase.class;
+    }
+
+    public boolean isCommandPhase() {
+        return this.phase == CommandPhase.class;
+    }
+
+    public void setAuthPhase() {
+        this.phase = AuthPhase.class;
+    }
+
+    public void setCommandPhase() {
+        this.phase = CommandPhase.class;
+    }
+
+
+    public static class AuthPhase {
+
+    }
+
+    public static class CommandPhase {
+
+    }
+}
+```
+
+По умолчанию выбрана AuthPhase, но в процессе работы фаза может быть переопределена.
+
+Реализуем класс MysqlServer'а, который реализует всю работу по созданию сервера в Netty.
+```java
+public class MysqlServer {
+    public static final Logger logger = LoggerFactory.getLogger(App.class);
+    
+    protected EventLoopGroup bossGroup;
+    protected EventLoopGroup workerGroup;
+    protected int port = 3306;
+    protected MysqlServerHandler serverHandler;
+    protected String serverName = "AMCF(A1S MySQL connection framework)";
+    protected String version = "0.0.1";
+    
+    public MysqlServer() {
+    }
+    
+    public MysqlServer(int port) {
+        this.port = port;
+    }
+    
+    public void run() {
+        if (bossGroup == null) {
+            bossGroup = new NioEventLoopGroup();
+        }
+        
+        if (workerGroup == null) {
+            workerGroup = new NioEventLoopGroup();
+        }
+        
+        try {
+            ServerBootstrap b = new ServerBootstrap();
+            b.group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class)
+                .childHandler(new DefaultChannelInitializer(this))
+                .option(ChannelOption.SO_BACKLOG, 128)
+                .childOption(ChannelOption.SO_KEEPALIVE, true);
+
+            ChannelFuture f = b.bind(port).sync();
+
+            f.channel().closeFuture().sync();
+        } catch (InterruptedException e) {
+            logger.error("Error on create bootstrap", e);
+        } finally {
+            workerGroup.shutdownGracefully();
+            bossGroup.shutdownGracefully();
+        }
+    }
+
+    public String getServerDesription() {
+        return getServerName()+"-"+getVersion();
+    }
+    
+    public String getServerName() {
+        return serverName;
+    }
+
+    public void setServerName(String serverName) {
+        this.serverName = serverName;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }    
+    
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+    
+    public EventLoopGroup getBossGroup() {
+        return bossGroup;
+    }
+
+    public void setBossGroup(EventLoopGroup bossGroup) {
+        this.bossGroup = bossGroup;
+    }
+
+    public EventLoopGroup getWorkerGroup() {
+        return workerGroup;
+    }
+
+    public void setWorkerGroup(EventLoopGroup workerGroup) {
+        this.workerGroup = workerGroup;
+    }
+
+    public MysqlServerHandler getServerHandler() {
+        return serverHandler;
+    }
+
+    public void setServerHandler(MysqlServerHandler serverHandler) {
+        this.serverHandler = serverHandler;
+    }    
+}
+```
+
+Заготовка для MysqlServerHandler
+
+```java
+/**
+ * 
+ * @TODO: devide to connection handler and server handler
+ */
+public interface MysqlServerHandler {
+    MysqlConnectionHandler onClientConnect(Channel channel);
+    
+    void onClientDisconnect(Channel channel);
+    
+    void onLogin();
+}
+```
+
+Реализуем ChannelInitializer, который создаёт все необходимые объекты и отправляет приветствие в ответ на подключение.
+
+```java
+public class DefaultChannelInitializer extends ChannelInitializer<SocketChannel> {
+    public static final Logger logger = LoggerFactory.getLogger(DefaultChannelInitializer.class);
+
+    protected final static Random random = new SecureRandom();
+    
+    protected final static AtomicLong connectionId = new AtomicLong(0);
+    
+    protected MysqlServer server;
+
+    public DefaultChannelInitializer(MysqlServer server) {
+        this.server = server;
+    }
+    
+    @Override
+    public void initChannel(SocketChannel ch) throws Exception {
+        logger.info("Client connected from:{}", ch.remoteAddress());
+
+        MysqlConnectionHandler connectionHandler = server.getServerHandler().onClientConnect(ch);
+        
+        ByteBuf greetingBuffer = ch.alloc().buffer();
+
+        MysqlTranscoder transcoder = new MysqlTranscoder();
+
+        transcoder.setContext(new TranscoderContext());
+
+        transcoder.getContext().getCapabilities().setCapabilities(0x807ff7ff);
+        transcoder.getContext().getServerStatus().setStatus(0x0002);
+
+        InitialHandshakePacket greet = new InitialHandshakePacket();
+        
+        random.setSeed(System.currentTimeMillis());
+        
+        byte[] scramble = new byte[20];
+        
+        random.nextBytes(scramble);
+        
+        greet.setScramble(scramble);
+        greet.setCharacterSet(MysqlConstants.CharsetConstants.UTF8_GENERAL_CI);
+                        
+        greet.setConnectionId(connectionId.incrementAndGet());
+        greet.setServerName(getServer().getServerDesription());
+        greet.setSequenceNumber(0);
+
+        transcoder.encode(greet, greetingBuffer);
+
+        ch.writeAndFlush(greetingBuffer);
+
+        AuthPhaseServerHandler authPhaseServerHandler = new AuthPhaseServerHandler(transcoder);        
+        authPhaseServerHandler.setServer(server);
+        
+        authPhaseServerHandler.setConnectionHandler(connectionHandler);
+        
+        ch.pipeline().addLast(authPhaseServerHandler);
+           
+        ch.closeFuture().addListener(new GenericFutureListener() {
+            @Override
+            public void operationComplete(Future future) throws Exception {                                
+                server.getServerHandler().onClientDisconnect(ch);                
+            }
+        });
+    }
+
+    public MysqlServer getServer() {
+        return server;
+    }
+
+    public void setServer(MysqlServer server) {
+        this.server = server;
+    }
+}
+```
+
+DefaultChannelInitializer пока хранит кол-во подключений, f так же настраивает обработчик на закрытие канала.
+
+```java
+ch.closeFuture().addListener(new GenericFutureListener() {
+    @Override
+    public void operationComplete(Future future) throws Exception {                                
+        server.getServerHandler().onClientDisconnect(ch);                
+    }
+});
+```
+
+Кроме того, DefaultChannelInitializer добавляет обработчик AuthPhaseServerHandler, который является обработчик канала Netty на время фазы аутентификации.
+
+После того, как клиент отправил пакет Login. AuthPhaseServerEncoder удаляет себя из channel pipeline и добавляет обработчик фазы команд, настраивая, текущую фазу как фазу команд. 
+
+```java
+public class AuthPhaseServerHandler extends ChannelInboundHandlerAdapter {
+
+    public static final Logger logger = LoggerFactory.getLogger(AuthPhaseServerHandler.class);
+
+    protected MysqlTranscoder transcoder = null;
+
+    protected MysqlServer server;
+
+    protected MysqlConnectionHandler connectionHandler;
+
+    public AuthPhaseServerHandler(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) {
+        logger.debug("channel read");
+
+        ByteBuf byteBuf = (ByteBuf)msg;
+
+        if (logger.isTraceEnabled()) {
+            logger.trace("\n{}", ByteBufUtil.prettyHexDump(byteBuf));
+        }
+
+        OkPacket okPacket = new OkPacket();
+        okPacket.setAffectedRows(0);
+        okPacket.setSequenceNumber(2);
+
+        ByteBuf buffer = ctx.alloc().buffer();
+
+        try {
+            transcoder.encode(okPacket, buffer);
+        } catch (Exception e) {
+
+        }
+
+        logger.trace("\n{}", ByteBufUtil.prettyHexDump(buffer));
+
+        ctx.writeAndFlush(buffer);
+
+        ((ByteBuf) msg).release();
+
+        ctx.pipeline().remove(this);
+
+        transcoder.getContext().setCommandPhase();
+
+        // inbound handlers
+        ctx.pipeline().addFirst(new ByteToMysqlPacketDecoder(transcoder));
+        DefaultServerHandler defaultServerHandler = new DefaultServerHandler(transcoder);
+        defaultServerHandler.setServerHandler(getServer().getServerHandler());
+        defaultServerHandler.setConnectionHandler(getConnectionHandler());
+
+        ctx.pipeline().addLast(defaultServerHandler);
+
+        // out bound handlers
+        ctx.pipeline().addFirst(new MysqlPacketToByteEncoder(transcoder));
+        ctx.pipeline().addLast(new ServerObjectToPacketEncoder(transcoder));
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        logger.debug("Exception", cause);
+
+        cause.printStackTrace();
+        ctx.close();
+    }
+
+    public MysqlTranscoder getTranscoder() {
+        return transcoder;
+    }
+
+    public void setTranscoder(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+
+    public MysqlServer getServer() {
+        return server;
+    }
+
+    public void setServer(MysqlServer server) {
+        this.server = server;
+    }
+
+    public MysqlConnectionHandler getConnectionHandler() {
+        return connectionHandler;
+    }
+
+    public void setConnectionHandler(MysqlConnectionHandler connectionHandler) {
+        this.connectionHandler = connectionHandler;
+    }
+}
+```
+
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
 ### Цель №6: Попробовать зайти на сервер с использованием mysql-cli
