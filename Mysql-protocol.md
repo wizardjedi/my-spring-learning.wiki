@@ -2137,6 +2137,191 @@ public class AuthPhaseServerHandler extends ChannelInboundHandlerAdapter {
 }
 ```
 
+Необходимо реализовать и другие обработчики, которые добавляются в channel pipeline.
+
+ByteToMysqlPacketDecoder - это декодер сообщений. Его задача преобразовывать байты из сети в соответствующие объекты.
+
+```java
+public class ByteToMysqlPacketDecoder extends ByteToMessageDecoder {
+
+    public static final Logger logger = LoggerFactory.getLogger(ByteToMysqlPacketDecoder.class);
+
+    protected MysqlTranscoder transcoder = new MysqlTranscoder();
+
+    public ByteToMysqlPacketDecoder() {
+    }
+
+    public ByteToMysqlPacketDecoder(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+
+    @Override
+    protected void decode(ChannelHandlerContext chc, ByteBuf bb, List<Object> list) throws Exception {
+        Packet bp = transcoder.decode(bb);
+
+        if (bp != null) {
+            list.add(bp);
+        }
+    }
+}
+```
+
+DefaultServerHandler - это обработчик уже пакетов MySQL, который делегирует управление соответствующему обработчику `ConnectionHandler`.
+
+```java
+public class DefaultServerHandler extends ChannelInboundHandlerAdapter {
+
+    public static final Logger logger = LoggerFactory.getLogger(DefaultServerHandler.class);
+
+    protected MysqlTranscoder transcoder = null;
+    
+    protected MysqlServerHandler serverHandler;
+    
+    protected MysqlConnectionHandler connectionHandler;
+    
+    public DefaultServerHandler(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }    
+    
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) {
+        logger.debug("channel read");
+
+        logger.debug("Read msg {}", msg);
+                
+        if (msg instanceof ComQueryPacket) {
+            try {
+                ServerObject serverObject = connectionHandler.onQuery(((ComQueryPacket) msg).getQuery());
+                       
+                ctx.channel().writeAndFlush(serverObject);
+            } catch (ServerObjectException e) {
+                ctx.channel().writeAndFlush(e);
+            }
+        }
+        
+        if (msg instanceof ComInitDbPacket) {
+            try {
+                ServerObject serverObject = connectionHandler.initDb(((ComInitDbPacket) msg).getSchemaName());
+                       
+                ctx.channel().writeAndFlush(serverObject);
+            } catch (ServerObjectException e) {
+                ctx.channel().writeAndFlush(e);
+            }
+        }
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        logger.debug("Exception", cause);
+
+        cause.printStackTrace();
+        ctx.close();
+    }
+
+    public MysqlTranscoder getTranscoder() {
+        return transcoder;
+    }
+
+    public void setTranscoder(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+
+    public MysqlServerHandler getServerHandler() {
+        return serverHandler;
+    }
+
+    public void setServerHandler(MysqlServerHandler serverHandler) {
+        this.serverHandler = serverHandler;
+    }
+
+    public MysqlConnectionHandler getConnectionHandler() {
+        return connectionHandler;
+    }
+
+    public void setConnectionHandler(MysqlConnectionHandler connectionHandler) {
+        this.connectionHandler = connectionHandler;
+    }
+}
+```
+
+`MysqlConnectionHandler` - это интерфейс, который описывает обработчик команд.
+
+```java
+public interface MysqlConnectionHandler {
+    ServerObject onQuery(String query);
+    
+    ServerObject initDb(String schemaName);
+}
+```
+
+MysqlPacketToByteEncoder - это класс кодировщика, который преобразовывает пакеты в байты.
+
+```java
+public class MysqlPacketToByteEncoder extends MessageToByteEncoder<Packet> {
+
+    public static final Logger logger = LoggerFactory.getLogger(MysqlPacketToByteEncoder.class);
+    
+    protected MysqlTranscoder transcoder = new MysqlTranscoder();
+
+    public MysqlPacketToByteEncoder(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+    
+    public MysqlTranscoder getTranscoder() {
+        return transcoder;
+    }
+
+    public void setTranscoder(MysqlTranscoder transcoder) {
+        this.transcoder = transcoder;
+    }
+    
+    @Override
+    protected void encode(ChannelHandlerContext ctx, Packet msg, ByteBuf out) throws Exception {
+        if (msg instanceof Packet) {
+            transcoder.encode((Packet)msg, out);
+        }
+    }
+}
+```
+
+ServerObject - это маркирующий интерфейс, которым будут отмечены классы, которые реализуют результат работы обработчиков.
+
+ServerObjectException - это класс исключения, которые необходим для отправки пакетов ErrPacket от сервера клиенту.
+
+```java
+public class ServerObjectException extends RuntimeException implements ServerObject {
+    protected int errorCode;
+    
+    protected String errorMessage;
+
+    protected String sqlState;
+    
+    public int getErrorCode() {
+        return errorCode;
+    }
+
+    public void setErrorCode(int errorCode) {
+        this.errorCode = errorCode;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    } 
+
+    public String getSqlState() {
+        return sqlState;
+    }
+
+    public void setSqlState(String sqlState) {
+        this.sqlState = sqlState;
+    }    
+}
+```
+
 ### Цель №5: Создать сервер, который обрабатывает заранее заданную команду и возвращает результат.
 
 ### Цель №6: Попробовать зайти на сервер с использованием mysql-cli
