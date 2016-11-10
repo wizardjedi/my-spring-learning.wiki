@@ -44,6 +44,7 @@
   * [[StringTemplate]] (100%)
 * [[NetBeans]] (5%)
 * [[Core Java]] (5%)
+  * [[Remote Method Invocation]] (1%)
   * [[Java serialization]] (1%)
 * Сторонние технологии
   * [[Vagrant]] (50%)
