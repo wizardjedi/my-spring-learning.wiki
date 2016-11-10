@@ -44,6 +44,7 @@
   * [[StringTemplate]] (100%)
 * [[NetBeans]] (5%)
 * [[Core Java]] (5%)
+  * [[Java serialization]] (1%)
 * Сторонние технологии
   * [[Vagrant]] (50%)
   * [[Docker]] (0%)
