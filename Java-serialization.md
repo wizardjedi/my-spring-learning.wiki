@@ -2,6 +2,7 @@
  * http://javapapers.com/core-java/java-serialization/
  * https://docs.oracle.com/javase/8/docs/platform/serialization/spec/protocol.html
  * https://habrahabr.ru/post/60317/
+ * http://www.javaworld.com/article/2072752/the-java-serialization-algorithm-revealed.html
 
 # Пример приложения для кодирования
 ```java
