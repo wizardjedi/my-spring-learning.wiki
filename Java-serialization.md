@@ -8,30 +8,104 @@
 ```java
 package test.serialize;
 
-import java.io.IOException;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.util.HashMap;
 
-public class TestSerialize {
+class Main {
+    public static void main(String[] args) throws Exception {
+        write((oos)->oos.writeLong(0x123));
+        write((oos)->oos.writeInt(0x123));
+        write((oos)->oos.writeUTF("a"));
+        write((oos)->oos.writeObject("a"));
+        write((oos)->oos.writeObject("п"));
 
-    public static void main(String[] args) throws IOException, ClassNotFoundException {
-        ObjectOutputStream oos = new ObjectOutputStream(System.out);
-        
-        HashMap<String, Long> values = new HashMap<String, Long>();
-        
-        values.put("key1", 123L);
-        
-        oos.writeObject("Hello");
-        
-        oos.writeObject(values);
-        
-        oos.writeLong(132L);
-        
-        oos.writeUTF("Hello str");
-        
+        write((oos)->oos.writeObject(new HashMap<>()));
+    }
+
+    public static void write(Function<ObjectOutputStream> consumer) throws Exception {
+        StringWriter s = new StringWriter();
+
+        ObjectOutputStream oos = new ObjectOutputStream(new HexOutputStream(s));
+
+        consumer.apply(oos);
+
         oos.flush();
-        
-        oos.close();       
+
+        oos.close();
+
+        System.out.println(s.toString()+"\n");
+    }
+
+    public interface Function<T> {
+        void apply(T t) throws Exception;
+    }
+
+/**
+* @see com.sun.corba.se.impl.orbutil
+* Got this class for hex dump with some changes.
+*/
+    public static class HexOutputStream extends OutputStream
+    {
+        public static final int PADDING = 16;
+
+        static private final char hex[] = {
+            '0', '1', '2', '3', '4', '5', '6', '7',
+            '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
+        };
+
+        private StringWriter writer;
+
+        private long offset = 0;
+
+        /**
+         * Creates a new HexOutputStream.
+         * @param w The underlying StringWriter.
+         */
+        public
+        HexOutputStream(StringWriter w) {
+            writer = w;
+        }
+
+
+        /**
+         * Writes a byte. Will block until the byte is actually
+         * written.
+         * param b The byte to write out.
+         * @exception java.io.IOException I/O error occurred.
+         */
+        public synchronized void write(int b) throws IOException {
+            if (offset % PADDING == 0) {
+                for (int i=4*2;i>=0;i--) {
+                    int tmpOffset = (int)(offset >> i*4);
+
+                    writer.write(hex[((tmpOffset) & 0xF)]);
+                }
+                writer.write(": ");
+            }
+
+            writer.write(hex[((b >> 4) & 0xF)]);
+            writer.write(hex[((b >> 0) & 0xF)]);
+
+            offset++;
+
+            if (offset % PADDING == 0) {
+                writer.write("\n");
+            } else {
+                writer.write(" ");
+            }
+        }
+
+        public synchronized void write(byte[] b) throws IOException {
+            write(b, 0, b.length);
+        }
+
+        public synchronized void write(byte[] b, int off, int len)
+            throws IOException
+        {
+            for(int i=0; i < len; i++) {
+                write(b[off + i]);
+            }
+        }
     }
 }
 ```
@@ -39,18 +113,21 @@ public class TestSerialize {
 Пример запуска
 
 ```
-$ java -cp build/classes/ test.serialize.TestSerialize | xxd
-00000000: aced 0005 7400 0548 656c 6c6f 7372 0011  ....t..Hellosr..
-00000010: 6a61 7661 2e75 7469 6c2e 4861 7368 4d61  java.util.HashMa
-00000020: 7005 07da c1c3 1660 d103 0002 4600 0a6c  p......`....F..l
-00000030: 6f61 6446 6163 746f 7249 0009 7468 7265  oadFactorI..thre
-00000040: 7368 6f6c 6478 703f 4000 0000 0000 0c77  sholdxp?@......w
-00000050: 0800 0000 1000 0000 0174 0004 6b65 7931  .........t..key1
-00000060: 7372 000e 6a61 7661 2e6c 616e 672e 4c6f  sr..java.lang.Lo
-00000070: 6e67 3b8b e490 cc8f 23df 0200 014a 0005  ng;.....#....J..
-00000080: 7661 6c75 6578 7200 106a 6176 612e 6c61  valuexr..java.la
-00000090: 6e67 2e4e 756d 6265 7286 ac95 1d0b 94e0  ng.Number.......
-000000a0: 8b02 0000 7870 0000 0000 0000 007b 7877  ....xp.......{xw
-000000b0: 1300 0000 0000 0000 8400 0948 656c 6c6f  ...........Hello
-000000c0: 2073 7472                                 str
+$ java -cp build/classes/ test.serialize.TestSerialize 
+000000000: ac ed 00 05 77 08 00 00 00 00 00 00 01 23 
+
+000000000: ac ed 00 05 77 04 00 00 01 23 
+
+000000000: ac ed 00 05 77 03 00 01 61 
+
+000000000: ac ed 00 05 74 00 01 61 
+
+000000000: ac ed 00 05 74 00 02 d0 bf 
+
+000000000: ac ed 00 05 73 72 00 11 6a 61 76 61 2e 75 74 69
+000000010: 6c 2e 48 61 73 68 4d 61 70 05 07 da c1 c3 16 60
+000000020: d1 03 00 02 46 00 0a 6c 6f 61 64 46 61 63 74 6f
+000000030: 72 49 00 09 74 68 72 65 73 68 6f 6c 64 78 70 3f
+000000040: 40 00 00 00 00 00 00 77 08 00 00 00 10 00 00 00
+000000050: 00 78 
 ```
