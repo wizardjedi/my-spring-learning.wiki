@@ -235,3 +235,39 @@ Object(new Cls2):
 0000000d0: 00 00 00 00 00 00 7b 74 00 0b 54 65 73 74 20 73 |       {t Test s
 0000000e0: 74 72 69 6e 67                                  | tring
 ```
+
+
+Decode by hands
+```
+000000000: ac ed  - magic
+000000000:       00 05  - stream version
+000000000:             7e - TC_ENUM 
+000000000:                72 - TC_CLASS_DESC 
+000000000:                   00 1a - length = 26 
+000000000:                         74 65 73 74 2e 73 65 72 | test.ser
+
+000000010: 69 61 6c 69 7a 65 2e 4d 61 69 6e 24 4d 79 45 6e | ialize.Main$MyEn
+
+000000020: 75 6d | um
+000000020:       00 00 00 00 00 00 00 00 - serial version uid
+000000020:                               12  - Flags?
+000000020:                                  00 00 - fields count 
+000000020:                                        78 - end block data for class annotation 
+000000020:                                           72 - super class class desc
+000000020:                                              00 - start of length of class
+
+000000030: 0e - length = 14
+000000030:    6a 61 76 61 2e 6c 61 6e 67 2e 45 6e 75 6d |java.lang.Enum
+000000030:                                              00 - start of serial version id
+
+000000040: 00 00 00 00 00 00 00 - serial version id
+000000040:                      12 - flags 
+000000040:                         00 00 - field count 0 
+000000040:                               78 - end block data 
+000000040:                                  70 - TC_NULL
+000000040:                                     74 - TC_STRING 
+000000040:                                        00 06 -- string length 
+000000040:                                              56 - name | V
+
+000000050: 41 4c 55 45 32                                  | ALUE2
+```
