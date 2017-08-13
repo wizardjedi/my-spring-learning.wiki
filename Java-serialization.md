@@ -4,6 +4,10 @@
  * https://habrahabr.ru/post/60317/
  * http://www.javaworld.com/article/2072752/the-java-serialization-algorithm-revealed.html
 
+# Мотивация.
+Целью изучения и этого раздела является создание библиотек для взаимодействия Java и PHP:
+ * Сериализация/десериализация: wizardjedi/php-java-serialization
+
 # Пример приложения для кодирования
 ```java
 package test.serialize;
